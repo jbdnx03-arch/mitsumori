@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-11-29 11:25-->
+<!--BUILD:2026-11-29 11:55-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2426,7 +2426,7 @@ function onchuLine(nm){
 function kgNm(sh){ return (sh.kgName != null && sh.kgName !== '') ? sh.kgName : (sh.siteName || sh.name); }
 function kgCd(sh){ return (sh.kgCode != null && sh.kgCode !== '') ? sh.kgCode : sh.code; }
 function paperKagamiSys(){
-  const m = S.meta, ks = S.sheets.filter(s => s.inKagami), T = totals();
+  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = totals();
   const rows = ks.map(sh => { const n = sheetNet(sh), x = tax(n); return { sid: sh.id, name: kgNm(sh), code: kgCd(sh), net: n, tax: x, gross: n + x }; });
   const pages = chunk(rows, 15, 22);
   const custNo = m.custCode ? m.custCode + '-' + (m.custBr || '0') : '';
@@ -2439,7 +2439,7 @@ function paperKagamiSys(){
   }).join('');
 }
 function paperKagamiXl(){
-  const m = S.meta, ks = S.sheets.filter(s => s.inKagami), T = totals();
+  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = totals();
   const pages = chunk(ks, 15, 22);
   return pages.map((pg, pi) => {
     let v, r0;
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-11-29 11:25';
+const BUILD = '2026-11-29 11:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -5115,6 +5115,8 @@ Object.assign(window, { E, nowIso, hm, card, cardSave, cardLoad, chkDone, chkKey
 const isSanki = () => S.meta && String(S.meta.custCode) === '3057';
 const isYours = () => S.meta && (String(S.meta.custCode) === '8233' || /yours/i.test(String(S.meta.custName || '').normalize('NFKC')));
 window.seikyuExt.isYours = isYours;
+/* 2026-11-29「0円は乗せなくていいよ」：Yours の紙（請求書まとめ・指定用紙・鑑・現場ごとのPDF）に 0円の現場は出さない。計算（合計）は前と同じ */
+window.seikyuExt.ykHide = sh => { try{ if(!isYours()) return false; const k = sh.skv || {}; const a = sheetNet(sh) + (k.rows || []).reduce((t, r) => t + num(r.amt), 0); return Math.round(a) === 0; }catch(e){ return false; } };
 const colN = s => { let n = 0; for(const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
 const colA = n => { let s = ''; while(n){ const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
 /* Yours の型に、値を入れたいのに型にない欄を足す（取引先コード・摘要の行の数量／金額） */
@@ -5179,7 +5181,7 @@ function ykmRowName(sh){ const k = sh.skv || {}; return k.ykmName ? String(k.ykm
 function ykmSiteName(sh){ const k = sh.skv || {}; return String((k.A6 != null && k.A6 !== '' ? k.A6 : (sh.siteName || sh.name)) || '').replace(/^[【\[]\s*|\s*[】\]]$/g, '').trim(); }
 function paperYkm(){
   if(!XT.ykm){ XT.ykm = JSON.parse(JSON.stringify(XT.yk)); const t = XT.ykm.cells.find(c => c.r === 1 && c.c === 1); if(t){ t.v = '請求書　まとめ'; t.d = 1; } const q = XT.ykm.cells.find(c => c.r === 33 && c.c === 17); if(q){ delete q.v; q.d = 1; } }
-  const ks = S.sheets.filter(s => s.inKagami); if(!ks.length) return '';
+  const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))); if(!ks.length) return '';
   const d = S.meta.seikyuDate, y = +String(d).slice(0, 4), mo = +String(d).slice(5, 7), dd = +String(d).slice(8, 10);
   const rows = ks.map(sh => { const n = sheetNet(sh), x = tax(n), k = sh.skv || {}; const ex = (k.rows || []).reduce((a, r) => a + num(r.amt), 0);
     return { name: ykmRowName(sh), kei: n + ex, x, g: n + x + ex }; });
@@ -5209,7 +5211,7 @@ paperSkSheet = function(sh){
 const _paperHtml = paperHtml;
 paperHtml = function(){
   if(!isYours()) return _paperHtml();
-  const o = S.opt, ks = S.sheets.filter(s => s.inKagami); let h = '';
+  const o = S.opt, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))); let h = '';
   if(o.ykm !== false) h += paperYkm();
   if(o.kagami) h += paperKagami();
   ks.forEach(sh => { if(o.yk !== false) h += paperYkSheet(sh); if(o.sheets) h += paperSheet(sh); });
@@ -8721,7 +8723,7 @@ XR.page = function(T, v, opt){
         ['AD22', 'AC23', 'X30'].forEach(a => mk.push({ a, k:'sk:' + a + ':' + sh.id, t:'押すと直せる' })); }
     }else if(opt && /^ykm\d+$/.test(String(opt.id || ''))){
       /* Yours「請求書　まとめ」：宛名・作業所・各行（押すとその現場の名前を直せる／「この現場」で金額のもとへ） */
-      const ks = S.sheets.filter(s => s.inKagami), p = +String(opt.id).slice(3), part = ks.slice(p * YKM_PER, p * YKM_PER + YKM_PER);
+      const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), p = +String(opt.id).slice(3), part = ks.slice(p * YKM_PER, p * YKM_PER + YKM_PER);
       if(ks[0]){ mk.push({ a:'A3', k:'ykmA3:' + ks[0].id, t:'宛名を直す' }, { a:'A6', k:'ykmA6:' + ks[0].id, t:'作業所を直す' }); }
       part.forEach((sh, i) => mk.push({ a:'D' + (33 + i), c2:23, k:'ykmName:' + sh.id, t:'この行（' + sh.name + '）を直す' }));
     }else if(T === XT.yk){
@@ -11623,7 +11625,7 @@ async function pdfBytes(html, name){
   return got;
 }
 async function yoursZip(){
-  const ks = S.sheets.filter(s => s.inKagami); if(!ks.length){ toast('鑑に入っている現場がない'); return; }
+  const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))); if(!ks.length){ toast('鑑に入っている現場がない'); return; }
   const o = S.opt, ym = pdfYm(), files = [];
   const t0 = Date.now();
   try{
