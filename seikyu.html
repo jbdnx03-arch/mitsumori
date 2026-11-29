@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-11-29 11:55-->
+<!--BUILD:2026-11-29 12:25-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2502,7 +2502,7 @@ function paperSheetXl(sh){
 /* 三貴の指定用紙 */
 function meVals(m){ return { zip: m.brZip || '340-0811', addr: m.brAddr || '埼玉県八潮市大字二丁目1048-1', co: m.company || '株式会社ワークス', tel: m.brTel || '048-994-2721', fax: m.brFax || '048-994-2722', inv: S.opt.inv || 'T6030001067872', kyo: S.opt.kyo || '10273' }; }
 function paperSkCover(){
-  const ks = S.sheets.filter(s => s.inKagami), m = S.meta, me = meVals(m);
+  const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), m = S.meta, me = meVals(m);
   const pages = chunk(ks, 30, 30);
   let tn = 0, tt = 0;
   return pages.map((pg, pi) => {
@@ -2548,7 +2548,7 @@ function fitPages(box){
 function fitPv(){ fitPages($('#pv')); }
 window.addEventListener('resize', () => { if(S.tab === 'paper') fitPv(); const B = $('#spvBody'); if(B && !$('#sitePv').hidden) fitPages(B); });
 function paperHtml(){
-  const o = S.opt, sk = S.meta.custCode === '3057', ks = S.sheets.filter(s => s.inKagami);
+  const o = S.opt, sk = S.meta.custCode === '3057', ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s)));
   let h = '';
   if(sk && o.skCover) h += paperSkCover();
   if(o.kagami) h += paperKagami();
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-11-29 11:55';
+const BUILD = '2026-11-29 12:25';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -5116,7 +5116,8 @@ const isSanki = () => S.meta && String(S.meta.custCode) === '3057';
 const isYours = () => S.meta && (String(S.meta.custCode) === '8233' || /yours/i.test(String(S.meta.custName || '').normalize('NFKC')));
 window.seikyuExt.isYours = isYours;
 /* 2026-11-29「0円は乗せなくていいよ」：Yours の紙（請求書まとめ・指定用紙・鑑・現場ごとのPDF）に 0円の現場は出さない。計算（合計）は前と同じ */
-window.seikyuExt.ykHide = sh => { try{ if(!isYours()) return false; const k = sh.skv || {}; const a = sheetNet(sh) + (k.rows || []).reduce((t, r) => t + num(r.amt), 0); return Math.round(a) === 0; }catch(e){ return false; } };
+/* 2026-11-29「よろしく」：Yours だけでなく どの得意先も（三貴の表紙・指定用紙、鑑、送付状、明細）0円の現場は紙に出さない */
+window.seikyuExt.ykHide = sh => { try{ const k = sh.skv || {}; const a = sheetNet(sh) + (k.rows || []).reduce((t, r) => t + num(r.amt), 0); const ov = Object.keys(k).some(c => /^(AJ|AO)\d+$/.test(c) && num(k[c])); return Math.round(a) === 0 && !ov; }catch(e){ return false; } };
 const colN = s => { let n = 0; for(const ch of s) n = n * 26 + ch.charCodeAt(0) - 64; return n; };
 const colA = n => { let s = ''; while(n){ const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = (n - m - 1) / 26; } return s; };
 /* Yours の型に、値を入れたいのに型にない欄を足す（取引先コード・摘要の行の数量／金額） */
@@ -5735,7 +5736,7 @@ document.addEventListener('click', ev => {
 /* N68：送付状と宛名ラベル */
 function x2Me(){ return meVals(S.meta); }
 function x2Cover(){
-  const m = S.meta, me = x2Me(), c = card(), mo = +String(m.seikyuDate).slice(5, 7), ks = S.sheets.filter(s => s.inKagami);
+  const m = S.meta, me = x2Me(), c = card(), mo = +String(m.seikyuDate).slice(5, 7), ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s)));
   const nPages = (() => { try{ const W = document.createElement('div'); W.innerHTML = paperHtml(); return W.querySelectorAll('.xp,.pp').length; }catch(e){ return ''; } })();
   const h = '<div class="pp xcover"><div class="xcv-d">' + jdate(todayIso()) + '</div>' +
     '<div class="xcv-to">' + esc(m.custName) + '　御中' + (c.toName ? '<br><span>' + esc(c.toName) + '　様</span>' : '') + '</div>' +
@@ -8709,7 +8710,7 @@ XR.page = function(T, v, opt){
   if(window.__pvMark && T && v){
     opt = Object.assign({}, opt || {}); const mk = opt.marks = (opt.marks || []).slice();
     if(T === XT.cover){
-      const ks = S.sheets.filter(s => s.inKagami);
+      const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s)));
       for(let r = 14; r < 44; r++){ const no = +v['E' + r]; const sh = ks[no - 1]; if(!sh) continue;
         if(!v['F' + r] && window.seikyuExt.skMiss && window.seikyuExt.skMiss(sh).some(x => /工事番号/.test(x))) v['F' + r] = '⚠未入力';
         mk.push({ a:'G' + r, k:'cvName:' + sh.id, t:'工事名称を直す（表紙だけ）' }, { a:'H' + r, k:'kgGo:' + sh.id, t:'この現場の金額を見る' }, { a:'I' + r, k:'kgGo:' + sh.id, t:'この現場の金額を見る' }, { a:'J' + r, k:'kgGo:' + sh.id, t:'この現場の金額を見る' });
@@ -10556,9 +10557,22 @@ drawSite = function(){ const r = _dsi.apply(this, arguments);
   return r; };
 
 /* ===== M54 作業の時間 ===== */
-let lastAct = Date.now(), lastTick = Date.now();
-['pointerdown', 'keydown', 'touchstart', 'input'].forEach(t => document.addEventListener(t, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
-setInterval(() => { const now = Date.now(); if(S.built && document.visibilityState === 'visible' && now - lastAct < 90000){ E().time = (E().time || 0) + (now - lastTick); } lastTick = now; }, 15000);
+/* 2026-11-29「普通に使っている時間だけ、正確に」：
+   使っている＝マウスを動かす・押す・打つ・スクロール（指でなぞるのも）。そのあと2分までは「見て確認している」として数える。
+   2分なにもしなかったら止める（開きっぱなしは数えない）。そのとき、最後に触ってからの分は30秒までだけ残す（離席の分を入れない）。
+   5秒ごとに数え、スリープ・画面を閉じていたあいだなどで時計が飛んだ分は数えない */
+let lastAct = Date.now(), lastTick = Date.now(), tPend = 0;
+const T_IDLE = 120000, T_KEEP = 30000;
+const tAct = () => { const now = Date.now(); if(tPend && S.built){ E().time = (E().time || 0) + tPend; } tPend = 0; lastAct = now; };
+['pointerdown', 'pointermove', 'keydown', 'touchstart', 'touchmove', 'input', 'wheel', 'scroll'].forEach(t => document.addEventListener(t, tAct, { passive: true, capture: true }));
+setInterval(() => {
+  const now = Date.now(), d = Math.min(now - lastTick, 10000); lastTick = now;
+  if(!S.built || document.visibilityState !== 'visible'){ tPend = 0; return; }
+  const idle = now - lastAct;
+  if(idle < 15000){ E().time = (E().time || 0) + d; }            /* さわっている最中 */
+  else if(idle < T_IDLE){ tPend += d; }                            /* 止まって見ている（あとで続けたら数える） */
+  else if(tPend){ E().time = (E().time || 0) + Math.min(tPend, T_KEEP); tPend = 0; }   /* 2分たった：離席とみなす */
+}, 5000);
 
 /* ===== M57 新しい版のお知らせ ===== */
 const myBuild = (() => { for(const n of document.childNodes){ if(n.nodeType === 8 && /BUILD:/.test(n.nodeValue)) return n.nodeValue.replace(/^\s*BUILD:\s*/, '').trim(); } return ''; })();
