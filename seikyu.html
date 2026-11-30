@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 01:35-->
+<!--BUILD:2026-12-01 01:45-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 01:35';
+const BUILD = '2026-12-01 01:45';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21494,4 +21494,51 @@ html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx 
   setTimeout(run,1500);
   try{ new MutationObserver(function(){ run(); }).observe(R,{attributes:true,attributeFilter:['class']}); }catch(e){}
 })();
-</script></body></html>
+</script><!--WQCALC--><script>/* ===== WQCALC 全アプリ共通（2026-12-01）：入力欄で計算 =====
+   どの入力欄でも「45,000×3=」「1200*1.1＝」「(30+15)×2=」のように最後に = を打つと、うしろに答えが入る（3桁区切り）。
+   メモアプリと同じ動き。数字だけの欄（type=number）は対象外 */
+(function(){
+if(window.__wqCalc) return; window.__wqCalc = true;
+function calc(s){
+  s = String(s).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[，,]/g, '').replace(/[×xX＊]/g, '*').replace(/[÷／]/g, '/').replace(/[＋]/g, '+').replace(/[−ー－]/g, '-').replace(/[（]/g, '(').replace(/[）]/g, ')').replace(/[．]/g, '.').replace(/\s+/g, '');
+  if(!/^[\d.+\-*/()]+$/.test(s) || !/[+\-*/]/.test(s.replace(/^-/, ''))) return null;
+  var i = 0;
+  function num(){ var m = /^\d+(\.\d+)?/.exec(s.slice(i)); if(!m) throw 0; i += m[0].length; return parseFloat(m[0]); }
+  function fac(){ if(s[i] === '-'){ i++; return -fac(); } if(s[i] === '('){ i++; var v = add(); if(s[i] !== ')') throw 0; i++; return v; } return num(); }
+  function mul(){ var v = fac(); while(s[i] === '*' || s[i] === '/'){ var o = s[i++], w = fac(); v = o === '*' ? v * w : v / w; } return v; }
+  function add(){ var v = mul(); while(s[i] === '+' || s[i] === '-'){ var o = s[i++], w = mul(); v = o === '+' ? v + w : v - w; } return v; }
+  try{ var v = add(); if(i !== s.length || !isFinite(v)) return null; return Math.round(v * 100) / 100; }catch(e){ return null; }
+}
+window.wqCalc = calc;
+var tip = null, tt = 0;
+function say(m){
+  if(!tip){ tip = document.createElement('div'); tip.setAttribute('role', 'status');
+    tip.style.cssText = 'position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);z-index:2147483000;background:rgba(30,40,35,.92);color:#fff;font:600 13px/1.3 system-ui,-apple-system,sans-serif;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none';
+    document.body.appendChild(tip); }
+  tip.textContent = m; requestAnimationFrame(function(){ tip.style.opacity = '1'; tip.style.transform = 'translateX(-50%)'; });
+  clearTimeout(tt); tt = setTimeout(function(){ tip.style.opacity = '0'; tip.style.transform = 'translateX(-50%) translateY(8px)'; }, 1600);
+}
+var st = document.createElement('style');
+st.textContent = '@keyframes wqCalcGlow{0%{background-color:rgba(46,155,95,.22)}100%{background-color:transparent}}.wq-calcglow{animation:wqCalcGlow .9s ease}@media (prefers-reduced-motion:reduce){.wq-calcglow{animation:none}}';
+document.head.appendChild(st);
+document.addEventListener('input', function(e){
+  var t = e.target; if(!t || !/^(INPUT|TEXTAREA)$/.test(t.tagName)) return;
+  if(t.tagName === 'INPUT' && t.type && !/^(text|search)$/.test(t.type)) return;
+  if(!(e.data === '=' || e.data === '＝') || e.isComposing) return;
+  var pos = t.selectionStart; if(pos == null) return;
+  var before = t.value.slice(0, pos);
+  var m = /([（(\d０-９][\d０-９,，.．\s×xX＊*÷／/＋+−\-－ー（）()]*)[=＝]$/.exec(before); if(!m) return;
+  var expr = m[1]; if(!/[×xX＊*÷／/＋+−\-－]/.test(expr)) return;
+  var v = calc(expr); if(v == null) return;
+  /* 数字を入れる欄（数量・単価など）で式だけを打ったときは、式ごと答えに置きかえる（3桁区切りなし） */
+  var numF = /^(numeric|decimal)$/.test(t.inputMode || t.getAttribute('inputmode') || '') && before.slice(0, m.index).trim() === '' && !t.value.slice(pos).trim();
+  var out = numF ? String(v) : v.toLocaleString('ja-JP', { maximumFractionDigits:2 }), np;
+  if(numF){ t.value = out; np = out.length; } else { t.value = before + out + t.value.slice(pos); np = pos + out.length; }
+  try{ t.setSelectionRange(np, np); }catch(_){}
+  t.dispatchEvent(new Event('input', { bubbles:true }));
+  t.classList.remove('wq-calcglow'); void t.offsetWidth; t.classList.add('wq-calcglow');
+  say('計算しました：' + out);
+}, true);
+})();
+</script><!--/WQCALC-->
+</body></html>
