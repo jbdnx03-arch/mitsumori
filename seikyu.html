@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-11-29 12:25-->
+<!--BUILD:2026-12-01 01:35-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-11-29 12:25';
+const BUILD = '2026-12-01 01:35';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21334,6 +21334,56 @@ document.addEventListener('pointerdown', ev => {
   add('くわしい数字（6枚）を出す／しまう', '', () => { const v = !H.classList.contains('xc-detail'); H.classList.toggle('xc-detail', v); ls.set(KEYD, v ? '1' : '0'); }, '見た目');
 });
 X.clean = { set: setClean, on, paint: all };
+})();
+</script>
+<script>/* ==================================================================
+   N102（2026-12-01）得意先ごとの「請求のクセ」メモ
+   三貴は指定用紙・工番必須、担当者に様…など、その得意先だけの決まりを1つのメモにして、
+   作業を開いたときに上に出す（閉じても、また開けば出る）。Ctrl+K「請求のクセメモ」か帯の「直す」で書く。
+   メモは得意先ごと（S.ext.card.kuse）。作業といっしょに保存され、来月の作業にも引き継がれる
+   ================================================================== */
+(function(){
+const X = window.seikyuExt || (window.seikyuExt = {});
+const cardOf = () => { try{ return (X.card && typeof S !== 'undefined' && S.meta) ? X.card() : null; }catch(e){ return null; } };
+const keep = c => { try{ localStorage.setItem('seikyuNaviWeb.cust.' + S.meta.custCode, JSON.stringify(c)); }catch(e){} try{ save(); }catch(e){} };
+const escH = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[m]));
+async function edit(){
+  const c = cardOf(); if(!c){ toast('得意先の作業を開いてから書いてね'); return; }
+  let v = String(c.kuse || '');
+  const html = '<p class="muted" style="margin:0 0 8px">' + escH(S.meta.custName || '') + ' の請求だけの決まり（用紙・工番・宛名・送り方など）。作業を開くたびに上に出ます。</p>' +
+    '<textarea id="kuseTa" rows="6" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;padding:10px;border-radius:10px;border:1px solid var(--line,#ddd)" placeholder="例：指定用紙。工番は必ず入れる。担当者名に「様」。PDFは現場ごとに分けてメールで">' + escH(v) + '</textarea>';
+  setTimeout(() => { const t = document.getElementById('kuseTa'); if(t){ t.focus(); t.setSelectionRange(t.value.length, t.value.length); t.addEventListener('input', () => { v = t.value; }); t.addEventListener('keydown', ev => { if(ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)){ ev.preventDefault(); const b = document.querySelector('.dlg-veil .btn.primary'); if(b) b.click(); } }); } }, 30);
+  const r = await askDialog('請求のクセメモ', html, [{ t:'保存', v:'ok', primary:true, k:'' }, { t:'やめる', v:null, ghost:true }]);
+  if(r !== 'ok') return;
+  c.kuse = String(v || '').trim(); c.kuseAt = new Date().toISOString(); keep(c);
+  show(true); toast(c.kuse ? '請求のクセメモを保存した（開くたびに上に出ます）' : '請求のクセメモを消した');
+}
+function show(fresh){
+  const old = document.getElementById('kuseBan'); if(old) old.remove();
+  const c = cardOf(); const t = c && String(c.kuse || '').trim(); if(!t) return;
+  const host = document.getElementById('tab-sites'); if(!host) return;
+  const b = document.createElement('div'); b.id = 'kuseBan'; b.className = 'kuse-ban' + (fresh ? ' kuse-fresh' : '');
+  b.innerHTML = '<div class="kuse-h"><span class="kuse-pin" aria-hidden="true">📌</span><b>請求のクセ（' + escH(S.meta.custName || '') + '）</b>' +
+    '<button type="button" class="kuse-b" data-k="e">直す</button><button type="button" class="kuse-b" data-k="x" title="今回は閉じる（次に開いたらまた出ます）">閉じる</button></div>' +
+    '<div class="kuse-t">' + escH(t).replace(/\n/g, '<br>') + '</div>';
+  b.addEventListener('click', ev => { const k = ev.target.closest('[data-k]'); if(!k) return; if(k.dataset.k === 'e') edit(); else { b.classList.add('kuse-out'); setTimeout(() => b.remove(), 220); } });
+  host.insertBefore(b, host.firstChild);
+}
+try{ const _ow = openWork; openWork = function(){ const r = _ow.apply(this, arguments); setTimeout(() => show(false), 700); return r; }; }catch(e){}
+(X.cmdExtra = X.cmdExtra || []).push(add => { add('請求のクセメモ（この得意先）を書く・直す', '', edit, '得意先'); });
+X.kuse = { edit, show };
+const st = document.createElement('style'); st.textContent =
+  '.kuse-ban{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #F0D28A;color:#5B4310;animation:kuseIn .32s cubic-bezier(.2,.9,.3,1.1)}' +
+  '.kuse-h{display:flex;align-items:center;gap:8px;font-size:13px}.kuse-h b{flex:1;min-width:0}' +
+  '.kuse-b{appearance:none;border:1px solid rgba(91,67,16,.25);background:rgba(255,255,255,.6);color:inherit;font:inherit;font-size:12px;padding:3px 10px;border-radius:8px;cursor:pointer}' +
+  '.kuse-b:hover{background:#fff}.kuse-t{margin-top:6px;font-size:13.5px;line-height:1.55;white-space:normal}' +
+  '.kuse-fresh{box-shadow:0 0 0 0 rgba(240,180,40,.55);animation:kuseIn .32s cubic-bezier(.2,.9,.3,1.1),kuseGlow .9s ease .1s}' +
+  '.kuse-out{opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}' +
+  '@keyframes kuseIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}' +
+  '@keyframes kuseGlow{0%{box-shadow:0 0 0 0 rgba(240,180,40,.55)}100%{box-shadow:0 0 0 12px rgba(240,180,40,0)}}' +
+  '@media (prefers-color-scheme:dark){.kuse-ban{background:#2B2414;border-color:#5A4A22;color:#F1DDA8}.kuse-b{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}}' +
+  '@media (prefers-reduced-motion:reduce){.kuse-ban,.kuse-fresh{animation:none}}';
+document.head.appendChild(st);
 })();
 </script><style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
 @media screen{
