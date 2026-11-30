@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 01:45-->
+<!--BUILD:2026-12-01 03:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 01:45';
+const BUILD = '2026-12-01 03:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21372,6 +21372,33 @@ function show(fresh){
 try{ const _ow = openWork; openWork = function(){ const r = _ow.apply(this, arguments); setTimeout(() => show(false), 700); return r; }; }catch(e){}
 (X.cmdExtra = X.cmdExtra || []).push(add => { add('請求のクセメモ（この得意先）を書く・直す', '', edit, '得意先'); });
 X.kuse = { edit, show };
+/* N110（2026-12-01）締めの報告文：いまの得意先の締めを、社長・経理に送れる短い文にする（Ctrl+K「締めの報告文」） */
+async function report(){
+  if(typeof S === 'undefined' || !S.built || !S.meta){ toast('得意先の作業を開いてから'); return; }
+  let T = {}, w = 0, ks = [], seen = 0, ed = 0;
+  try{ T = totals(); }catch(e){}
+  try{ const c = checks(); w = c.filter(x => x.lv === 'warn' && !chkDone(x)).length + c.filter(x => x.lv === 'ng' && !chkDone(x)).length; }catch(e){}
+  try{ ks = S.sheets.filter(s => s.inKagami); seen = ks.filter(seenOk).length; }catch(e){}
+  try{ ed = S.lines.filter(l => l.edited || l.carried).length; }catch(e){}
+  const yenS = v => (Number(v) || 0).toLocaleString('ja-JP') + '円';
+  const d = String(S.meta.seikyuDate || ''), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d);
+  const shime = m ? (+m[2]) + '月' + (+m[3]) + '日締め' : '';
+  const lines = [
+    '【請求 ' + (S.meta.custName || '') + (shime ? '　' + shime : '') + '】',
+    '請求額　' + yenS(T.net) + '（税込 ' + yenS(T.gross) + '）',
+    'システムとの差　' + (T.diff ? (T.diff > 0 ? '+' : '−') + yenS(Math.abs(T.diff)) : 'なし'),
+    '現場　' + ks.length + '現場' + (ks.length && seen < ks.length ? '（確認済み ' + seen + '）' : '（全部確認済み）'),
+    ed ? '手直し・前月の引き継ぎ　' + ed + '行' : '',
+    w ? '残りの要確認　' + w + '件' : '要確認　なし'
+  ].filter(Boolean);
+  let v = lines.join('\n');
+  const html = '<p class="muted" style="margin:0 0 8px">そのままコピーして Slack・メールに貼れます（直してからコピーもできます）。</p><textarea id="repTa" rows="8" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.55;padding:10px;border-radius:10px;border:1px solid var(--line,#ddd)">' + escH(v) + '</textarea>';
+  setTimeout(() => { const t = document.getElementById('repTa'); if(t){ t.addEventListener('input', () => { v = t.value; }); t.focus(); } }, 30);
+  const r = await askDialog('締めの報告文', html, [{ t:'コピーする', v:'c', primary:true }, { t:'閉じる', v:null, ghost:true }]);
+  if(r === 'c'){ try{ await navigator.clipboard.writeText(v); toast('報告文をコピーした'); }catch(e){ toast('コピーできなかった（文を選んでコピーしてね）'); } }
+}
+(X.cmdExtra = X.cmdExtra || []).push(add => { add('締めの報告文を作る（社長・経理向け・コピー）', '', report, '得意先'); });
+X.report = report;
 const st = document.createElement('style'); st.textContent =
   '.kuse-ban{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FFF8E6;border:1px solid #F0D28A;color:#5B4310;animation:kuseIn .32s cubic-bezier(.2,.9,.3,1.1)}' +
   '.kuse-h{display:flex;align-items:center;gap:8px;font-size:13px}.kuse-h b{flex:1;min-width:0}' +
