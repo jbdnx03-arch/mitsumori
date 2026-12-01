@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 20:00-->
+<!--BUILD:2026-12-01 20:15-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 20:00';
+const BUILD = '2026-12-01 20:15';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14682,6 +14682,9 @@ const X = window.seikyuExt = window.seikyuExt || {};
 const sel = () => { const sh = sheetById(S.cur); if(!sh || !S.bulkSel || !S.bulkSel.size) return []; return linesOf(sh).filter((l, i) => S.bulkSel.has(i + 1)).filter(l => !l.head); };
 const g = n => yen(taxIn(n));
 const sg = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + yen(Math.abs(taxIn(n)));
+/* 2026-12-01「税抜 税込 両方出して！」：税込（税抜）で出す */
+const gb = n => yen(taxIn(n)) + '<small class="xti">（税抜 ' + yen(n) + '）</small>';
+const sgb = n => (n > 0 ? '+' : n < 0 ? '−' : '±') + yen(Math.abs(taxIn(n))) + '<small class="xti">（税抜 ' + (n > 0 ? '+' : n < 0 ? '−' : '±') + yen(Math.abs(n)) + '）</small>';
 const amt = l => { try{ return lineAmt(l); }catch(e){ return 0; } };
 function hint(){
   const B = document.getElementById('xSelBar'); if(!B || B.hidden) return;
@@ -14693,12 +14696,12 @@ function hint(){
   const net = sheetNet(sh); let sys = 0; try{ sys = sheetSys(sh); }catch(e){}
   const d = net - sys, items = [];
   /* 移す・消す */
-  if(billed) items.push('<span><b>移す・消すと</b> この現場 税込 ' + g(net) + ' → <b>' + g(net - billed) + '</b>（' + sg(-billed) + '）</span>');
+  if(billed) items.push('<span><b>移す・消すと</b> この現場 税込 ' + gb(net) + ' → <b>' + gb(net - billed) + '</b>　<span class="xsb-d">' + sgb(-billed) + '</span></span>');
   else items.push('<span class="mu">えらんだ行は請求書に出ていないので、移しても消しても この現場の合計は変わらない</span>');
   /* 出す・出さない */
   const star = v => v === 0 ? ' <b class="ok">★ システムとぴったり</b>' : '';
-  if(unb) { const d2 = d + unb; items.push('<span><b>◎ 出す</b>と 税込 ' + g(net) + ' → <b>' + g(net + unb) + '</b>（' + sg(unb) + '）・システム差 ' + (d ? sg(d) : '0') + ' → <b>' + (d2 ? sg(d2) : '0') + '</b>' + star(d2) + '</span>'); }
-  if(billed){ const d2 = d - billed; items.push('<span><b>⊘ 出さない</b>と 税込 ' + g(net) + ' → <b>' + g(net - billed) + '</b>（' + sg(-billed) + '）・システム差 ' + (d ? sg(d) : '0') + ' → <b>' + (d2 ? sg(d2) : '0') + '</b>' + star(d2) + '</span>'); }
+  if(unb) { const d2 = d + unb; items.push('<span><b>◎ 出す</b>と 税込 ' + gb(net) + ' → <b>' + gb(net + unb) + '</b>　<span class="xsb-d">' + sgb(unb) + '</span>・システム差 税込 ' + (d ? sgb(d) : '0') + ' → <b>' + (d2 ? sgb(d2) : '0') + '</b>' + star(d2) + '</span>'); }
+  if(billed){ const d2 = d - billed; items.push('<span><b>⊘ 出さない</b>と 税込 ' + gb(net) + ' → <b>' + gb(net - billed) + '</b>　<span class="xsb-d">' + sgb(-billed) + '</span>・システム差 税込 ' + (d ? sgb(d) : '0') + ' → <b>' + (d2 ? sgb(d2) : '0') + '</b>' + star(d2) + '</span>'); }
   /* 同じ伝票がほかの現場に */
   const dens = new Set(ls.map(l => String(l.den || '').trim()).filter(x => x && x !== '0'));
   if(dens.size){
