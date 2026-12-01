@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 18:05-->
+<!--BUILD:2026-12-01 18:15-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -21154,7 +21154,7 @@ css.textContent = [
 '#xcSum .xcv small{font-size:12px;font-weight:700;opacity:.7;margin-left:4px}',
 '#xcSum .xcs{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '#xcSum .xct.ok .xcv{color:var(--ok,#2E9E6A)}',
-'#xcSum .xcs.xsys{color:var(--ink2,var(--ink));font-size:12.5px;animation:xcIn .32s cubic-bezier(.2,.8,.2,1)}','#xcSum .xcs.xsys b{font-weight:800;font-variant-numeric:tabular-nums}',
+'#xcSum .xcs.xsys{white-space:normal;overflow:visible;line-height:1.35;color:var(--ink2,var(--ink));font-size:12.5px;animation:xcIn .32s cubic-bezier(.2,.8,.2,1)}','#xcSum .xcs.xsys b{font-weight:800;font-variant-numeric:tabular-nums}',
 '#xcSum .xct.ng .xcv{color:var(--ng,#D9534F)}',
 '#xcSum .xct.wn .xcv{color:var(--warn,#E0A020)}',
 '#xcSum .xct.big .xcv{font-size:28px}',
