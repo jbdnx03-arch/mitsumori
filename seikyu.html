@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 19:05-->
+<!--BUILD:2026-12-01 19:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 19:05';
+const BUILD = '2026-12-01 19:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -3984,8 +3984,9 @@ bb2.addEventListener('click', async () => {
     const v = await askDialog('この得意先・締めの作業が、もう保存してあります',
       esc(D0.meta.custName) + '　' + jdate(D0.meta.seikyuDate) + '締め（最後に保存 ' + hm(w0.savedAt) + '・税抜 ' + yen(w0.net || 0) + '）<br>' +
       '<b>CSVを取り直したなら「今の手直しを残して更新」</b>がおすすめ。手直し・出さない・手で足した行・メモはそのままで、CSVで変わったところだけ入れかえます。',
-      [{ t:'今の手直しを残して更新', v:'upd', primary:true, k:'U' }, { t:'続きを開く（CSVは使わない）', v:'open', k:'O' }, { t:'CSVから作り直す（手直しは消える）', v:'re', k:'R' }, { t:'やめる', v:null, ghost:true, k:'N' }]);
+      [{ t:'今の手直しを残して更新', v:'upd', primary:true, k:'U' }, { t:'システムの金額だけ入れかえる（請求書は変えない）', v:'sys', k:'S' }, { t:'続きを開く（CSVは使わない）', v:'open', k:'O' }, { t:'CSVから作り直す（手直しは消える）', v:'re', k:'R' }, { t:'やめる', v:null, ghost:true, k:'N' }]);
     if(!v) return;
+    if(v === 'sys'){ await window.seikyuExt.sysOnlyUpdate(x, D0); try{ setTab('sites'); }catch(e){} return; }
     if(v === 'open'){ openWorkId(id, x.cl); return; }
     mode = v;
   }
@@ -21418,7 +21419,80 @@ const st = document.createElement('style'); st.textContent =
   '@media (prefers-reduced-motion:reduce){.kuse-ban,.kuse-fresh{animation:none}}';
 document.head.appendChild(st);
 })();
-</script><style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
+</script><script>/* ====================== システムの金額だけ入れかえる（2026-12-01） ======================
+   「システムの金額だけ変えられるように 俺もできるようにしてね」
+   ・新しいCSVを入れても、請求書（行・金額・出す出さない・並び・完了のロック）は変えない。変えるのはシステムの側だけ
+   ・同じ行（伝票・商品・管理番号・貸出日・現場）は、システムの数字だけ新しいCSVに入れかえる
+   ・CSVから消えた行は、システムの金額を 0 にする（請求書の行はそのまま）
+   ・CSVにだけある行は「出さない」で足す（請求書には出ない・システムの合計には入る）。ない現場は鑑に出さない現場として足す
+   ・入れる所：CSVを置いたときの「もう保存してあります」の窓／カードの［システムだけ］／Ctrl+K「システムの金額だけ入れかえる」 */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+function apply(D){
+  const before = new Map(S.sheets.map(s => [s.id, sheetSys(s)])), sysBefore = num(S.meta.sysNet);
+  const newBy = new Map(); D.lines.forEach(n => { const k = n.key + '#' + n.site; if(!newBy.has(k)) newBy.set(k, []); newBy.get(k).push(n); });
+  const take = l => { const a = newBy.get(l.key + '#' + l.site) || []; if(!a.length) return null;
+    let i = a.findIndex(n => n.sys.name === l.sys.name && n.csvIx === l.csvIx); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name && n.sys.qty === l.sys.qty); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name); if(i < 0) i = 0;
+    return a.splice(i, 1)[0]; };
+  let upd = 0, same = 0, gone = 0, add = 0; const newSheets = [];
+  S.lines.filter(l => l.key && l.sys && !l.manual && !l.dup).forEach(l => {
+    const n = take(l);
+    if(n){ const b = JSON.stringify(l.sys); l.sys = JSON.parse(JSON.stringify(n.sys)); l.csvIx = n.csvIx; delete l.sysGone; if(JSON.stringify(l.sys) !== b) upd++; else same++; }
+    else if(!l.sysGone || sysAmt(l)){ l.sys = Object.assign({}, l.sys, { la: 0, sa: 0, ba: 0 }); l.sysGone = true; gone++; }
+  });
+  newBy.forEach(a => a.forEach(n => {
+    let sh = S.sheets.find(s => String(s.code) === String(n.site) && !s.split) || S.sheets.find(s => String(s.code) === String(n.site));
+    if(!sh){ const si = D.sites[n.site] || {}; sh = { id: uid(), name: si.name || ('現場' + n.site), code: n.site, siteName: si.name || '', csvSite: si.name || '', kouji: '', inKagami: false, memo: 'システムにだけある現場（「システムの金額だけ入れかえる」で足した。請求書には出さない）' }; S.sheets.push(sh); newSheets.push(sh.name); }
+    n.sheet = sh.id; n.nb = true; n.sysOnlyNew = true;
+    const ls = linesOf(sh); const at = ls.length ? S.lines.indexOf(ls[ls.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, n); add++;
+  }));
+  S.meta.sysNet = D.meta.sysNet; S.meta.sysTax = D.meta.sysTax; S.meta.sysTotal = D.meta.sysTotal;
+  try{ S.inputs = S.inputs || {}; S.inputs.csv = { at: new Date().toISOString(), name: D.meta.file || csvName || '' }; }catch(e){}
+  const rows = S.sheets.map(s => [s.name, before.has(s.id) ? before.get(s.id) : 0, sheetSys(s)]).filter(r => r[1] !== r[2]);
+  return { upd, same, gone, add, newSheets, rows, sysBefore, sysAfter: num(D.meta.sysNet) };
+}
+async function run(D){
+  if(!S.built){ toast('先に作業を開いて'); return; }
+  if(String(D.meta.custCode) !== String(S.meta.custCode) || String(D.meta.seikyuDate) !== String(S.meta.seikyuDate)){
+    await askDialog('ちがう得意先・締めのCSVです', '選んだCSVは <b>' + esc(D.meta.custName) + '</b>（' + jdate(D.meta.seikyuDate) + '締め）。開いている作業は <b>' + esc(S.meta.custName) + '</b>（' + jdate(S.meta.seikyuDate) + '締め）。', [{ t: 'わかった', v: null, primary: true }]); return; }
+  const g0 = totals().gross;
+  try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
+  const r = apply(D);
+  try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}   /* ロックの見張りは「前の形」とくらべるので、入れかえたあとの形を前の形にしておく（請求書の行は変えていない） */
+  save(); drawSites();
+  const g1 = totals().gross;
+  const tbl = r.rows.length ? '<table class="xlog" style="margin-top:8px"><tr><th>現場</th><th class="n">システム 前</th><th class="n">→ 今</th></tr>' + r.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td class="n">' + yen(x[1]) + '</td><td class="n"><b>' + yen(x[2]) + '</b></td></tr>').join('') + '</table>' : '<p>現場ごとのシステムの金額は変わらなかった。</p>';
+  await askDialog('システムの金額だけ入れかえた',
+    '<p style="margin:0 0 6px">システムの合計（税抜） <b>' + yen(r.sysBefore) + ' → ' + yen(r.sysAfter) + '</b><br>請求書（鑑・税込） <b>' + yen(g1) + '</b>' + (g0 === g1 ? '（変わっていない ✓）' : '（' + yen(g0) + ' から変わった）') + '</p>' +
+    '<p class="muted" style="margin:0">入れかえた行 ' + r.upd + '・同じ ' + r.same + '・CSVから消えた行 ' + r.gone + '（システム 0 に）・CSVにだけある行 ' + r.add + '（「出さない」で足した）' + (r.newSheets.length ? '・足した現場 ' + esc(r.newSheets.join('・')) + '（鑑には出さない）' : '') + '</p>' + tbl,
+    [{ t: 'OK', v: 'ok', primary: true, k: 'Y' }]);
+}
+X.sysOnlyFromText = async text => { let D; try{ D = readCsv(text); }catch(e){ toast(e.message || 'CSVを読めませんでした', 8000); return; } await run(D); };
+X.sysOnlyUpdate = async (x, D) => {
+  if(!(S.built && S.workId === x.id)){ await openWorkId(x.id, x.cl); for(let i = 0; i < 50 && !(S.built && S.workId === x.id); i++) await new Promise(z => setTimeout(z, 100)); }
+  if(!(S.built && S.workId === x.id)){ toast('作業を開けなかった'); return; }
+  await new Promise(z => setTimeout(z, 300)); await run(D);
+};
+/* ファイルを選ぶ */
+let inp = null, onFile = null;
+function pick(cb){ onFile = cb; if(!inp){ inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.csv,text/csv'; inp.hidden = true; inp.id = 'xSysOnly'; document.body.appendChild(inp);
+  inp.addEventListener('change', async () => { const f = inp.files[0]; inp.value = ''; if(!f || !onFile) return; const cb2 = onFile; onFile = null; cb2(await readFileText(f)); }); }
+  inp.click(); }
+X.sysOnlyPick = () => { if(!S.built){ toast('先に作業を開いて'); return; } pick(t => X.sysOnlyFromText(t)); };
+/* Ctrl+K */
+(X.cmdExtra = X.cmdExtra || []).push(add => add('システムの金額だけ入れかえる（新しいCSV・請求書は変えない）', '', X.sysOnlyPick, '作業'));
+/* 作業カードに［システムだけ］ */
+document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-wsys]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+  const rows = await allWorksMeta(); const x = rows.find(r => r.id === b.dataset.wsys); if(!x){ toast('作業が読めなかった'); return; }
+  pick(async t => { let D; try{ D = readCsv(t); }catch(e){ toast(e.message || 'CSVを読めませんでした', 8000); return; }
+    if(workIdOf(D.meta) !== x.id){ toast('この作業の得意先・締めのCSVではない（' + D.meta.custName + '・' + jdate(D.meta.seikyuDate) + '締め）', 6000); return; }
+    try{ if(typeof closeHikae === 'function') closeHikae(); }catch(e){}
+    await X.sysOnlyUpdate(x, D); setTab('sites'); }); }, true);
+new MutationObserver(() => { document.querySelectorAll('.wc [data-wcsv]').forEach(b => { if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-wsys')) return;
+  const s = document.createElement('button'); s.className = 'btn sm'; s.setAttribute('data-wsys', b.dataset.wcsv); s.textContent = 'システムだけ'; s.title = '新しいCSVで、システムの金額だけ入れかえる（請求書は変えない）'; b.after(s); }); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
 @media screen{
 html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e){--fs-ink:#1D1D1F;--fs-ink2:#6E6E73;--fs-ink3:#86868B;--fs-line:#E5E5EA;--fs-blue:#0071E3;--fs-bg:#F5F5F7;--fs-fill:rgba(118,118,128,.12);
   --fs-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06)}
