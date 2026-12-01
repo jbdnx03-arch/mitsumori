@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 03:30-->
+<!--BUILD:2026-12-01 18:05-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -11952,7 +11952,7 @@ function paint(){
     const b = ensure(); b.style.top = Math.max(0, Math.round(th)) + 'px';
     const sh = sheetById(S.cur); if(!sh || !(window.innerWidth > 760)){ b.classList.remove('on'); sec.style.paddingTop = ''; return; }
     const net = sheetNet(sh), d = net - sheetSys(sh);
-    const html = '<b class="nm">' + esc(sh.name) + '</b><span>税込 <b>' + yti(net) + '</b></span><span>システム差 <span class="d ' + (d ? 'ng' : 'ok') + '">' + (d ? yti(d, true) : 'ぴったり ✓') + '</span></span><span class="sp"></span>' +
+    const html = '<b class="nm">' + esc(sh.name) + '</b><span>税込 <b>' + yti(net) + '</b></span><span class="xsysv" title="この現場のシステムの金額（本物の請求書を入れていれば本物、なければCSV）">システム <b>' + yti(sheetSys(sh)) + '</b></span><span>システム差 <span class="d ' + (d ? 'ng' : 'ok') + '">' + (d ? yti(d, true) : 'ぴったり ✓') + '</span></span><span class="sp"></span>' +
       '<button class="btn primary" data-xm="pv">プレビュー</button><button class="btn" data-xm="carry">前月の引き継ぎ</button>' + (away ? '<button class="btn" data-xm="up" title="上の帯（工事番号・まとめて変える・ボタン）へ">↑ 上の帯</button>' : '');
     if(b.__h !== html){ b.innerHTML = html; b.__h = html; }
     b.classList.add('on');
@@ -21154,6 +21154,7 @@ css.textContent = [
 '#xcSum .xcv small{font-size:12px;font-weight:700;opacity:.7;margin-left:4px}',
 '#xcSum .xcs{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '#xcSum .xct.ok .xcv{color:var(--ok,#2E9E6A)}',
+'#xcSum .xcs.xsys{color:var(--ink2,var(--ink));font-size:12.5px;animation:xcIn .32s cubic-bezier(.2,.8,.2,1)}','#xcSum .xcs.xsys b{font-weight:800;font-variant-numeric:tabular-nums}',
 '#xcSum .xct.ng .xcv{color:var(--ng,#D9534F)}',
 '#xcSum .xct.wn .xcv{color:var(--warn,#E0A020)}',
 '#xcSum .xct.big .xcv{font-size:28px}',
@@ -21252,12 +21253,15 @@ function paint(){
     });
   }
   if(!on()) return;
-  const gk = kv(1) || {}, df = kv(2) || {}, c = carryInfo(), k = chkInfo(), p = progInfo();
+  const gk = kv(1) || {}, df = kv(2) || {}, sy = kv(0) || {}, c = carryInfo(), k = chkInfo(), p = progInfo();
+  /* 2026-12-01「システムの合計が実際いくらなのか この画面で見えない」：差のタイルに システムの合計（税込・税抜）を出す */
+  const syK = (document.querySelector('#kpis > .kpi .k') || {}).textContent || '', syFrom = /本物/.test(syK) ? '本物の請求書' : 'CSV';
+  const syNet = (String(sy.s || '').match(/税抜\s*([−\-]?[\d,]+)/) || [])[1] || '';
   const zero = df.ok;
   const n = nextStep(c, k, p); lastNext = n;
   const h =
     '<div class="xct big"><span class="xck">請求額（鑑の合計・税込）</span><span class="xcv">' + (gk.v || '—') + '</span><span class="xcs">' + esc2(gk.s || '') + '</span></div>' +
-    '<button type="button" class="xct big ' + (zero ? 'ok' : 'wn') + '" data-xc="det" title="押すと くわしい数字"><span class="xck">システムとの差（税込）</span><span class="xcv">' + (df.v || '—') + '</span><span class="xcs">' + (zero ? '本物の請求書と同じ ✓' : esc2(df.sub ? df.sub + '・手直しのぶん' : '手直し・外した現場のぶん')) + '</span></button>' +
+    '<button type="button" class="xct big ' + (zero ? 'ok' : 'wn') + '" data-xc="det" title="押すと くわしい数字"><span class="xck">システムとの差（税込）</span><span class="xcv">' + (df.v || '—') + '</span><span class="xcs xsys" title="システムの合計（' + syFrom + '）">システム <b>' + (sy.v || '—') + '</b>' + (syNet ? '（税抜 ' + syNet + '）' : '') + '・' + syFrom + '</span><span class="xcs">' + (zero ? '本物の請求書と同じ ✓' : esc2(df.sub ? df.sub + '・手直しのぶん' : '手直し・外した現場のぶん')) + '</span></button>' +
     '<button type="button" class="xct ' + (!c.has ? '' : !c.n ? 'ok' : 'wn') + '" data-xc="carry" title="前月の手直し・手で足した行・ETC888 などを入れる／出す"><span class="xck">前月の引き継ぎ</span><span class="xcv">' + (!c.has ? '—' : !c.n ? '決めた ✓' : c.n + '<small>件 まだ</small>') + '</span><span class="xcs">' + (!c.has ? '前月の作業なし' : '押すと開く') + '</span></button>' +
     '<button type="button" class="xct ' + (k.warn ? 'ng' : k.all ? 'wn' : 'ok') + '" data-xc="chk"><span class="xck">チェック <kbd>3</kbd></span><span class="xcv">' + (k.all ? k.all + '<small>件' + (k.warn ? '（要確認 ' + k.warn + '）' : '') + '</small>' : 'OK ✓') + '</span><span class="xcs">' + (k.all ? '押すとチェックの画面' : '気になるところなし') + '</span></button>' +
     '<div class="xct ' + (p.all && p.done === p.all ? 'ok' : '') + '"><span class="xck">進み具合</span><span class="xcv">' + p.done + '<small>/ ' + p.all + ' 現場</small></span><span class="xcs">' + (p.all && p.done === p.all ? '全現場 完了' : '完了にした現場') + '</span></div>' +
