@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 19:40-->
+<!--BUILD:2026-12-01 19:50-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 19:40';
+const BUILD = '2026-12-01 19:50';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21429,7 +21429,9 @@ document.head.appendChild(st);
 (function(){
 const X = window.seikyuExt = window.seikyuExt || {};
 function apply(D){
-  const before = new Map(S.sheets.map(s => [s.id, sheetSys(s)])), sysBefore = num(S.meta.sysNet);
+  const before = new Map(S.sheets.map(s => [s.id, sheetSys(s)])), sysBefore = num(S.meta.sysNet), realBefore = (window.seikyuExt.realNet && window.seikyuExt.realNet()) ;
+  /* 前にこの機能で足した「システムにだけある行」は、いったん外して入れ直す（2回目でもダブらない） */
+  S.lines = S.lines.filter(l => !l.sysOnlyNew);
   const newBy = new Map(); D.lines.forEach(n => { const k = n.key + '#' + n.site; if(!newBy.has(k)) newBy.set(k, []); newBy.get(k).push(n); });
   const take = l => { const a = newBy.get(l.key + '#' + l.site) || []; if(!a.length) return null;
     let i = a.findIndex(n => n.sys.name === l.sys.name && n.csvIx === l.csvIx); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name && n.sys.qty === l.sys.qty); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name); if(i < 0) i = 0;
@@ -21448,9 +21450,11 @@ function apply(D){
     const ls = linesOf(sh); const at = ls.length ? S.lines.indexOf(ls[ls.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, n); add++;
   }));
   S.meta.sysNet = D.meta.sysNet; S.meta.sysTax = D.meta.sysTax; S.meta.sysTotal = D.meta.sysTotal;
+  /* 2026-12-01「変わらないよ」：本物の請求書PDFが入っていると、システムの金額はそちらが出ていた → 新しいCSVを入れたら、システムはCSVの金額にする（本物は外す） */
+  let realDropped = null; if(S.real){ realDropped = realBefore; S.realOld = S.real; S.real = null; try{ if(S.inputs) delete S.inputs.real; }catch(e){} }
   try{ S.inputs = S.inputs || {}; S.inputs.csv = { at: new Date().toISOString(), name: D.meta.file || csvName || '' }; }catch(e){}
   const rows = S.sheets.map(s => [s.name, before.has(s.id) ? before.get(s.id) : 0, sheetSys(s)]).filter(r => r[1] !== r[2]);
-  return { upd, same, gone, add, newSheets, rows, sysBefore, sysAfter: num(D.meta.sysNet) };
+  return { upd, same, gone, add, newSheets, rows, sysBefore: realDropped != null ? realDropped : sysBefore, sysAfter: num(D.meta.sysNet), realDropped };
 }
 async function run(D){
   if(!S.built){ toast('先に作業を開いて'); return; }
@@ -21464,7 +21468,7 @@ async function run(D){
   const g1 = totals().gross;
   const tbl = r.rows.length ? '<table class="xlog" style="margin-top:8px"><tr><th>現場</th><th class="n">システム 前</th><th class="n">→ 今</th></tr>' + r.rows.map(x => '<tr><td>' + esc(x[0]) + '</td><td class="n">' + yen(x[1]) + '</td><td class="n"><b>' + yen(x[2]) + '</b></td></tr>').join('') + '</table>' : '<p>現場ごとのシステムの金額は変わらなかった。</p>';
   await askDialog('システムの金額だけ入れかえた',
-    '<p style="margin:0 0 6px">システムの合計（税抜） <b>' + yen(r.sysBefore) + ' → ' + yen(r.sysAfter) + '</b><br>請求書（鑑・税込） <b>' + yen(g1) + '</b>' + (g0 === g1 ? '（変わっていない ✓）' : '（' + yen(g0) + ' から変わった）') + '</p>' +
+    '<p style="margin:0 0 6px">システムの合計（税抜） <b>' + yen(r.sysBefore) + ' → ' + yen(r.sysAfter) + '</b>' + (r.realDropped != null ? '<br><small class="muted">前は本物の請求書PDFの金額（税抜 ' + yen(r.realDropped) + '）を出していた → 新しいCSVの金額にした</small>' : '') + '<br>請求書（鑑・税込） <b>' + yen(g1) + '</b>' + (g0 === g1 ? '（変わっていない ✓）' : '（' + yen(g0) + ' から変わった）') + '</p>' +
     '<p class="muted" style="margin:0">入れかえた行 ' + r.upd + '・同じ ' + r.same + '・CSVから消えた行 ' + r.gone + '（システム 0 に）・CSVにだけある行 ' + r.add + '（「出さない」で足した）' + (r.newSheets.length ? '・足した現場 ' + esc(r.newSheets.join('・')) + '（鑑には出さない）' : '') + '</p>' + tbl,
     [{ t: 'OK', v: 'ok', primary: true, k: 'Y' }]);
 }
