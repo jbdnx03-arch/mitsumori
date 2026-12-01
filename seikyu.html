@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 19:30-->
+<!--BUILD:2026-12-01 19:40-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 19:30';
+const BUILD = '2026-12-01 19:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21435,7 +21435,8 @@ function apply(D){
     let i = a.findIndex(n => n.sys.name === l.sys.name && n.csvIx === l.csvIx); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name && n.sys.qty === l.sys.qty); if(i < 0) i = a.findIndex(n => n.sys.name === l.sys.name); if(i < 0) i = 0;
     return a.splice(i, 1)[0]; };
   let upd = 0, same = 0, gone = 0, add = 0; const newSheets = [];
-  S.lines.filter(l => l.key && l.sys && !l.manual && !l.dup).forEach(l => {
+  /* 手入力にした行でも、CSVの行から作ったもの（sys と key がある）は同じ行として合わせる（Yours 千歳烏山の −2,500 が2回入った） */
+  S.lines.filter(l => l.key && l.sys && !l.dup).forEach(l => {
     const n = take(l);
     if(n){ const b = JSON.stringify(l.sys); l.sys = JSON.parse(JSON.stringify(n.sys)); l.csvIx = n.csvIx; delete l.sysGone; if(JSON.stringify(l.sys) !== b) upd++; else same++; }
     else if(!l.sysGone || sysAmt(l)){ l.sys = Object.assign({}, l.sys, { la: 0, sa: 0, ba: 0 }); l.sysGone = true; gone++; }
