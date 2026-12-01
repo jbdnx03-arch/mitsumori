@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 20:55-->
+<!--BUILD:2026-12-01 21:10-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 20:55';
+const BUILD = '2026-12-01 21:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -13540,7 +13540,7 @@ const RENTK = k => k === '日極' || k === '月極';
 let saved = [], savedAt = 0, loading = null;
 function loadSaved(){
   if(loading || Date.now() - savedAt < 60000) return loading;
-  loading = (async () => { try{ const all = (typeof WK !== 'undefined' && WK.all) ? await WK.all() : []; saved = all.map(o => ({ cust: String(o.custCode || (o.meta && o.meta.custCode) || ''), at: String(o.seikyuDate || o.savedAt || ''), lines: (o.lines || []).filter(l => l && !l.head && String(l.name || '').trim()).map(l => ({ name: l.name, kb: l.kb, unit: l.unit, lu: l.lu, su: l.su, bu: l.bu, shohin: l.shohin })) })); }catch(e){ saved = []; } savedAt = Date.now(); loading = null; })();
+  loading = (async () => { try{ const all = (window.seikyuExt && window.seikyuExt.allWorks) ? await window.seikyuExt.allWorks() : (typeof WK !== 'undefined' && WK.all) ? await WK.all() : []; saved = all.map(o => ({ cust: String(o.custCode || (o.meta && o.meta.custCode) || ''), at: String(o.seikyuDate || o.savedAt || ''), lines: (o.lines || []).filter(l => l && !l.head && String(l.name || '').trim()).map(l => ({ name: l.name, kb: l.kb, unit: l.unit, lu: l.lu, su: l.su, bu: l.bu, shohin: l.shohin })) })); }catch(e){ saved = []; } savedAt = Date.now(); loading = null; })();
   return loading;
 }
 /* 候補の元：品名＋区分＋単価ごとにまとめる */
@@ -13559,6 +13559,14 @@ function dict(selfId){
   (S.lines || []).forEach(l => { if(l.id !== selfId) add(l, 4, now); });
   const P = S.prev; if(P){ (P.sheets || []).forEach(sh => (sh.lines || []).forEach(l => add(l, 3, P.label || ''))); Object.values(P.sysByKey || {}).forEach(l => add(l, 2, P.label || '')); }
   saved.forEach(o => { const w = o.cust && o.cust === cust ? 3 : 1; o.lines.forEach(l => add(l, w, o.at)); });
+  /* 2026-12-01「候補が少なすぎるよ」：web見積でおぼえた単価（wq.mine・277品ほど）からも出す。この得意先の単価があればそれ */
+  try{ const mk = Object.keys(localStorage).filter(k => /^wq\.mine(\||$)/.test(k)).sort((a, b) => (localStorage.getItem(b) || '').length - (localStorage.getItem(a) || '').length)[0];
+    const MN = mk ? JSON.parse(localStorage.getItem(mk) || '{}') : {}; const cn = c => String(c || '').normalize('NFKC').replace(/株式会社|有限会社|\(株\)|\(有\)|㈱|㈲|\s/g, '');
+    const me = cn(S.meta && S.meta.custName), K = { 1: '日極', 2: '月極', 3: '整備', 4: '配送', 5: '販売', 6: '一式', 8: '修理', 10: '出庫' };
+    Object.keys(MN).forEach(nm => { const o = MN[nm] || {}; const ks = new Set(Object.keys(o.p || {}).concat(Object.keys(o.c || {}).map(x => x.split('|').pop())));
+      ks.forEach(kk => { const kb = K[kk]; if(!kb) return; let v = null, mine = false; Object.keys(o.c || {}).forEach(x => { const [c0, k0] = x.split('|'); if(k0 === kk && me && cn(c0) === me){ v = o.c[x]; mine = true; } }); if(v == null) v = (o.p || {})[kk]; if(v == null) return;
+        const rent = kb === '日極' || kb === '月極'; add({ name: nm, kb, unit: o.u || '', lu: rent ? v : 0, su: 0, bu: rent ? (((o.cs || {})[Object.keys(o.cs || {}).find(c => cn(c) === me)] || {}).bs || 0) : v }, mine ? 3 : 1, String(o.t || '')); }); });
+  }catch(e){}
   return [...M.values()];
 }
 function find(q, selfId){
@@ -13571,7 +13579,7 @@ function find(q, selfId){
   hits.sort((a, b) => b.s - a.s || (b.e.at > a.e.at ? 1 : b.e.at < a.e.at ? -1 : 0));
   /* 同じ品名は2つまで（単価ちがい） */
   const seen = {}, out = [];
-  for(const h of hits){ const n = nk(h.e.name); seen[n] = (seen[n] || 0) + 1; if(seen[n] > 2) continue; out.push(h.e); if(out.length >= 8) break; }
+  for(const h of hits){ const n = nk(h.e.name); seen[n] = (seen[n] || 0) + 1; if(seen[n] > 2) continue; out.push(h.e); if(out.length >= 24) break; }   /* 2026-12-01 8 → 24（箱はスクロール） */
   return out;
 }
 /* 2026-11-04 よく一緒に出る品（ext3b）からも使う：品名にいちばん合う候補（区分・単位・単価） */
@@ -13720,7 +13728,7 @@ function addGroups(lines, tag, G){
 }
 async function buildStats(){
   const G = [];
-  try{ const all = (typeof WK !== 'undefined' && WK.all) ? await WK.all() : []; all.forEach(o => { if(o && o.id !== S.workId) addGroups(o.lines, 'w' + o.id, G); }); }catch(e){}
+  try{ const all = (window.seikyuExt && window.seikyuExt.allWorks) ? await window.seikyuExt.allWorks() : (typeof WK !== 'undefined' && WK.all) ? await WK.all() : []; all.forEach(o => { if(o && o.id !== S.workId) addGroups(o.lines, 'w' + o.id, G); }); }catch(e){}
   const cnt = {}, pair = {}, disp = {};
   G.forEach(u => { const ks = Object.keys(u); ks.forEach(a => { cnt[a] = (cnt[a] || 0) + 1; disp[a] = disp[a] || u[a]; const p = pair[a] = pair[a] || {}; ks.forEach(b => { if(b !== a) p[b] = (p[b] || 0) + 1; }); }); });
   return { cnt, pair, disp };
@@ -21586,8 +21594,22 @@ function hk(s){
   return out;
 }
 window.seikyuExt = window.seikyuExt || {}; window.seikyuExt.hankaku = hk;
+/* 2026-12-01「候補が少なすぎる」：品名の候補・よく一緒に出る品は、この端末の作業だけでなく クラウドの全部の作業（ほかの得意先・ほかの月）から数える（5分ごとに読み直し） */
+let AW = null, AWt = 0, AWp = null;
+window.seikyuExt.allWorks = async function(){
+  if(AW && Date.now() - AWt < 300000) return AW;
+  if(AWp) return AWp;
+  AWp = (async () => { let loc = []; try{ loc = (typeof WK !== 'undefined' && WK.all) ? await WK.all() : []; }catch(e){}
+    const by = new Map(loc.map(o => [o.id, o]));
+    try{ const cl = typeof cloudList === 'function' ? await cloudList() : []; const need = cl.filter(c => c && c.id && (!by.has(c.id) || String(c.savedAt || '') > String(by.get(c.id).savedAt || '')));
+      const got = await Promise.all(need.slice(0, 60).map(c => cloudGet(c.id).catch(() => null))); got.forEach(o => { if(o && o.id) by.set(o.id, o); }); }catch(e){}
+    AW = [...by.values()]; AWt = Date.now(); AWp = null; return AW; })();
+  return AWp;
+};
 const mine = l => l && !l.head && (l.manual || l.userNm || !l.sys || (l.sys && l.name !== l.sys.name));
-const fix = () => { let n = 0; try{ (S.lines || []).forEach(l => { if(!mine(l)) return; const v = hk(l.name); if(v !== l.name){ l.name = v; n++; } }); }catch(e){} return n; };
+/* 2026-12-01「打ったら半角になるけど後ろに複製される」：打っている最中（その行の品名の欄にカーソルがある間）は直さない。欄を出たときに直す */
+const typingId = () => { const a = document.activeElement; if(!a || !a.matches || !a.matches('input[data-f="name"], .xpe-i, textarea')) return ''; const tr = a.closest && a.closest('tr[data-id]'); return tr ? tr.dataset.id : '*'; };
+const fix = () => { let n = 0; const tid = typingId(); if(tid === '*') return 0; try{ (S.lines || []).forEach(l => { if(!mine(l) || l.id === tid) return; const v = hk(l.name); if(v !== l.name){ l.name = v; n++; } }); }catch(e){} return n; };
 const _sv = save; save = function(){ try{ if(S.built) fix(); }catch(e){} return _sv.apply(this, arguments); };
 document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.matches || !t.matches('#siteBody input[data-f="name"], .xpe-i, input[data-f="name"]')) return; const v = hk(t.value); if(v !== t.value){ t.value = v; t.classList.add('xhk-done'); setTimeout(() => t.classList.remove('xhk-done'), 700); } }, true);
 const st = document.createElement('style'); st.textContent = '@keyframes xhkIn{0%{background:rgba(0,122,255,.18)}100%{background:inherit}}input.xhk-done{animation:xhkIn .7s ease-out}'; document.head.appendChild(st);
