@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 20:35-->
+<!--BUILD:2026-12-01 20:55-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 20:35';
+const BUILD = '2026-12-01 20:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21560,6 +21560,37 @@ document.addEventListener('click', async ev => { const b = ev.target.closest && 
     await X.sysOnlyUpdate(x, D); setTab('sites'); }); }, true);
 new MutationObserver(() => { document.querySelectorAll('.wc [data-wcsv]').forEach(b => { if(b.nextElementSibling && b.nextElementSibling.hasAttribute('data-wsys')) return;
   const s = document.createElement('button'); s.className = 'btn sm'; s.setAttribute('data-wsys', b.dataset.wcsv); s.textContent = 'システムだけ'; s.title = '新しいCSVで、システムの金額だけ入れかえる（請求書は変えない）'; b.after(s); }); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+<script>/* ====================== 品名のカタカナを半角に（2026-12-01「カタカナ 半角にならないよ＾ーーーーー」） ======================
+   ・手で打った品名（手入力の行・品名を直した行）は、システムと同じく カタカナ・英数字を半角にする（ホース→ﾎｰｽ・３→3）
+   ・漢字・ひらがな・【】などはそのまま。CSVのままの品名はさわらない
+   ・打ち終わった（欄を出た）ときと、保存のときに直す */
+(function(){
+const F = 'ァアィイゥウェエォオカガキギクグケゲコゴサザシジスズセゼソゾタダチヂッツヅテデトドナニヌネノハバパヒビピフブプヘベペホボポマミムメモャヤュユョヨラリルレロヮワヰヱヲンヴヵヶ';
+const H = ['ｧ','ｱ','ｨ','ｲ','ｩ','ｳ','ｪ','ｴ','ｫ','ｵ','ｶ','ｶﾞ','ｷ','ｷﾞ','ｸ','ｸﾞ','ｹ','ｹﾞ','ｺ','ｺﾞ','ｻ','ｻﾞ','ｼ','ｼﾞ','ｽ','ｽﾞ','ｾ','ｾﾞ','ｿ','ｿﾞ','ﾀ','ﾀﾞ','ﾁ','ﾁﾞ','ｯ','ﾂ','ﾂﾞ','ﾃ','ﾃﾞ','ﾄ','ﾄﾞ','ﾅ','ﾆ','ﾇ','ﾈ','ﾉ','ﾊ','ﾊﾞ','ﾊﾟ','ﾋ','ﾋﾞ','ﾋﾟ','ﾌ','ﾌﾞ','ﾌﾟ','ﾍ','ﾍﾞ','ﾍﾟ','ﾎ','ﾎﾞ','ﾎﾟ','ﾏ','ﾐ','ﾑ','ﾒ','ﾓ','ｬ','ﾔ','ｭ','ﾕ','ｮ','ﾖ','ﾗ','ﾘ','ﾙ','ﾚ','ﾛ','ﾜ','ﾜ','ｲ','ｴ','ｦ','ﾝ','ｳﾞ','ｶ','ｹ'];
+const isKana = c => /[ァ-ヺｦ-ﾟ]/.test(c || '');
+function hk(s){
+  s = String(s == null ? '' : s);
+  if(!/[ァ-ー！-～・]/.test(s)) return s;
+  let out = '';
+  for(let i = 0; i < s.length; i++){
+    const c = s[i], k = F.indexOf(c);
+    if(k >= 0){ out += H[k]; continue; }
+    if(c === 'ー' || c === '－' && false){ out += (isKana(s[i - 1]) || /[ｦ-ﾟ]$/.test(out)) ? 'ｰ' : c; continue; }
+    if(c === '・'){ out += (isKana(s[i - 1]) || /[ｦ-ﾟ]$/.test(out)) ? '･' : c; continue; }
+    const cc = c.charCodeAt(0);
+    if((cc >= 0xFF10 && cc <= 0xFF19) || (cc >= 0xFF21 && cc <= 0xFF3A) || (cc >= 0xFF41 && cc <= 0xFF5A) || [0xFF08, 0xFF09, 0xFF0A, 0xFF0B, 0xFF0E, 0xFF0F].includes(cc)){ out += String.fromCharCode(cc - 0xFEE0); continue; }   /* 全角の英数字・（）*+./ */
+    out += c;
+  }
+  return out;
+}
+window.seikyuExt = window.seikyuExt || {}; window.seikyuExt.hankaku = hk;
+const mine = l => l && !l.head && (l.manual || l.userNm || !l.sys || (l.sys && l.name !== l.sys.name));
+const fix = () => { let n = 0; try{ (S.lines || []).forEach(l => { if(!mine(l)) return; const v = hk(l.name); if(v !== l.name){ l.name = v; n++; } }); }catch(e){} return n; };
+const _sv = save; save = function(){ try{ if(S.built) fix(); }catch(e){} return _sv.apply(this, arguments); };
+document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.matches || !t.matches('#siteBody input[data-f="name"], .xpe-i, input[data-f="name"]')) return; const v = hk(t.value); if(v !== t.value){ t.value = v; t.classList.add('xhk-done'); setTimeout(() => t.classList.remove('xhk-done'), 700); } }, true);
+const st = document.createElement('style'); st.textContent = '@keyframes xhkIn{0%{background:rgba(0,122,255,.18)}100%{background:inherit}}input.xhk-done{animation:xhkIn .7s ease-out}'; document.head.appendChild(st);
 })();
 </script>
 <style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
