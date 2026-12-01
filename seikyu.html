@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 22:00-->
+<!--BUILD:2026-12-01 22:10-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2427,7 +2427,17 @@ function onchuLine(nm){
   return lines.join('\n');
 }
 /* 鑑（現場合計表）だけの名前・現場コード（プレビューで押して直す。2026-11-27「ここ編集できない」） */
-function kgNm(sh){ if(sh && sh.kgName != null && sh.kgName !== ''){ if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = sh.kgName; delete sh.kgName; } return sh.siteName || sh.name; }   /* 2026-12-01 鑑だけの現場名はやめて、内訳と同じにする（前に鑑だけ変えていた分も、内訳をその名前にそろえる） */
+/* 2026-12-01「指定用紙と請求書の鑑 連携してなくない？現場名変えても反応なかった」：
+   現場名は1つだけ（sh.siteName）。鑑・その現場の請求書（内訳）・指定用紙（三貴の工事名称 F21／Yoursの作業所 A6）・表紙の工事名称は、ぜんぶ同じ名前を使う。
+   前にどこか1か所だけ変えていた名前（kgName・skv.F21・skv.A6・coverName）は、その名前を現場名にしてそろえる */
+function unifySite(sh){ if(!sh) return sh; const k = sh.skv || {};
+  const pick = [sh.kgName, k.F21, k.A6, sh.coverName].map(v => v == null ? '' : String(v).trim()).find(v => v && v !== sh.siteName);
+  if(pick){ if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = pick; }
+  delete sh.kgName; delete sh.coverName; if(sh.skv){ delete sh.skv.F21; delete sh.skv.A6; } return sh; }
+function sameSite(sh){ unifySite(sh); return sh.siteName || sh.name; }
+function setSite(sh, v){ unifySite(sh); v = String(v || '').trim(); if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName; }
+function kgNm(sh){ return sameSite(sh); }
+(function(){ const _sv = save; save = function(){ try{ if(S.built) (S.sheets || []).forEach(unifySite); }catch(e){} return _sv.apply(this, arguments); }; })();
 function kgCd(sh){ return (sh.kgCode != null && sh.kgCode !== '') ? sh.kgCode : sh.code; }
 function paperKagamiSys(){
   const m = S.meta, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = totals();
@@ -3069,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 22:00';
+const BUILD = '2026-12-01 22:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8725,16 +8735,16 @@ const CELL = {
   kouji: { t:'工事番号', get: sh => (sh.skv && sh.skv.F23) || sh.kouji || '', n:'数字だけ入れれば T- を頭につける', set: (sh, v) => { v = normKouji(v); sh.kouji = v; if(sh.skv && sh.skv.F23 != null){ if(v) sh.skv.F23 = v; else delete sh.skv.F23; } } },
   chuban: { t:'注文番号', get: sh => (sh.skv && (isSanki() ? sh.skv.S23 : sh.skv.chuban)) || '', set: (sh, v) => { sh.skv = sh.skv || {}; const k = isSanki() ? 'S23' : 'chuban'; if(v) sh.skv[k] = v; else delete sh.skv[k]; } },
   tan: { t:'三貴担当者名', get: sh => (sh.skv && sh.skv.AD21) || '', set: (sh, v) => { sh.skv = sh.skv || {}; if(v) sh.skv.AD21 = v; else delete sh.skv.AD21; } },
-  kname: { t:'工事名称', get: sh => (sh.skv && sh.skv.F21) || sh.siteName || sh.name, set: (sh, v) => { sh.skv = sh.skv || {}; if(v && v !== (sh.siteName || sh.name)) sh.skv.F21 = v; else delete sh.skv.F21; }, n:'空にすると現場名にもどる（この用紙だけ）' },
+  kname: { t:'工事名称（＝現場名）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'鑑・請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる' },
   att: { t:'添付有無', get: sh => sh.coverAtt || '', set: (sh, v) => { if(v) sh.coverAtt = v; else delete sh.coverAtt; }, n:'例：有・無' },
   note: { t:'備考', get: sh => sh.coverNote || '', set: (sh, v) => { if(v) sh.coverNote = v; else delete sh.coverNote; } },
   ykA3: { t:'宛名（指定用紙）', get: sh => (sh.skv && sh.skv.A3) || custOf(sh), set: (sh, v) => { sh.skv = sh.skv || {}; if(v && v !== custOf(sh)) sh.skv.A3 = v; else delete sh.skv.A3; }, n:'空にするといつもの宛名にもどる' },
-  ykA6: { t:'作業所', get: sh => (sh.skv && sh.skv.A6) || sh.siteName || sh.name, set: (sh, v) => { sh.skv = sh.skv || {}; if(v && v !== (sh.siteName || sh.name)) sh.skv.A6 = v; else delete sh.skv.A6; }, n:'空にすると現場名にもどる（この用紙だけ）' },
+  ykA6: { t:'作業所（＝現場名）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'鑑・請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる' },
   /* 2026-12-01「鑑で現場名変えて内訳見たら変わってなかった。ここはイコールじゃなきゃダメでしょ」：鑑の現場名＝その現場の請求書（内訳）の現場名。どちらで直しても両方変わる */
-  kgName: { t:'現場名（鑑と内訳）', get: sh => kgNm(sh), set: (sh, v) => { delete sh.kgName; if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName; }, n:'鑑とこの現場の請求書（内訳）の両方が変わる。空にするとCSVの現場名にもどる。金額は「この現場」から直す' },
+  kgName: { t:'現場名（鑑・請求書・指定用紙）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'鑑・その現場の請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる。金額は「この現場」から直す' },
   kgCode: { t:'現場コード（鑑）', get: sh => kgCd(sh), set: (sh, v) => { if(v !== '' && v !== String(sh.code)) sh.kgCode = v; else delete sh.kgCode; }, n:'空にするといつものコードにもどる（鑑だけ）' },
   kgGo: { t:'この現場の金額', get: sh => String(sheetNet(sh)), set: () => {}, n:'金額は現場の明細から出ている。「この現場」を押すと明細へ' },
-  cvName: { t:'工事名称（表紙）', get: sh => sh.coverName || sh.siteName || sh.name, set: (sh, v) => { if(v && v !== (sh.siteName || sh.name)) sh.coverName = v; else delete sh.coverName; }, n:'空にすると現場名にもどる（表紙だけ）' },
+  cvName: { t:'工事名称（表紙＝現場名）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'表紙・鑑・請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる' },
   kgCust: { t:'宛名（鑑）', get: sh => S.meta.kgCust || S.meta.custName || '', set: (sh, v) => { if(v && v !== S.meta.custName) S.meta.kgCust = v; else delete S.meta.kgCust; }, n:'空にするといつもの宛名にもどる（鑑だけ）' },
   ykmA3: { t:'宛名（まとめ）', get: sh => S.meta.ykmA3 || custOf(sh), set: (sh, v) => { if(v && v !== custOf(sh)) S.meta.ykmA3 = v; else delete S.meta.ykmA3; }, n:'空にするといつもの宛名にもどる（まとめだけ）' },
   ykmA6: { t:'作業所（まとめ）', get: sh => S.meta.ykmA6 || '下記の各作業所', set: (sh, v) => { if(v && v !== '下記の各作業所') S.meta.ykmA6 = v; else delete S.meta.ykmA6; }, n:'空にすると「下記の各作業所」にもどる' },
