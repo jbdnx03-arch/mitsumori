@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 18:20-->
+<!--BUILD:2026-12-01 19:05-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2074,7 +2074,7 @@ function lineRow(l, i, others){
   return '<tr class="' + cls + (S.bulkSel && S.bulkSel.has(i + 1) ? ' bksel' : '') + '" data-id="' + l.id + '"><td class="sub rowno" data-no="' + (i + 1) + '" title="押して選ぶ（Shift で範囲）。選んだ行を まとめて ほかの現場へ・出さない・複製・区分を変える・消す">' + (i + 1) + '</td>' +
     '<td>' + inp('name', l.name) + '<div class="sub">伝票 <input class="e den' + (l.denW != null ? ' chg' : '') + '" data-f="denW" value="' + esc(denOf(l)) + '" placeholder="（出さない）" inputmode="numeric" style="width:64px;font-size:inherit;padding:0 3px" title="紙に出す伝票番号。空にすると紙に出さない。CSVの番号（' + esc(denSys(l) || 'なし') + '）にもどすときは右の ↺">' + (l.denW != null ? '<small style="opacity:.7">（CSVは ' + esc(denSys(l) || 'なし') + '）</small><button type="button" class="xrevw" data-revw="denW" title="CSVの番号にもどす">↺</button>' : '') + '　管理 <input class="e den' + (l.kanW != null ? ' chg' : '') + '" data-f="kanW" value="' + esc(kanOf(l)) + '" placeholder="（出さない）" style="width:96px;font-size:inherit;padding:0 3px" title="紙に出す管理番号。空にすると紙に出さない。CSVの番号（' + esc(kanSys(l) || 'なし') + '）にもどすときは右の ↺">' + (l.kanW != null ? '<small style="opacity:.7">（CSVは ' + esc(kanSys(l) || 'なし') + '）</small><button type="button" class="xrevw" data-revw="kanW" title="CSVの番号にもどす">↺</button>' : '') + (l.shohin && kanSys(l) !== l.shohin ? '　<span style="opacity:.7">商品 ' + esc(l.shohin) + '</span>' : '') + '</div>' + why +
       lineDecHtml(l) + pvHtml(l) + moSum(l) + '</td>' +
-    '<td class="sub" style="white-space:nowrap"><span class="per">貸出 ' + inp('kashi', md(l.kashi), 46) + '</span><br><span class="per">' + inp('start', md(l.start), 46) + '〜' + inp('end', md(l.end), 46) + '</span>' + ((l.start || l.end || l.retd || l.cont) ? '<br><span class="per">返却 ' + inp('retd', md(l.retd), 46) + (l.cont && !l.retd ? '<small> ' + esc(l.cont) + '</small>' : '') + '</span>' : '') + '</td>' +
+    '<td class="sub" style="white-space:nowrap"><span class="per">貸出 ' + inp('kashi', md(l.kashi), 46) + '</span><br><span class="per">' + inp('start', md(l.start), 46) + '〜' + inp('end', md(l.end), 46) + '</span>' + '<br><span class="per">返却 ' + inp('retd', md(l.retd), 46) + (l.cont && !l.retd ? '<small> ' + esc(l.cont) + '</small>' : '') + '</span>' + '</td>' +   /* 2026-12-01「返却日の欄がないよ」：日付のない行（手入力の運賃など）でも返却の欄を出す */
     '<td>' + kbSel + '</td>' +
     '<td class="n">' + inp('qty', l.qty || '', 46) + '<input class="e unit" data-f="unit" value="' + esc(l.unit || '') + '" list="unitList" title="単位（式・台・ケ など）"></td>' +
     '<td class="n">' + inp('days', l.days || '', 40) + inp('sdays', l.sdays || '', 40) + '</td>' +
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 18:20';
+const BUILD = '2026-12-01 19:05';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14795,6 +14795,8 @@ function paint(){
     const tr = inp.closest('tr[data-id]'), l = S.lines.find(x => x.id === tr.dataset.id); if(!l) return;
     const span = inp.parentElement; if(!span) return;
     { const s0 = span.querySelector('select[data-xret]'); if(s0){ const c0 = !day(l.retd); s0.value = c0 ? 'c' : 'r'; inp.placeholder = '月/日'; inp.title = '返却日（10/31・1031 のように）'; inp.classList.toggle('xret-off', c0); return; } }   /* 2026-11-06 残した行（ext6a）でも同じに */
+    /* 2026-12-01 日付も継続もない行（手入力の運賃・販売など）は［継続｜日付］を出さず、返却日をそのまま打てる欄にする */
+    if(!day(l.start) && !day(l.end) && !day(l.retd) && !String(l.cont || '').trim()){ inp.placeholder = '月/日'; inp.title = '返却日（10/31・1031 のように）'; inp.classList.remove('xret-off'); return; }
     const isCont = !day(l.retd);
     span.querySelectorAll('small').forEach(s => { if(/継続/.test(s.textContent)) s.remove(); });
     const sel = document.createElement('select'); sel.dataset.xret = l.id; sel.className = 'xret';
