@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 21:20-->
+<!--BUILD:2026-12-01 21:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2025,7 +2025,7 @@ function drawSite(){
       (sh.prev.fur && sh.prev.fur.length ? '　ふりかえ ' + sh.prev.fur.map(f => (f.amt > 0 ? '+' : '') + yen(f.amt) + (f.memo ? '（' + esc(f.memo) + '）' : '')).join('、') : '') +
       (sh.prevManual && sh.prevManual.length ? '　<span class="pm">前月に手で足した行 ' + sh.prevManual.length + '：' + sh.prevManual.map((p, i) => p.added ? '<span class="tag ok">✓ ' + esc(p.name) + '</span>' : (/^(日極|月極)$/.test(String(p.kb || '')) ? '<button class="btn sm" data-addprev="' + i + '" title="前月から続く品：基本料は入れません">＋ ' + esc(p.name) + ' ' + yen(p.la + p.sa) + (num(p.ba) ? '<small style="opacity:.7">（前月の基本料 ' + yen(p.ba) + ' は入れない）</small>' : '') + '</button>' : (S.sameMonth ? '<button class="btn sm" data-addprev="' + i + '">＋ ' + esc(p.name) + ' ' + yen(p.la + p.sa + p.ba) + '</button>' : '<span class="tag" title="運賃・販売は前月だけの請求。今月もかかるときは「行を足す」で今月の日付で入れて" style="opacity:.6">前月だけ：' + esc(p.name) + '（足さない）</span>'))).join(' ') + '</span>' : '') + relinkBtn() + '</div>' : (S.prev ? '<div class="prev">' + relinkBtn() + '</div>' : '');
   siteSet(B, sh.id, '<div class="card">' + '<div class="shead" id="shead">' +
-    '<div class="sh"><div class="nm"><input id="shName" value="' + esc(sh.name) + '" aria-label="呼び名"><div class="full">' + esc(sh.siteName) + (sh.csvSite && sh.csvSite !== sh.siteName ? '<small class="muted">（CSVは「' + esc(sh.csvSite) + '」・前月の請求書と同じ名前にしている）</small>' : '') + '　現場コード ' + esc(sh.code) + '<br>宛名 <input id="shCust" value="' + esc(custOf(sh)) + '" style="width:220px" title="この現場の請求書の宛名（得意先名）。空にするとCSVの「' + esc(S.meta.custName) + '」にもどる">' + (sh.custName ? '<small class="muted">（CSVは「' + esc(S.meta.custName) + '」・この現場だけ宛名を変えている）</small>' : '') + '</div></div>' +
+    '<div class="sh"><div class="nm"><input id="shName" value="' + esc(sh.name) + '" aria-label="呼び名"><div class="full"><input id="shSiteNm" class="xsitenm" value="' + esc(sh.siteName || '') + '" aria-label="請求書の現場名" title="請求書に出る現場名（御中の前）。空にするとCSVの「' + esc(sh.csvSite || sh.siteName || '') + '」にもどる" style="min-width:16em;width:' + Math.max(16, String(sh.siteName || '').length + 2) + 'em;max-width:100%">' + (sh.csvSite && sh.csvSite !== sh.siteName ? '<small class="muted">（CSVは「' + esc(sh.csvSite) + '」）</small>' : '') + '　現場コード ' + esc(sh.code) + '<br>宛名 <input id="shCust" value="' + esc(custOf(sh)) + '" style="width:220px" title="この現場の請求書の宛名（得意先名）。空にするとCSVの「' + esc(S.meta.custName) + '」にもどる">' + (sh.custName ? '<small class="muted">（CSVは「' + esc(S.meta.custName) + '」・この現場だけ宛名を変えている）</small>' : '') + '</div></div>' +
     '<label class="fld">工事番号（三貴）<input id="shKouji" value="' + esc((sh.skv && sh.skv.F23) || sh.kouji) + '" placeholder="数字だけでOK（T- は自動）" title="数字だけ入れると T- を頭につける"></label>' +
     (S.meta.custCode === '3057' ? '<label class="fld">三貴担当者名<input id="shSkTan" value="' + esc((sh.skv && sh.skv.AD21) || '') + '" placeholder="例：山田"></label>' : '') +
     '<label class="fld">この現場の税抜を<input id="shTarget" inputmode="numeric" placeholder="' + yen(net) + '"></label>' +
@@ -2203,6 +2203,8 @@ function onSiteChange(ev){
   if(t.dataset.act === 'move' && t.value){ const tr = t.closest('tr[data-id]'); const l = S.lines.find(x => x.id === tr.dataset.id); const to = sheetById(t.value); l.sheet = to.id; l.userMoved = to.name; save(); drawSites(); toast('「' + to.name + '」へ移した'); return; }
   const sh = sheetById(S.cur);
   if(t.id === 'shName'){ const v = t.value.trim(); if(v && !S.sheets.some(s => s !== sh && s.name === v)) sh.name = v; else if(v){ toast('同じ呼び名があります'); t.value = sh.name; } save(); drawSites(); return; }
+  /* 2026-12-01「右の方で現場名変えても反応しない」：請求書に出る現場名（御中の前）を直せるように。空にするとCSVの名前 */
+  if(t.id === 'shSiteNm'){ const v = String(t.value || '').trim(); if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName; t.value = sh.siteName; save(); drawSites(); toast('請求書の現場名を「' + sh.siteName + '」にした', 3000); return; }
   if(t.id === 'shCust'){ const v = t.value.trim(); if(!v || rnN(v) === rnN(S.meta.custName)){ delete sh.custName; delete sh.custZip; delete sh.custAddr; } else if(v !== sh.custName){ sh.custName = v; sh.custZip = ''; sh.custAddr = ''; } save(); drawSites(); toast(sh.custName ? 'この現場の宛名を「' + sh.custName + '」にした（住所の欄は空）' : '宛名をCSVの「' + S.meta.custName + '」にもどした'); return; }
   if(t.id === 'shKouji'){ sh.kouji = normKouji(t.value); t.value = sh.kouji; if(sh.skv && sh.skv.F23 != null){ if(sh.kouji) sh.skv.F23 = sh.kouji; else delete sh.skv.F23; } save(); drawSites(); return; }
   if(t.id === 'shSkTan'){ const v = t.value.trim(); sh.skv = sh.skv || {}; if(v) sh.skv.AD21 = v; else delete sh.skv.AD21; save(); drawSites(); return; }
@@ -2979,6 +2981,11 @@ $('#siteBody').addEventListener('click', ev => {
   if(ev.target.id === 'bkGo') return bulkApply();
   if(ev.target.id === 'addLine') return addManual(false); if(ev.target.id === 'addAdj') return addManual(true); if(ev.target.id === 'addHead') return addHead(); if(ev.target.closest('#btnSitePv')) return sitePreview(); onSiteClick(ev); });
 $('#siteBody').addEventListener('change', onSiteChange);
+/* 2026-12-01 右の欄（プレビューの現場の操作）で 呼び名・現場名・宛名・工番・担当 を直したら、プレビューと右の欄の題もすぐ描き直す（見ている場所はそのまま） */
+$('#siteBody').addEventListener('change', ev => { const t = ev.target; if(!t || !/^(shName|shSiteNm|shCust|shKouji|shSkTan)$/.test(t.id || '')) return;
+  setTimeout(() => { try{ const pv = document.getElementById('sitePv'); if(!pv || pv.hidden || typeof sitePreview !== 'function') return; const B = document.getElementById('spvBody'), st = B ? B.scrollTop : 0;
+    sitePreview(typeof pvAll !== 'undefined' && pvAll); [60, 200, 450].forEach(ms => setTimeout(() => { const B2 = document.getElementById('spvBody'); if(B2) B2.scrollTop = st; }, ms));
+    const side = document.getElementById('xPvSide'), sh = sheetById(S.cur); if(side && sh){ const nm = side.querySelector('.nm'); if(nm) nm.textContent = (S.sheets.indexOf(sh) + 1) + '. ' + sh.name; } }catch(e){ console.warn(e); } }, 30); });
 $('#siteBody').addEventListener('keydown', ev => {
   const t = ev.target;
   if(t.closest('#bulkBar')){ if(ev.key === 'Enter'){ ev.preventDefault(); bulkApply(); } return; }
@@ -3060,7 +3067,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 21:20';
+const BUILD = '2026-12-01 21:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
