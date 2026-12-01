@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 20:15-->
+<!--BUILD:2026-12-01 20:25-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 20:15';
+const BUILD = '2026-12-01 20:25';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14715,8 +14715,10 @@ function hint(){
   let h = old; if(!h){ h = document.createElement('div'); h.className = 'xsb-hint'; B.appendChild(h); }
   if(h.__h !== html){ h.innerHTML = html; h.__h = html; }
   /* 移す先の一覧：その現場の税込 いま → 移したあと */
-  const selEl = B.querySelector('#xSelMove');
-  if(selEl && billed) selEl.querySelectorAll('option[value]').forEach(o => { if(!o.value || o.dataset.xa) return; const s = sheetById(o.value); if(!s) return; const n0 = sheetNet(s); o.textContent = s.name + '（税込 ' + g(n0) + ' → ' + g(n0 + billed) + '）'; o.dataset.xa = '1'; });
+  /* 2026-12-01「ここもだよ」：移す先・複製先の一覧も 税込 と 税抜 の両方 */
+  ['#xSelMove', '#xSelCopy'].forEach(q => { const selEl = B.querySelector(q);
+    if(selEl && billed) selEl.querySelectorAll('option[value]').forEach(o => { if(!o.value || o.dataset.xa) return; const s = sheetById(o.value); if(!s) return; const n0 = sheetNet(s), n1 = n0 + billed;
+      o.textContent = (q === '#xSelCopy' && s.id === S.cur ? 'この現場（すぐ下）' : s.name) + '（税込 ' + g(n0) + ' → ' + g(n1) + '／税抜 ' + yen(n0) + ' → ' + yen(n1) + '）'; o.dataset.xa = '1'; }); });
 }
 X.selHint = hint;
 let q = 0; const later = () => { if(q) return; q = requestAnimationFrame(() => { q = 0; try{ hint(); }catch(e){ console.warn(e); } }); };
