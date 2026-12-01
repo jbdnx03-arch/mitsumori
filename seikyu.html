@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 21:30-->
+<!--BUILD:2026-12-01 21:40-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3067,7 +3067,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 21:30';
+const BUILD = '2026-12-01 21:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21628,6 +21628,40 @@ const fix = () => { let n = 0; const tid = typingId(); if(tid === '*') return 0;
 const _sv = save; save = function(){ try{ if(S.built) fix(); }catch(e){} return _sv.apply(this, arguments); };
 document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.matches || !t.matches('#siteBody input[data-f="name"], .xpe-i, input[data-f="name"]')) return; const v = hk(t.value); if(v !== t.value){ t.value = v; t.classList.add('xhk-done'); setTimeout(() => t.classList.remove('xhk-done'), 700); } }, true);
 const st = document.createElement('style'); st.textContent = '@keyframes xhkIn{0%{background:rgba(0,122,255,.18)}100%{background:inherit}}input.xhk-done{animation:xhkIn .7s ease-out}'; document.head.appendChild(st);
+})();
+</script>
+<script>/* ====================== 売り切りの品が 日極・月極 になっていたらアラーム（2026-12-01「バンドで月極は アラームでなきゃ！！！」） ======================
+   ・ﾊﾞﾝﾄﾞ・ｼﾞｮｲﾝﾄ・ﾃｰﾌﾟ・袋・軍手・ｶｰﾄﾘｯｼﾞ・燃料など、ふつうは売り切り（販売）の品が 日極／月極 の行
+   ・ほかの作業・web見積の単価で「販売」でしか出ていない品が 日極／月極 の行
+   ・行の右に「!」（要確認）。わざとなら OK で消える */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+const nk = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[\s　・･\-－ー_]/g, '').replace(/[ぁ-ゖ]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
+const SALE = /(バンド|ジョイント|ニップル|ﾁｰｽﾞ|チーズ|エルボ|テープ|養生|ブルーシート|袋|土のう|土嚢|軍手|手袋|マスク|ヘルメット|安全靴|長靴|カッパ|雨合羽|カートリッジ|インク|トナー|電池|乾電池|替刃|ビス|ボルト|ナット|針金|番線|結束|インシュロック|ひも|紐|ガソリン|軽油|灯油|燃料|グリス|消耗|販売)(?!.*(ヒーター|ポンプ|発電機|機))/;
+const RENT = k => k === '日極' || k === '月極';
+let memo = null, memoAt = 0;
+function saleOnly(){
+  if(memo && Date.now() - memoAt < 5000) return memo;
+  const c = new Map();
+  try{ (X.nmDict ? X.nmDict() : []).forEach(e => { const k = nk(e.name); if(!k) return; const o = c.get(k) || { sale: 0, rent: 0 }; if(e.kb === '販売' || e.kb === '出庫') o.sale += e.w || 1; else if(RENT(e.kb)) o.rent += e.w || 1; c.set(k, o); }); }catch(e){}
+  memo = c; memoAt = Date.now(); return c;
+}
+function hits(){
+  const out = [], so = saleOnly();
+  (S.lines || []).forEach(l => {
+    if(!l || l.head || l.nb || !RENT(l.kb)) return;
+    /* CSV（システム）のとおりの行は見ない。手で足した行・区分を手で変えた行だけ（システムで日極の 単管ｼﾞｮｲﾝﾄ などに出さないように） */
+    if(l.sys && !l.manual && String(l.sys.kb || '') === String(l.kb || '')) return;
+    const nm = String(l.name || ''), z = nk(nm); if(!z) return;
+    const h = so.get(z), hist = h && h.sale > 0 && h.rent === 0, rentSeen = h && h.rent > 0;
+    const nn = nm.normalize('NFKC'); const word = rentSeen || /ルーター|ルータ/.test(nn) ? null : SALE.exec(nn);
+    if(!word && !hist) return;
+    out.push({ lv: 'warn', id: l.id, sh: l.sheet, t: '売り切りの品が ' + l.kb + '：' + nm.replace(/【[^】]*】/g, ''), s: ((sheetById(l.sheet) || {}).name || '') + '　' + (word ? '「' + word[1] + '」はふつう販売（売り切り）' : 'ほかの請求では いつも「販売」') + 'なのに ' + l.kb + ' になっている。区分を「販売」にするか、わざとなら OK' });
+  });
+  return out;
+}
+X.saleKbChecks = hits;
+if(typeof checks === 'function'){ const _c = checks; checks = function(){ const r = _c.apply(this, arguments); try{ r.push(...hits()); }catch(e){ console.warn(e); } return r; }; }
 })();
 </script>
 <style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
