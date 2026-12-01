@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 22:10-->
+<!--BUILD:2026-12-01 22:20-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 22:10';
+const BUILD = '2026-12-01 22:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -4543,8 +4543,16 @@ drawSites = function(){
   $$('#siteList .site').forEach(b => { const sh = sheetById(b.dataset.id); if(sh && seenOk(sh)){ const t = b.querySelector('.b'); if(t && !t.querySelector('.xsdone')) t.insertAdjacentHTML('afterbegin', '<span class="tag ok xsdone">✓ 完了</span>'); } });
   const ks = S.sheets.filter(s => s.inKagami), n = ks.filter(seenOk).length;
   const L = $('#siteList .muted'); if(L) L.innerHTML = '現場（鑑の並び）　完了 ' + n + ' / ' + ks.length + '　<kbd>↑</kbd><kbd>↓</kbd>';
+  /* 2026-12-01「ここに鑑も入れて欲しいな〜」：いちばん上に「鑑（全部の合計）」。押すと鑑のプレビュー */
+  try{ const SL = $('#siteList'); if(SL && !SL.querySelector('.xkgsite')){ const T = totals(); const sysG = window.seikyuExt && window.seikyuExt.realGross ? window.seikyuExt.realGross() : null; const sg = sysG != null ? sysG : num(S.meta.sysNet) + num(S.meta.sysTax); const dg = T.gross - sg, dn = T.net - (window.seikyuExt && window.seikyuExt.realNet && window.seikyuExt.realNet() != null ? window.seikyuExt.realNet() : num(S.meta.sysNet));
+      const allDone = ks.length && n === ks.length;
+      const html = '<button class="site xkgsite in" type="button" title="鑑（全部の合計）を見る"><div class="t"><span>鑑（合計）</span><span>' + ytiH(T.net) + '</span></div><div class="b">' + (allDone ? '<span class="tag ok">✓ 全現場 完了</span>' : '<span class="tag">完了 ' + n + ' / ' + ks.length + '</span>') + (dg || dn ? '<span>システム差 ' + (dg > 0 ? '+' : dg < 0 ? '−' : '') + yen(Math.abs(dg)) + '（税抜 ' + (dn > 0 ? '+' : dn < 0 ? '−' : '') + yen(Math.abs(dn)) + '）</span>' : '<span>システムどおり</span>') + '</div></button>';
+      const hd = SL.querySelector('.muted'); if(hd) hd.insertAdjacentHTML('afterend', html); else SL.insertAdjacentHTML('afterbegin', html); } }catch(e){ console.warn(e); }
   searchBox();
 };
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#siteList .xkgsite'); if(!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
+  try{ sitePreview(true); }catch(e){ try{ topPreview(); }catch(_){} }
+  let k = 0; const go = () => { const a = document.querySelector('#xPvToc a[data-tg="__k"]'); if(a){ a.click(); return; } if(++k < 20) setTimeout(go, 120); }; setTimeout(go, 200); }, true);
 /* 現場の画面のボタン */
 $('#siteBody').addEventListener('click', async ev => {
   const b = ev.target.closest('[data-x]'); const sh = sheetById(S.cur);
@@ -21678,7 +21686,9 @@ if(typeof checks === 'function'){ const _c = checks; checks = function(){ const 
 })();
 </script>
 
-<style id="xkgst-css">/* 鑑の左端の 完了／未完了（2026-12-01・画面だけ） */
+<style id="xkgst-css">
+#siteList .xkgsite{border:1px solid rgba(20,100,110,.28);background:linear-gradient(180deg,rgba(94,200,210,.10),rgba(94,200,210,.03));animation:xkgIn .3s ease-out both}#siteList .xkgsite .t span:first-child{font-weight:800;color:var(--brand,#14646E)}
+/* 鑑の左端の 完了／未完了（2026-12-01・画面だけ） */
 .xkgst{position:absolute;left:-11.5pt;width:10pt;height:10pt;line-height:10pt;text-align:center;font:800 7pt/10pt system-ui,-apple-system,sans-serif;border-radius:50%;cursor:pointer;z-index:3;animation:xkgIn .3s cubic-bezier(.2,.8,.2,1) both}
 .xkgst.ok{background:#2E9E6A;color:#fff}.xkgst.ng{background:#E8902A;color:#fff}
 .xkgtint{position:absolute;left:0;width:194pt;z-index:0;pointer-events:none;border-radius:2pt;animation:xkgIn .35s ease-out both}
