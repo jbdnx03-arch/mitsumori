@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 19:50-->
+<!--BUILD:2026-12-01 20:00-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2040,7 +2040,7 @@ function drawSite(){
       '<label>終了 <input id="bkEnd" class="bkd" inputmode="decimal" placeholder="月/日"></label>' +
       '<label>返却 <input id="bkRet" class="bkd" inputmode="decimal" placeholder="月/日" title="返却日。「継続」と入れると継続にもどす"></label>' +
       '<label title="返却日を終了日と同じにする"><input type="checkbox" id="bkRetSame"' + (S.opt.bkRetSame ? ' checked' : '') + '> 返却も終了と同じ</label>' +
-      '<label>伝票 <input id="bkDen" style="width:70px" inputmode="numeric" placeholder="変えない" title="紙に出す伝票番号をまとめて変える。「もどす」と入れるとCSVの番号に"></label>' +
+      '<label>伝票 <input id="bkDen" style="width:70px" inputmode="numeric" placeholder="変えない" title="紙に出す伝票番号をまとめて変える。「消す」で紙に出さない。「もどす」と入れるとCSVの番号に"></label>' +
       '<label>区分 <select id="bkKb"><option value="">変えない</option><option>日極</option><option>月極</option></select></label>' +
       '<button class="btn primary sm" id="bkGo" type="button">変える</button><span class="muted" id="bkInfo"></span></div>' +
     '</div>' +
@@ -2626,7 +2626,7 @@ function bulkApply(){
   let n = 0, skip = 0;
   ls.forEach((l, i) => {
     if(!rows.has(i + 1)) return;
-    if(dn && !l.head && !l.sub){ if(dn === 'もどす' || dn === String(denSys(l))) delete l.denW; else l.denW = dn; if(l.sys) l.edited = true; if(!dk && !ds && !de && !kb && !dr && !rCont){ n++; return; } }
+    if(dn && !l.head && !l.sub){ if(dn === 'もどす' || dn === String(denSys(l))) delete l.denW; else if(/^(消す|けす|なし|無し|-|ー|－|出さない|空)$/.test(dn)) l.denW = ''; else l.denW = dn; if(l.sys) l.edited = true; if(!dk && !ds && !de && !kb && !dr && !rCont){ n++; return; } }
     if(l.head) return;
     if(dk){ l.kashi = dk; if(l.sys) l.edited = true; if(!ds && !de && !kb && !dr && !rCont && !rsame){ n++; return; } }
     if(l.kb !== '日極' && l.kb !== '月極' && !kb){
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 19:50';
+const BUILD = '2026-12-01 20:00';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -7930,7 +7930,7 @@ function selBar(){
   document.body.classList.toggle('xselmode', selMode);
   if(!B){ B = document.createElement('div'); B.id = 'xSelBar'; B.className = 'xselbar'; document.body.appendChild(B);
     B.addEventListener('click', ev => { const b = ev.target.closest('[data-sel]'); if(!b) return; ev.stopPropagation(); selAct(b.dataset.sel); });
-    B.addEventListener('change', ev => { if(ev.target.id === 'xSelMove' && ev.target.value){ selMove(ev.target.value); } }); }
+    B.addEventListener('change', ev => { if(ev.target.id === 'xSelMove' && ev.target.value){ selMove(ev.target.value); } if(ev.target.id === 'xSelCopy' && ev.target.value){ const v = ev.target.value; ev.target.value = ''; selCopy(v); } }); }
   const n = S.bulkSel ? S.bulkSel.size : 0, sh = sheetById(S.cur), others = S.sheets.filter(s => s !== sh);
   /* 2026-11-05「帯に選んだ合計を表示するように」：税抜の合計（出さない行は別に）と税込 */
   let sumTxt = '';
@@ -7940,6 +7940,7 @@ function selBar(){
     '<span class="xsb-g"><button class="btn sm" data-sel="up" ' + (n ? '' : 'disabled') + ' title="選んだ行を1行上へ">↑ 上へ</button><button class="btn sm" data-sel="down" ' + (n ? '' : 'disabled') + ' title="選んだ行を1行下へ">↓ 下へ</button>' +
     '<button class="btn sm" data-sel="top" ' + (n ? '' : 'disabled') + ' title="選んだ行をこの現場のいちばん上へ">⤒ 先頭へ</button><button class="btn sm" data-sel="bottom" ' + (n ? '' : 'disabled') + ' title="選んだ行をこの現場のいちばん下へ">⤓ 最後へ</button></span>' +
     '<label class="xsb-mv">ほかの現場へ <select id="xSelMove" ' + (n ? '' : 'disabled') + '><option value="">移す先…</option>' + others.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('') + '</select></label>' +
+    '<label class="xsb-mv" title="選んだ行はそのまま残して、コピーをほかの現場に足す（伝票番号をどうするか聞く）">複製 <select id="xSelCopy" ' + (n ? '' : 'disabled') + '><option value="">複製先…</option><option value="' + S.cur + '">この現場（すぐ下）</option>' + others.map(s => '<option value="' + s.id + '">' + esc(s.name) + '</option>').join('') + '</select></label>' +
     '<span class="xsb-g"><button class="btn sm" data-sel="nb" ' + (n ? '' : 'disabled') + ' title="選んだ行を請求書に出さない（行は残す）">⊘ 出さない</button><button class="btn sm" data-sel="show" ' + (n ? '' : 'disabled') + ' title="選んだ行を請求書に出す">◎ 出す</button><button class="btn sm" data-sel="dup" ' + (n ? '' : 'disabled') + ' title="選んだ行をそれぞれもう1行（分ける）">⧉ 複製</button><button class="btn sm" data-sel="bulk" ' + (n ? '' : 'disabled') + ' title="選んだ行の 区分・期間・返却・伝票 をまとめて変える（上の「まとめて変える」へ）">区分・期間を変える</button></span>' +
     '<button class="btn sm xsb-del" data-sel="del" ' + (n ? '' : 'disabled') + ' title="「消した行」に入る（もどせる）">× 消す</button>' +
     '<span class="sp"></span>' + (n ? '<button class="btn sm ghost" data-sel="clear">えらび直す</button>' : '') + '<button class="btn sm ghost" data-sel="end">' + (selMode ? 'えらぶモードを終わる' : '閉じる') + '</button>';
@@ -7969,6 +7970,43 @@ function selMove(toId){
   sel.forEach(l => { S.lines.splice(S.lines.indexOf(l), 1); }); const tl = linesOf(to); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, ...sel);
   S.bulkSel = null; S.bulkRows = ''; save(); drawSites(); toast(sel.length + ' 行を「' + to.name + '」へ移した（↶ でもどせる）', 4500);
 }
+/* 2026-12-01「目黒で何項目かを恵比寿で複製したかった。やったら目黒から移動したみたいになった」「複製したら伝票番号ダブっちゃう。消すなり変更しますか？なり聞いて」
+   ・複製：元の行はそのまま、コピーを選んだ現場（この現場ならすぐ下）に足す。「○○から移した」の印はつけない
+   ・必ず伝票番号をどうするか聞く［消す（紙に出さない）｜この番号にする｜そのまま］ */
+async function askDen(sel, toName){
+  const dens = [...new Set(sel.map(l => String(denOf(l) || '').trim()).filter(Boolean))];
+  let typed = ''; const cap = ev => { if(ev.target && ev.target.id === 'xDupDen') typed = ev.target.value; };
+  document.addEventListener('input', cap, true);
+  setTimeout(() => { const i = document.getElementById('xDupDen'); if(i) i.focus(); }, 80);
+  const v = await askDialog('複製する ' + sel.length + ' 行の伝票番号は？',
+    '<p style="margin:0 0 8px">' + esc(toName) + ' にコピーを足します（元の行はそのまま）。' + (dens.length ? '<br>いまの伝票番号：<b>' + esc(dens.slice(0, 4).join('・')) + (dens.length > 4 ? ' ほか' : '') + '</b>　そのままだと <b>番号がダブります</b>。' : '') + '</p>' +
+    '<label style="display:flex;gap:8px;align-items:center">新しい伝票番号 <input id="xDupDen" inputmode="numeric" placeholder="例 745300" style="width:120px"></label>',
+    [{ t: '伝票番号を消す（紙に出さない）', v: 'del', primary: true, k: 'D' }, { t: '入れた番号にする', v: 'new', k: 'E' }, { t: 'そのまま（同じ番号）', v: 'keep', k: 'K' }, { t: 'やめる', v: null, ghost: true, k: 'N' }]);
+  document.removeEventListener('input', cap, true);
+  const val = String(typed || '').normalize('NFKC').trim();
+  if(v === 'new' && !val){ toast('番号が空だったので、伝票番号は消した（紙に出さない）', 4000); return { mode: 'del' }; }
+  return v ? { mode: v, val } : null;
+}
+async function selCopy(toId){
+  const sh = sheetById(S.cur), to = sheetById(toId), sel = selLines().filter(l => !l.head); if(!sel.length || !to) return;
+  if(window.seikyuExt && window.seikyuExt.siteLocked && window.seikyuExt.siteLocked(to.id)){ toast('「' + to.name + '」は完了でロック中なので複製できない', 3500); return; }
+  const d = await askDen(sel, to === sh ? 'この現場' : '「' + to.name + '」'); if(!d) return;
+  try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
+  const made = [];
+  sel.forEach(l => {
+    const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.sheet = to.id;
+    if(l.sys && !l.manual) c.dup = true;   /* システムの金額は元の行だけ（二重に数えない） */
+    ['pmKey', 'userMoved', 'movedFrom', 'movedFromId', 'carried'].forEach(k => delete c[k]);
+    c.copiedFrom = sh.name;
+    if(d.mode === 'del') c.denW = '';
+    else if(d.mode === 'new'){ if(c.manual){ c.den = d.val; c.ret0 = ''; delete c.denW; } else c.denW = d.val; }
+    made.push(c);
+  });
+  if(to === sh){ const last = sel[sel.length - 1]; S.lines.splice(S.lines.indexOf(last) + 1, 0, ...made); }
+  else { const tl = linesOf(to); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, ...made); }
+  S.bulkSel = null; S.bulkRows = ''; save(); drawSites();
+  toast(made.length + ' 行を' + (to === sh ? 'この現場に' : '「' + to.name + '」に') + '複製した（伝票番号：' + (d.mode === 'del' ? '消した' : d.mode === 'new' ? d.val : 'そのまま') + '・↶ でもどせる）', 5000);
+}
 function selDel(){
   const sh = sheetById(S.cur), sel = selLines(); if(!sel.length) return;
   const all = linesOf(sh), ss = new Set(sel), batch = 'b' + Date.now();
@@ -7985,9 +8023,7 @@ function selAct(a){
   if(a === 'del') return selDel();
   /* 2026-11-04「複数選択して他の現場に移動できたり色々できるように」→ 出さない・出す・複製・まとめて変える も */
   if(a === 'nb' || a === 'show'){ const sel = selLines(); if(!sel.length) return; const to = a === 'nb'; let k = 0; sel.forEach(l => { if(l.head) return; if(!!l.nb !== to){ l.nb = to; l.nbDec = true; k++; } }); S.bulkSel = null; S.bulkRows = ''; save(); drawSites(); toast(k + ' 行を' + (to ? '請求書に出さないにした' : '請求書に出すにした') + '（↶ でもどせる）', 3000); return; }
-  if(a === 'dup'){ const sh = sheetById(S.cur), sel = selLines().filter(l => !l.head); if(!sel.length) return; const made = [];
-    sel.forEach(l => { const c = JSON.parse(JSON.stringify(l)); c.id = uid(); c.dup = true; c.manual = l.manual; delete c.pmKey; S.lines.splice(S.lines.indexOf(l) + 1, 0, c); made.push(c); });
-    S.bulkSel = null; S.bulkRows = ''; save(); drawSites(); toast(made.length + ' 行を複製した（↶ でもどせる）', 3000); return; }
+  if(a === 'dup') return selCopy(S.cur);
   if(a === 'bulk'){ const bb = document.getElementById('bulkBar') || document.querySelector('#shead .bulk, #bkRows'); const r = document.getElementById('bkRows'); if(r){ r.value = S.bulkRows || ''; r.scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(() => { const kb = document.getElementById('bkKb') || document.querySelector('#shead select[data-bk="kb"]'); (kb || r).focus(); }, 350); toast('上の「まとめて変える」に選んだ行（' + (S.bulkRows || '') + '）を入れた。区分や期間を選んで「変える」', 4500); } else toast('まとめて変える が見つからない'); return; }
   if(a === 'clear'){ S.bulkSel = null; S.bulkRows = ''; drawSites(); return; }
   if(a === 'end'){ selMode = false; S.bulkSel = null; S.bulkRows = ''; drawSites(); return; }
