@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 21:10-->
+<!--BUILD:2026-12-01 21:20-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3060,7 +3060,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 21:10';
+const BUILD = '2026-12-01 21:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14358,12 +14358,20 @@ function build(){
 }
 function go(id){
   const B = document.getElementById('spvBody'); if(!B || !toc) return;
-  if(toc.__all){ const p = toc.__first && toc.__first[id]; if(p){ B.scrollTo({ top: p.offsetTop - 8, behavior: 'smooth' }); } }
+  /* 2026-12-01「目次が全然行って欲しい所に行かない（前も言った）」：
+     ・目次を作ったときの紙（要素）を覚えていたので、プレビューを描き直したあとは消えた紙の位置（0）へ飛んでいた → 押したときにその場で探す
+     ・offsetTop は親の位置しだいでずれる → 画面の上からの位置で計算。描き足しで位置が動くので、少しあとにもう一度合わせる */
+  if(toc.__all){
+    const find = () => [...B.querySelectorAll('.xp[data-pg]')].find(p => groupOf(p.dataset.pg) === id) || null;
+    const jump = () => { const p = find(); if(!p) return; const top = B.scrollTop + p.getBoundingClientRect().top - B.getBoundingClientRect().top - 8; if(Math.abs(B.scrollTop - top) > 2) B.scrollTo({ top: Math.max(0, top), behavior: 'auto' }); };
+    toc.__lock = Date.now(); jump(); setTimeout(jump, 150); setTimeout(jump, 450); setTimeout(() => { toc.__lock = 0; try{ mark(); }catch(e){} }, 600);
+    toc.querySelectorAll('a[data-tg]').forEach(a => a.classList.toggle('on', a.dataset.tg === id)); toc.__mk = id;
+  }
   else if(id !== '__k' && id !== S.cur){ S.cur = id; try{ save(); }catch(e){} sitePreview(false); try{ drawSites(); }catch(e){} }
   toc.classList.remove('open');
 }
 function mark(){
-  if(!toc || !toc.__all) return; const B = document.getElementById('spvBody'); if(!B) return;
+  if(!toc || !toc.__all || (toc.__lock && Date.now() - toc.__lock < 700)) return; const B = document.getElementById('spvBody'); if(!B) return;
   let cur = null;   /* 上の帯の［未完了｜完了］と同じく、いちばん大きく見えている請求書 */
   if(window.seikyuExt.pvCur) cur = window.seikyuExt.pvCur(B);
   else { const R = B.getBoundingClientRect(); let bv = 0; B.querySelectorAll('.xp[data-pg]').forEach(p => { const r = p.getBoundingClientRect(); const v = Math.min(r.bottom, R.bottom) - Math.max(r.top, R.top); if(v > bv + 1){ bv = v; cur = p; } }); }
