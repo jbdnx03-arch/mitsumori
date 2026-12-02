@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 18:10-->
+<!--BUILD:2026-12-02 18:55-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3086,7 +3086,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 18:10';
+const BUILD = '2026-12-02 18:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -11020,6 +11020,9 @@ st.textContent =
 '.xlid .xnote .xokb{display:inline-block;margin:0 3pt 0 -1pt;padding:0 1pt;cursor:pointer;font-weight:900;position:relative}' +
 '.xlid .xnote .xokb::after{content:"";position:absolute;inset:-7pt -5pt}' +
 '.xlid .xnote{pointer-events:auto}' +
+/* 2026-12-02「60kvaのサポートの金額が見えない」：紙の右の外（丸ボタンのさらに右）に空きがあるときは、札をそこに出す（紙の字にかぶらない）。空きがないときは今までどおり */
+'#spvBody.xnout .xlid .xnote,#xDockBody.xnout .xlid .xnote{display:none!important}' +
+'.xokLab{position:absolute;z-index:4;height:18px;line-height:18px;padding:0 7px;border-radius:5px;font:700 10.5px/18px system-ui,-apple-system,sans-serif;color:#fff;background:#C98512;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.25);animation:xkgIn .25s ease-out both;transition:max-width .2s}.xokLab.ng{background:#D23B3B}.xokLab.on{background:#2E8B57}.xokLab:hover{max-width:560px!important;z-index:7}' +
 '.xsysd li .xsd-ok{flex:none;width:22px;height:22px;border:2px solid #C9A227;border-radius:6px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;cursor:pointer;align-self:center;position:relative}' +
 '.xsysd li .xsd-ok::after{content:"";position:absolute;inset:-9px}' +
 '.xsysd li .xsd-ok.on{background:#2E8B57;border-color:#2E8B57}' +
@@ -11166,6 +11169,8 @@ function layer(B){
     const sz = Math.max(16, Math.min(26, Math.round(r.height * 1.15)));
     const top = r.top - Br.top + B.scrollTop + r.height / 2 - sz / 2, left = Math.min(pg.right - Br.left + B.scrollLeft + 5, B.scrollWidth - sz - 3);
     { const pe = m.closest('.xp'); let G = pages.get(pe); if(!G){ G = { lids: [], top: 1e9, bot: 0, left: left, sz: sz, allOk: true }; pages.set(pe, G); } if(G.lids.indexOf(lid) < 0) G.lids.push(lid); G.top = Math.min(G.top, top); G.bot = Math.max(G.bot, top + sz); if(!ok) G.allOk = false; }
+    /* 2026-12-02 右に空きがあるとき（xnout）は、行の札（理由）を紙の中ではなく丸のとなりに出す（紙の字にかぶらない） */
+    if(B.classList.contains('xnout')){ const nt = m.querySelector('.xnote'); if(nt){ const lx = left + sz + 5, mw = Math.max(40, B.scrollWidth - lx - 6); h += '<span class="xokLab' + (ok ? ' on' : ng ? ' ng' : '') + '" title="' + esc(nt.getAttribute('title') || nt.textContent) + '" style="top:' + Math.round(top + sz / 2 - 9) + 'px;left:' + Math.round(lx) + 'px;max-width:' + Math.round(mw) + 'px">' + esc(nt.textContent.replace(/^☑/, '')) + '</span>'; } }
     h += '<button type="button" class="xokb2' + (ok ? ' on' : ng ? ' ng' : '') + '" data-xok2="' + esc(lid) + '" style="top:' + Math.round(top) + 'px;left:' + Math.round(left) + 'px;width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz * .55) + 'px" title="' + (touch() ? '押すと OK／もう一度でアラームにもどる' : 'ダブルクリックで OK／もう一度ダブルクリックでアラームにもどる') + '" aria-label="' + (ok ? 'OK（押すとアラームにもどす）' : 'OKにする') + '">' + (ok ? '✓' : '!') + '</button>';
   });
   /* 2026-11-05「一括チェックできるようにして」：ページの丸の列のすぐ下に「全部OK」（押すと そのページの ! を全部 OK。全部 OK なら「全部もどす」） */
@@ -22538,6 +22543,30 @@ css.textContent =
   '.xbpop{animation:xbPop .35s ease-out}@keyframes xbPop{40%{transform:scale(1.18)}}' +
   '@media print{.xbseg{display:none!important}}';
 document.head.appendChild(css);
+})();
+</script>
+<script>
+/* 2026-12-02 札を紙の外に出せるか（右の空き）を見て、出せるなら #spvBody に xnout（位置は --xnl・幅は --xnw） */
+(function(){
+function fit(B){
+  if(!B || !B.isConnected || B.offsetParent === null) return;
+  const m = B.querySelector('.xp .xlid.xflag, .xp .xlid.xinfo, .xp .xlid.xokd') || B.querySelector('.xp .xlid'), pg = m && m.closest('.xp'); if(!pg || !m) { B.classList.remove('xnout'); return; }
+  const Br = B.getBoundingClientRect(), pr = pg.getBoundingClientRect(), mr = m.getBoundingClientRect();
+  const circ = 5 + 26 + 8;   /* 丸ボタンのぶん */
+  let lim = Br.right; ['xPvSide', 'xRealSide'].forEach(id => { const e = document.getElementById(id); if(!e || e.hidden || e.offsetParent === null) return; const q = e.getBoundingClientRect(); if(q.width && q.left > pr.left && q.top < Br.bottom && q.bottom > Br.top) lim = Math.min(lim, q.left); });
+  const room = lim - pr.right - circ - 14;
+  const sc = (pg.offsetWidth ? pr.width / pg.offsetWidth : 1) || 1;   /* 紙は縮めて表示しているので、中の長さは画面の長さ ÷ 縮み */
+  const was = B.classList.contains('xnout'), now = room >= 70; B.classList.toggle('xnout', now);
+  if(was !== now) setTimeout(() => { try{ window.dispatchEvent(new Event('resize')); }catch(e){} }, 0);
+}
+const all = () => ['spvBody', 'xDockBody'].forEach(id => fit(document.getElementById(id)));
+let q = 0; const later = () => { clearTimeout(q); q = setTimeout(all, 120); };
+window.addEventListener('resize', later); document.addEventListener('click', later, true);
+new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: false });
+setInterval(all, 1500);
+const css = document.createElement('style'); css.textContent = '' +
+  /* 右に空きがないときは、札は行にマウスをのせた時だけ（紙の字にかぶらない。理由は右の丸にのせても出る） */
+  '#spvBody:not(.xnout) .xlid .xnote,#xDockBody:not(.xnout) .xlid .xnote{opacity:0;pointer-events:none;transition:opacity .15s}#spvBody:not(.xnout) .xlid:hover .xnote,#xDockBody:not(.xnout) .xlid:hover .xnote{opacity:1;pointer-events:auto;z-index:6}'; document.head.appendChild(css);
 })();
 </script>
 <style id="fa-simple">/* ===== F.Aツール Apple風シンプル（2026-11-28）：全アプリ共通。外観が「ホワイト×青」＋デザイン「Apple」のときだけ効く。紙（.pp）と印刷にはさわらない ===== */
