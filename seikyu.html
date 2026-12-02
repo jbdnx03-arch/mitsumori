@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 16:15-->
+<!--BUILD:2026-12-02 16:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3084,7 +3084,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 16:15';
+const BUILD = '2026-12-02 16:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14697,6 +14697,7 @@ if(typeof openWork === 'function'){ const _o = openWork; openWork = function(){ 
 const X = window.seikyuExt = window.seikyuExt || {};
 const nb = sh => !!(sh && sh.noBill);
 X.noBill = id => nb(sheetById(id));
+X.setNoBill = (sh, on) => set(sh, on);
 const nbSys = () => S.sheets.filter(nb).reduce((a, s) => { try{ return a + sheetSys(s); }catch(e){ return a; } }, 0);
 /* 全体のシステム差：請求しない現場のシステムの金額は、はじめから請求しないものとして外す */
 if(typeof totals === 'function'){ const _t = totals; totals = function(){ try{ (S.sheets || []).forEach(s => { if(s.noBill && s.inKagami) s.inKagami = false; }); }catch(e){}   /* 請求しないのに鑑に入っていると、差を二重に数えていた */
@@ -22403,6 +22404,43 @@ css.textContent =
   '.xmvq-r .b{font-weight:900;font-size:18px;padding:4px 12px;border-radius:10px;background:linear-gradient(180deg,#FFF6DF,#F7E2AA);border:1px solid #E3B23C;color:#5a3d00;animation:xmvqIn .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes xmvqIn{from{transform:scale(.85);opacity:0}}' +
   '.xmvq-r em{font-style:normal;font-size:10.5px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#E3B23C;color:#2a2108;vertical-align:middle}' +
   '.xmvq-s{margin:0;color:var(--ink3);font-size:12.5px}.xmvq-l{margin:0;padding:8px 10px 8px 26px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.7}.xmvq-l small{color:var(--ink3)}.xmvq-t{margin:0;font-size:12.5px;font-weight:700}';
+document.head.appendChild(css);
+})();
+</script>
+<script>
+/* 2026-12-02「ここの帯にも 請求出す出さないを選べるように」：現場の一覧のカードに［請求 出す｜出さない］（現場の画面の「この現場は請求しない」と同じ） */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+function deco(){
+  if(!S || !S.built) return;
+  document.querySelectorAll('#siteList button.site[data-id]').forEach(b => {
+    const sh = sheetById(b.dataset.id); if(!sh || sh.hold || b.classList.contains('xkgsite')) { const o = b.querySelector('.xbseg'); if(o) o.remove(); return; }
+    const off = !!sh.noBill; let g = b.querySelector('.xbseg');
+    if(!g){ const t = b.querySelector('.b') || b; const chip = t.querySelector('.xrqb');
+      const h = '<span class="xbseg" data-xbs="' + sh.id + '" title="この現場を請求するか（出さないにすると 鑑・請求書・印刷に出ない）"><span class="l">請求</span><span class="o" data-v="1">出す</span><span class="o" data-v="0">出さない</span></span>';
+      if(chip) chip.insertAdjacentHTML('beforebegin', h); else t.insertAdjacentHTML('beforeend', h); g = b.querySelector('.xbseg'); }
+    g.classList.toggle('off', off);
+    g.querySelector('[data-v="1"]').classList.toggle('on', !off); g.querySelector('[data-v="0"]').classList.toggle('on', off);
+  });
+}
+let dq = 0; new MutationObserver(() => { clearTimeout(dq); dq = setTimeout(deco, 50); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', ev => {
+  const o = ev.target.closest && ev.target.closest('.xbseg .o'); const g = o ? o.closest('.xbseg') : (ev.target.closest && ev.target.closest('.xbseg')); if(!g) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  if(!o) return;
+  const sh = sheetById(g.dataset.xbs); if(!sh || !X.setNoBill) return;
+  const wantOff = o.dataset.v === '0'; if(!!sh.noBill === wantOff) return;
+  o.classList.remove('xbpop'); void o.offsetWidth; o.classList.add('xbpop');
+  X.setNoBill(sh, wantOff);
+}, true);
+const css = document.createElement('style');
+css.textContent =
+  '.xbseg{display:inline-flex;align-items:center;gap:0;margin-left:auto;margin-right:6px;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:10.5px;font-weight:800;background:var(--surface);vertical-align:middle}' +
+  '.xbseg .l{padding:2px 6px;color:var(--ink3);font-weight:700}.xbseg .o{padding:2px 8px;color:var(--ink3);cursor:pointer;transition:background .2s,color .2s}' +
+  '.xbseg .o.on[data-v="1"]{background:#2f9e6a;color:#fff}.xbseg .o.on[data-v="0"]{background:#c0473b;color:#fff}.xbseg .o:not(.on):hover{background:var(--soft);color:var(--ink)}' +
+  '.xbseg + .xrqb{margin-left:0}' +
+  '.xbpop{animation:xbPop .35s ease-out}@keyframes xbPop{40%{transform:scale(1.18)}}' +
+  '@media print{.xbseg{display:none!important}}';
 document.head.appendChild(css);
 })();
 </script>
