@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 22:30-->
+<!--BUILD:2026-12-02 22:50-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 22:30';
+const BUILD = '2026-12-02 22:50';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22632,7 +22632,7 @@ function ensure(){
     '<div class="xbd-sum" id="xbdSum"></div><button class="xbd-x xbd-u" data-xb="undo" title="元に戻す">↶<kbd>⌘Z</kbd></button><button class="xbd-x" data-xb="close" title="閉じる">✕<kbd>Esc</kbd></button></div>' +
     '<div class="xbd-cols" id="xbdCols"></div>' +
     '<div class="xbd-bar" id="xbdBar"></div>' +
-    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>P</kbd> 印刷　<kbd>Esc</kbd> 閉じる</div>';
+    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>P</kbd> 印刷　<kbd>Esc</kbd> 閉じる</div>';
   document.body.appendChild(R);
   R.addEventListener('click', onClick);
   R.addEventListener('dragstart', onDragStart); R.addEventListener('dragover', onDragOver); R.addEventListener('dragleave', onDragLeave); R.addEventListener('drop', onDrop);
@@ -22682,9 +22682,10 @@ function colHtml(sh, i){
     '<header><div class="t"><b title="' + esc(sh.siteName || '') + '">' + esc(sh.name) + '</b>' + (lk ? '<i class="lk" title="完了でロック中">🔒</i>' : '') +
       (w ? '<button class="w" data-xb="go" title="注意があるのでこの現場をひらく">⚠ ' + w + '</button>' : '') + '</div>' +
       '<div class="sn">' + esc(sh.siteName && sh.siteName !== sh.name ? sh.siteName : (sh.code ? 'コード ' + sh.code : '')) + '</div>' +
-      '<div class="tot"><b data-v="' + net + '">' + yen(net) + '</b><span>税抜</span><em>税込 ' + yen(tz(net)) + '</em></div>' +
+      '<div class="tot"><b data-v="' + net + '">' + yen(net) + '</b><span>税抜</span><em>税込 ' + yen(tz(net)) + '</em></div>' + capBar(sh, net) +
       '<div class="ops">' +
         (sh.hold ? '<span class="hl">保留（鑑・請求書に出ない）</span>' :
+        '<button data-xb="cap" title="この現場はいくらまで（税抜）" class="' + (capOf(sh) ? 'cp' : '') + '">' + (capOf(sh) ? '上限 ' + yen(capOf(sh)) : '上限') + '<kbd>U</kbd></button>' +
         '<button data-xb="round" title="きりのいい金額にする（調整値引きの行）">きりよく<kbd>R</kbd></button>' +
         '<button data-xb="done" class="' + (done ? 'on' : '') + '">' + (done ? '✓ 完了' : '未完了') + '<kbd>D</kbd></button>' +
         '<button data-xb="bill" class="' + (nb ? 'offb' : '') + '">' + (nb ? '請求しない' : '請求する') + '</button>') +
@@ -22846,6 +22847,82 @@ function goSite(sh){ close(); S.cur = sh.id; try{ setTab('sites'); drawSites(); 
 async function newSite(){ const n = X.askNewSite ? await X.askNewSite('作る') : null; if(!n) return; refreshMain(); render(); const i = sheetsOf().indexOf(n); if(i >= 0) focusCol(i, true); toast('「' + n.name + '」を作った。行をえらんで移してね', 3000); }
 function doPrint(){ close(); setTimeout(() => { try{ sitePreview(true); }catch(e){ console.warn(e); } }, 240); }
 
+/* ---------- 上限（2026-12-02「この現場はいくらまで、が設定できると楽！そこの微妙な調整で結構時間かかってる」） ----------
+   ・列の「上限」（U）：この現場は税抜いくらまで。得意先ごとに現場の呼び名で覚えて、来月も同じ上限が出る
+   ・列にバー：あといくら／いくらオーバー
+   ・オーバーしたら「合わせる」（F）：上限にいちばん近くなる行の組み合わせを椿がえらぶ → 直してから ②へ回す／ほかの現場へ／保留へ、
+     または 値引きで上限ぴったり */
+const capsOf = () => { try{ const c = (X.card || card)(); c.caps = c.caps || {}; return c.caps; }catch(e){ return {}; } };
+const capOf = sh => { const v = capsOf()[sh.name]; return v ? num(v) : 0; };
+function setCap(sh, v){ const c = capsOf(); if(v) c[sh.name] = v; else delete c[sh.name]; try{ cardSave(); }catch(e){} try{ save(); }catch(e){} }
+function capBar(sh, net){
+  const cap = capOf(sh); if(!cap) return '';
+  const r = Math.min(1, net / cap), over = net - cap;
+  return '<div class="xbd-cap' + (over > 0 ? ' ov' : over === 0 ? ' eq' : '') + '"><div class="bar"><i style="width:' + (r * 100).toFixed(1) + '%"></i></div>' +
+    '<div class="tx"><span>上限 ' + yen(cap) + '</span>' + (over > 0 ? '<b>' + yen(over) + ' オーバー</b><button data-xb="fit">合わせる<kbd>F</kbd></button>' : over === 0 ? '<b>ぴったり ✓</b>' : '<b>あと ' + yen(-over) + '</b>') + '</div></div>';
+}
+async function doCap(sh){
+  if(sh.hold) return; const now = capOf(sh), net = sheetNet(sh);
+  let typed = ''; const cap = ev => { if(ev.target && ev.target.id === 'xbdCv'){ typed = ev.target.value; const z = document.getElementById('xbdCz'); const v = num(String(typed).normalize('NFKC').replace(/[,，円¥￥\s]/g, '')); if(z) z.textContent = v ? '税込 ' + yen(tz(v)) : ''; } };
+  const kd = ev => { if(ev.key === 'Enter' && ev.target && ev.target.id === 'xbdCv' && !ev.isComposing){ ev.preventDefault(); const b = document.querySelector('.dlg .btn.primary'); if(b) b.click(); } };
+  document.addEventListener('input', cap, true); window.addEventListener('keydown', kd, true);
+  setTimeout(() => { const i = document.getElementById('xbdCv'); if(i){ i.focus(); i.select(); } }, 80);
+  let v;
+  try{ v = await askDialog('「' + sh.name + '」はいくらまで？', '<div class="xbd-rd"><p>いま：<b>' + yen(net) + '</b> 税抜（税込 ' + yen(tz(net)) + '）</p>' +
+      '<label>上限（税抜）<input id="xbdCv" inputmode="numeric" value="' + (now || '') + '" placeholder="例 220000"></label><p class="tz" id="xbdCz">' + (now ? '税込 ' + yen(tz(now)) : '') + '</p>' +
+      '<p class="tz">得意先ごとに覚えるので、来月も「' + esc(sh.name) + '」に同じ上限が出るよ</p></div>',
+      [{ t: '上限にする', v: 'ok', primary: true, k: 'Enter' }].concat(now ? [{ t: '上限をはずす', v: 'del', k: 'X' }] : []).concat([{ t: 'やめる', v: null, ghost: true, k: 'Esc' }])); }
+  finally{ document.removeEventListener('input', cap, true); window.removeEventListener('keydown', kd, true); }
+  if(v === 'del'){ setCap(sh, 0); render(); toast('「' + sh.name + '」の上限をはずした', 2000); return; }
+  if(v !== 'ok') return;
+  const val = Math.floor(num(String(typed || (document.getElementById('xbdCv') || {}).value || now || '').normalize('NFKC').replace(/[,，円¥￥\s]/g, '')));
+  if(!val){ toast('金額が空だった', 2000); return; }
+  setCap(sh, val); render();
+  if(sheetNet(sh) > val){ toast('上限を ' + yen(val) + ' にした。' + yen(sheetNet(sh) - val) + ' オーバーなので合わせよう', 2500); setTimeout(() => doFit(sh), 350); }
+  else toast('上限を ' + yen(val) + '（税込 ' + yen(tz(val)) + '）にした', 2500);
+}
+/* 外す行の組み合わせ：合計が「オーバー分」以上で、いちばん小さいもの（＝残りが上限にいちばん近い）。行数は少ないほうを優先 */
+function bestOut(ls, over){
+  const it = ls.map(l => ({ l, a: lineAmt(l) })).filter(x => x.a > 0).sort((a, b) => b.a - a.a);
+  let st = [{ s: 0, k: [] }], best = null;
+  const better = (s, k) => !best || s < best.s || (s === best.s && k.length < best.k.length);
+  for(const x of it){
+    const nx = [];
+    for(const o of st){ const s = o.s + x.a; if(s >= over){ if(better(s, o.k)) best = { s, k: o.k.concat([x.l]) }; } else nx.push({ s, k: o.k.concat([x.l]) }); }
+    st = st.concat(nx);
+    if(st.length > 3000){ const m = new Map(); st.sort((a, b) => b.s - a.s || a.k.length - b.k.length).forEach(o => { const key = Math.round(o.s / 50); if(!m.has(key)) m.set(key, o); }); st = [...m.values()].slice(0, 3000); }
+  }
+  return best ? best.k : [];
+}
+async function doFit(sh){
+  const cap = capOf(sh), net = sheetNet(sh); if(!cap){ return doCap(sh); }
+  if(net <= cap){ toast('もう上限の中だよ（あと ' + yen(cap - net) + '）', 2200); return; }
+  if(locked(sh.id)){ toast('完了でロック中。先に「✓ 完了」を押して未完了に', 3000); return; }
+  const ls = billOf(sh).filter(l => !l.head && !l.xRound), pick = new Set(bestOut(ls, net - cap).map(l => l.id));
+  const rest = () => net - ls.filter(l => pick.has(l.id)).reduce((a, l) => a + lineAmt(l), 0);
+  const info = () => { const r = rest(), d = cap - r, out = net - r; return '<b>' + yen(r) + '</b> 税抜（税込 ' + yen(tz(r)) + '）　' + (d < 0 ? '<em class="ov">まだ ' + yen(-d) + ' オーバー</em>' : d === 0 ? '<em class="ok">ぴったり ✓</em>' : '<em>上限まで あと ' + yen(d) + '</em>') + '<br><small>回す行：' + yen(out) + '（税込 ' + yen(tz(out)) + '）</small>'; };
+  const onCh = ev => { const t = ev.target; if(!t || !t.dataset || t.dataset.fit == null) return; if(t.checked) pick.add(t.dataset.fit); else pick.delete(t.dataset.fit); const i = document.getElementById('xbdFi'); if(i) i.innerHTML = info(); const row = t.closest('label'); if(row) row.classList.toggle('on', t.checked); };
+  document.addEventListener('change', onCh, true);
+  const html = '<div class="xbd-fit"><p class="hd">上限 <b>' + yen(cap) + '</b>　いま ' + yen(net) + '（<em class="ov">' + yen(net - cap) + ' オーバー</em>）</p>' +
+    '<p class="sub">✓ の行を回すと、残りがいちばん上限に近くなる組み合わせにしておいた。✓ を付けたり外したりして直してね</p>' +
+    '<div class="ls">' + ls.map(l => '<label class="' + (pick.has(l.id) ? 'on' : '') + '"><input type="checkbox" data-fit="' + l.id + '"' + (pick.has(l.id) ? ' checked' : '') + '><span class="n">' + esc(l.name || '（品名なし）') + '<small>' + esc([denOfSafe(l) ? '伝' + denOfSafe(l) : '', num(l.qty) ? num(l.qty) + (l.unit || '') : '', l.kb || ''].filter(Boolean).join('・')) + '</small></span><b>' + yen(lineAmt(l)) + '</b></label>').join('') + '</div>' +
+    '<p class="rs">残り：<span id="xbdFi">' + info() + '</span></p></div>';
+  let v;
+  try{ v = await askDialog('「' + sh.name + '」を上限に合わせる', html, [
+    { t: '✓の行を ' + X.nextSplitName(sh) + ' へ回す', v: 'split', primary: true, k: 'S' }, { t: 'ほかの現場へ', v: 'mv', k: 'M' }, { t: '保留へ', v: 'hold', k: 'H' },
+    { t: '回さずに値引きで ' + yen(cap) + ' ぴったり', v: 'disc', k: 'D' }, { t: 'やめる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('change', onCh, true); }
+  if(!v) return;
+  if(v === 'disc'){ grp(); const adj = linesOf(sh).find(l => l.manual && l.xRound), base = sheetNet(sh) - (adj ? lineAmt(adj) : 0), d = cap - base;
+    if(adj){ adj.bu = d; adj.ba = d; adj.name = '調整値引き'; } else { const tl = linesOf(sh); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, { id: uid(), sheet: sh.id, manual: true, xRound: true, name: '調整値引き', qty: 1, unit: '式', kb: '一式', lu: 0, su: 0, bu: d, la: 0, sa: 0, ba: d, days: 0, sdays: 0, den: '', kanri: '' }); }
+    refreshMain(); render(); toast('「' + sh.name + '」を値引き ' + yen(-d) + ' で ' + yen(cap) + ' ぴったりにした', 3000); return; }
+  const mv = S.lines.filter(l => pick.has(l.id)); if(!mv.length){ toast('✓ の行がなかった', 2000); return; }
+  if(v === 'split'){ const keep = S.cur; S.cur = sh.id; const n = X.makeSplit(); S.cur = keep; if(n && moveTo(mv, n, true)){ B.sel.clear(); render(); const i = sheetsOf().indexOf(n); if(i >= 0) focusCol(i, true); fitDone(sh); } return; }
+  if(v === 'hold'){ const h = X.holdSheet ? X.holdSheet(true) : null; if(h && moveTo(mv, h, false)){ render(); fitDone(sh); } return; }
+  if(v === 'mv'){ B.sel = new Set(mv.map(l => l.id)); await doMove(mv); if(sheetNet(sh) <= cap) fitDone(sh); }
+}
+function fitDone(sh){ const cap = capOf(sh), n = sheetNet(sh); toast('「' + sh.name + '」' + yen(n) + '（上限 ' + yen(cap) + (n === cap ? '・ぴったり' : '・あと ' + yen(cap - n)) + '）', 3500); }
+
 /* ---------- 操作 ---------- */
 function onClick(ev){
   const t = ev.target; const b = t.closest('[data-xb]'); const col = t.closest('.xbd-col[data-s]'); const sh = col ? sheetById(col.dataset.s) : null;
@@ -22858,7 +22935,7 @@ function onClick(ev){
     if(a === 'newsite') return newSite();
     if(a === 'clr'){ B.sel.clear(); return render(); }
     if(a === 'mv') return doMove(ls); if(a === 'cp') return doCp(ls); if(a === 'nb') return doNb(ls); if(a === 'split') return doSplit(ls);
-    if(sh){ if(a === 'round') return doRound(sh); if(a === 'done') return doDone(sh); if(a === 'bill') return doBill(sh); if(a === 'go') return goSite(sh); if(a === 'all'){ selAll(sh); return render(); } }
+    if(sh){ if(a === 'round') return doRound(sh); if(a === 'cap') return doCap(sh); if(a === 'fit') return doFit(sh); if(a === 'done') return doDone(sh); if(a === 'bill') return doBill(sh); if(a === 'go') return goSite(sh); if(a === 'all'){ selAll(sh); return render(); } }
     return;
   }
   const c = t.closest('.xbd-c[data-l]'); if(c){ toggle(c.dataset.l, ev.shiftKey); c.classList.add('pop'); render(); }
@@ -22887,6 +22964,8 @@ window.addEventListener('keydown', ev => {
   const K = k.toUpperCase(), ls = selLines();
   if(K === 'A' && sh){ stop(); selAll(sh); return render(); }
   if(K === 'R' && sh){ stop(); return doRound(sh); }
+  if(K === 'U' && sh){ stop(); return doCap(sh); }
+  if(K === 'F' && sh){ stop(); return doFit(sh); }
   if(K === 'D' && sh){ stop(); return doDone(sh); }
   if(K === 'P'){ stop(); return doPrint(); }
   if(!ls.length) return;
@@ -22945,6 +23024,17 @@ const css = document.createElement('style'); css.textContent = [
   '.xbd-bar button{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer}.xbd-bar button.p{background:#19A7B5;border-color:#19A7B5}.xbd-bar button.g{background:none}',
   '.xbd-bar kbd{background:rgba(255,255,255,.18)!important}','.dlg .btn.primary kbd{background:rgba(255,255,255,.25)!important;color:#fff!important}',
   '.xbd-keys{flex:0 0 auto;font-size:11px;color:#7A8A90;padding:4px 16px 8px;background:var(--surface,#fff)}',
+  '.xbd-cap{margin:2px 0 7px}.xbd-cap .bar{height:6px;border-radius:6px;background:rgba(0,0,0,.07);overflow:hidden}.xbd-cap .bar i{display:block;height:100%;background:linear-gradient(90deg,#19A7B5,#3CC37A);border-radius:6px;transition:width .45s cubic-bezier(.2,.8,.2,1)}',
+  '.xbd-cap.ov .bar i{background:linear-gradient(90deg,#E0A020,#E5484D)}.xbd-cap.eq .bar i{background:#3CC37A}',
+  '.xbd-cap .tx{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#7A8A90;margin-top:3px}.xbd-cap .tx b{margin-left:auto;color:#1E8F55;font-size:11px}.xbd-cap.ov .tx b{color:#D93A3F}',
+  '.xbd-cap .tx button{border:0;background:#E5484D;color:#fff;border-radius:7px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;animation:xbdPulse 1.6s ease-in-out infinite}@keyframes xbdPulse{50%{box-shadow:0 0 0 4px rgba(229,72,77,.18)}}',
+  '.xbd-col .ops button.cp{background:rgba(25,167,181,.1);color:#0B6E7A;border-color:rgba(25,167,181,.4)}',
+  '.xbd-fit .hd{margin:0 0 4px}.xbd-fit .sub{margin:0 0 8px;font-size:12px;color:#667}.xbd-fit em{font-style:normal;font-weight:800}.xbd-fit em.ov{color:#D93A3F}.xbd-fit em.ok{color:#1E8F55}',
+  '.xbd-fit .ls{max-height:46vh;overflow:auto;border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:4px}',
+  '.xbd-fit .ls label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;transition:background .15s}.xbd-fit .ls label.on{background:rgba(25,167,181,.12)}',
+  '.xbd-fit .ls .n{flex:1;font-size:12.5px;font-weight:700}.xbd-fit .ls .n small{display:block;font-size:10.5px;color:#889;font-weight:400}.xbd-fit .ls b{font-variant-numeric:tabular-nums;font-size:12.5px}',
+  '.xbd-fit .ls input{flex:0 0 auto;margin:0 6px 0 0}',
+  '.xbd-fit .rs{margin:10px 0 0;font-size:13px}.xbd-fit .rs b{font-size:16px}',
   '.xbd-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:60vh;overflow:auto}.xbd-pk .btn{text-align:left;justify-content:flex-start}',
   '.xbd-rd .cs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xbd-rd .cs .btn{flex-direction:column;align-items:flex-start}.xbd-rd .cs small{font-size:10px;opacity:.7}.xbd-rd label{display:flex;gap:8px;align-items:center}.xbd-rd input{width:150px;font-size:16px}',
   '@media (max-width:760px){.xbd-keys{display:none}.xbd-col{flex-basis:86vw}.xbd-sum span:not(.dn){display:none}.xbd-t span{display:none}.xbd-h{padding-top:14px}.xbd-cols{scroll-snap-type:x mandatory}#xBoard kbd{display:none}.xbd-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.xbd-bar .n{flex:0 0 auto;font-size:11.5px}.xbd-bar .n b{font-size:14px}.xbd-bar button{flex:0 0 auto;padding:8px 11px;font-size:13px}.xbd-bar .hint{font-size:11px}}',
