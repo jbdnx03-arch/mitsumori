@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 16:50-->
+<!--BUILD:2026-12-02 17:10-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3084,7 +3084,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 16:50';
+const BUILD = '2026-12-02 17:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -13824,11 +13824,14 @@ function addItem(nm, from, opt){
   /* 親の行の下（親につづく手入力の行のさらに下）へ */
   const ls = linesOf(sh); let at = from ? ls.indexOf(from) : ls.length - 1;
   if(at >= 0) while(at + 1 < ls.length && ls[at + 1].manual && !ls[at + 1].head) at++;
-  const ref = ls[at]; if(ref) S.lines.splice(S.lines.indexOf(ref) + 1, 0, l); else S.lines.push(l);
+  const ref = ls[at];
+  /* 2026-12-02「探して足すをやってる時 伝票番号は上のと同じにして」：すぐ上の行（なければ親の行）の伝票番号を入れる */
+  { const up = (ref && !ref.head) ? ref : from; if(up){ const dn = up.denW != null && up.denW !== '' ? up.denW : up.den; if(dn){ l.den = String(up.den || dn); if(up.denW != null) l.denW = up.denW; } } }
+  if(ref) S.lines.splice(S.lines.indexOf(ref) + 1, 0, l); else S.lines.push(l);
   if(from && opt.learn !== false) togSet(from.name, l.name, 'add', kb);
   save(); drawSites();
   setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + l.id + '"]'); if(tr){ tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); tr.classList.remove('flash'); __raf2(() => tr.classList.add('flash')); } }, 40);
-  toast('「' + l.name.slice(0, 20) + '」を足した' + (e ? '（' + kb + (e.lu || e.bu ? '・' + yen(e.lu || e.bu) : '') + '）' : '（単価は入れてね）') + '。↶ でもどせる', 3200);
+  toast('「' + l.name.slice(0, 20) + '」を足した' + (l.den || l.denW ? '・伝票 ' + (l.denW || l.den) : '') + (e ? '（' + kb + (e.lu || e.bu ? '・' + yen(e.lu || e.bu) : '') + '）' : '（単価は入れてね）') + '。↶ でもどせる', 3200);
 }
 X.togPick = e => { const ps = parents(), sel = document.getElementById('xTogOya'), reg = document.getElementById('xTogReg');
   const from = ps.find(p => sel && p.id === sel.value) || ps[ps.length - 1] || null; addItem(e.name, from, { learn: !reg || reg.checked, kb: e.kb }); };
