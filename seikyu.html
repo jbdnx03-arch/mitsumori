@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-03 00:50-->
+<!--BUILD:2026-12-03 02:10-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 00:50';
+const BUILD = '2026-12-03 02:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22638,13 +22638,14 @@ function ensure(){
   R.innerHTML = '<div class="xbd-h" id="xbdH"><div class="xbd-grab"></div><div class="xbd-t"><b>仕分けボード</b><span id="xbdCust"></span></div>' +
     '<label class="xbd-q"><input id="xbdQ" placeholder="品名・伝票・管理番号で検索" autocomplete="off"><kbd>/</kbd><em id="xbdQn"></em></label>' +
     '<div class="xbd-sum" id="xbdSum"></div><button class="xbd-x xbd-u" data-xb="undo" title="元に戻す">↶<kbd>⌘Z</kbd></button><button class="xbd-x" data-xb="close" title="閉じる">✕<kbd>Esc</kbd></button></div>' +
-    '<div id="xbdPrev"></div><div class="xbd-mid"><div class="xbd-cols" id="xbdCols"></div><div id="xbdGuide"></div></div>' +
+    '<div id="xbdPrev"></div><div class="xbd-mid"><div class="xbd-cols" id="xbdCols"></div><div id="xbdGuide"></div><div id="xbdPaper"></div></div>' +
     '<div class="xbd-bar" id="xbdBar"></div>' +
-    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>J</kbd> ガイド　<kbd>E</kbd> メール　<kbd>I</kbd> システム一覧　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
+    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>J</kbd> ガイド　<kbd>Q</kbd> ひとこと　<kbd>W</kbd> 紙　<kbd>Z</kbd> 時間をもどす　<kbd>?</kbd> ほか　<kbd>E</kbd> メール　<kbd>I</kbd> システム一覧　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
   document.body.appendChild(R);
   R.addEventListener('click', onClick);
   R.addEventListener('touchstart', lpStart, { passive: true }); R.addEventListener('touchmove', lpMove, { passive: true }); R.addEventListener('touchend', lpEnd, { passive: true });
   R.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('.xbd-c')) ev.preventDefault(); });
+  R.addEventListener('change', ev => { if(ev.target && ev.target.id === 'xbdSort'){ SORT = ev.target.value; try{ localStorage.setItem('wq.seikyu.bdsort', SORT); }catch(e){} render(); } });
   R.addEventListener('input', ev => { if(ev.target && ev.target.id === 'xbdQ'){ Q = ev.target.value.trim(); applyQ(); } });
   R.addEventListener('dragstart', onDragStart); R.addEventListener('dragover', onDragOver); R.addEventListener('dragleave', onDragLeave); R.addEventListener('drop', onDrop);
   /* 上の帯を下へスワイプで閉じる（スマホ） */
@@ -22680,7 +22681,7 @@ function lineCard(l, sh){
   const per = (l.start || l.end) ? short(l.start) + '〜' + short(l.end) : '';
   const qty = num(l.qty) ? num(l.qty) + esc(l.unit || '') : '';
   const tags = (l.nb ? '<i class="nb">出さない</i>' : '') + (l.manual ? '<i class="mn">手入力</i>' : '') + (l.movedFrom && l.movedFromId !== sh.id ? '<i class="mv">⇠ ' + esc(l.movedFrom) + '</i>' : '') + (l.copiedFrom ? '<i class="cp">複製</i>' : '');
-  return '<div class="xbd-c' + (on ? ' on' : '') + (l.nb ? ' nbl' : '') + '" data-l="' + l.id + '" draggable="true" tabindex="-1">' +
+  return '<div class="xbd-c ' + kbCls(l) + (on ? ' on' : '') + (l.nb ? ' nbl' : '') + '" data-l="' + l.id + '" draggable="true" tabindex="-1">' +
     '<span class="ck">' + (on ? '✓' : '') + '</span>' +
     '<div class="m"><div class="n">' + esc(l.name || '（品名なし）') + '</div>' +
     '<div class="s">' + [denOfSafe(l) ? '伝' + esc(denOfSafe(l)) : '', qty, per, esc(l.kb || '')].filter(Boolean).join('・') + tags + '</div>' + sgChip(l) + '</div>' +
@@ -22703,7 +22704,7 @@ function colHtml(sh, i){
         '<button data-xb="bill" class="' + (nb ? 'offb' : '') + '">' + (nb ? '請求しない' : '請求する') + '</button>') +
         '<button data-xb="all" title="この列の行を全部えらぶ／やめる">' + (nSel && nSel === ls.filter(l => !l.head).length ? '全部やめる' : '全部') + '<kbd>A</kbd></button>' +
       '</div></header>' +
-    cpChips(sh) + '<div class="xbd-l">' + (ls.length ? ls.map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
+    cpChips(sh) + '<div class="xbd-l">' + (ls.length ? sortLs(ls).map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
 }
 function render(first){
   const R = document.getElementById('xBoard'); if(!R || !B.open) return;
@@ -22725,10 +22726,13 @@ function render(first){
   const ks = shs.filter(s => s.inKagami && !s.hold), net = ks.reduce((a, s) => a + sheetNet(s), 0), nd = ks.filter(isDone).length;
   R.querySelector('#xbdSum').innerHTML = '<span><b>' + yen(net) + '</b>税抜</span><span><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b>税込</span><span class="dn"><b>' + nd + '</b>/' + ks.length + ' 完了</span>' +
     '<button data-xb="memo" class="mm" title="メモアプリの納入・引取と照らして、行き先がちがう行に札を出す">📝 メモと照らす<kbd>T</kbd></button>' +
+    '<select id="xbdSort" title="行の並べ方">' + SORTS.map(o => '<option value="' + o[0] + '"' + (SORT === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
+    '<button data-xb="paper" class="mm' + (paperOn ? ' on' : '') + '">紙<kbd>W</kbd></button>' +
     '<button data-xb="guide" class="mm' + (guideOn ? ' on' : '') + '">ガイド<kbd>J</kbd></button>' +
+    '<button data-xb="menu" class="mm" title="ひとこと入力・時間をもどす・訂正版・全得意先 など">⋯<kbd>?</kbd></button>' +
     '<button data-xb="fin" class="pr">仕上げチェック<kbd>O</kbd></button>' +
     '<button data-xb="print" class="pr">プレビュー<kbd>P</kbd></button>';
-  bar(); applyQ();
+  bar(); applyQ(); R.classList.toggle('p-on', paperOn); paperPaint();
 }
 function bar(){
   const R = document.getElementById('xBoard'); if(!R) return; const ls = selLines(), b = R.querySelector('#xbdBar');
@@ -22746,7 +22750,7 @@ function focusCol(i, scroll){
   const shs = sheetsOf(); if(!shs.length) return; B.col = Math.max(0, Math.min(shs.length - 1, i));
   const R = document.getElementById('xBoard'); if(!R) return;
   R.querySelectorAll('.xbd-col.cur').forEach(c => c.classList.remove('cur'));
-  const c = R.querySelector('.xbd-col[data-i="' + B.col + '"]'); if(!c) return; c.classList.add('cur');
+  const c = R.querySelector('.xbd-col[data-i="' + B.col + '"]'); if(!c) return; c.classList.add('cur'); if(paperOn) paperPaint();
   if(scroll) c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
 }
 function focusRow(d){
@@ -23076,9 +23080,10 @@ async function doFinish(){
   ks.forEach(s => { const n = linesOf(s).filter(l => l.nb && !l.head).length; if(n) add('i', '出さない行 ' + n + ' 行：' + s.name, s); });
   ks.forEach(s => { if(!s.prev) return; const p = num(s.prev.total), n = sheetNet(s); if(p && Math.abs(n - p) / p >= 0.4 && Math.abs(n - p) >= 50000) add('i', '前月と大きくちがう：' + s.name + '（' + yen(p) + ' → ' + yen(n) + '）', s); });
   if(SG.size) add('i', '先月どおりにしていないおすすめが ' + SG.size + ' 件', null);
+  paperCheck().forEach(t => add('w', '紙：' + t, null));
   const net = ks.reduce((a, s) => a + sheetNet(s), 0), nw = rows.filter(r => r.lv === 'w').length;
   const html = '<div class="xbd-fin"><div class="tot"><div><small>請求額（税抜）</small><b>' + yen(net) + '</b></div><div><small>税込</small><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b></div><div><small>現場</small><b>' + ks.filter(isDone).length + '/' + ks.length + '</b><small>完了</small></div></div>' +
-    timeHtml() + (rows.length ? '<ul>' + rows.map((r, i) => '<li class="' + r.lv + '"' + (r.sh ? ' data-fin="' + r.sh.id + '"' : '') + '>' + (r.lv === 'w' ? '●' : '○') + ' ' + esc(r.t) + (r.sh ? '<span>見る →</span>' : '') + '</li>').join('') + '</ul>' : '<p class="ok">✓ ぜんぶOK。このまま出せるよ</p>') + '</div>';
+    timeHtml() + sendHtml() + '<div class="xbd-tm">📈 来月の見込み（返していないレンタルが続くとして）：税抜 約 <b>' + yen(nextEst()) + '</b>（税込 約 ' + yen(tz(nextEst())) + '）</div>' + (rows.length ? '<ul>' + rows.map((r, i) => '<li class="' + r.lv + '"' + (r.sh ? ' data-fin="' + r.sh.id + '"' : '') + '>' + (r.lv === 'w' ? '●' : '○') + ' ' + esc(r.t) + (r.sh ? '<span>見る →</span>' : '') + '</li>').join('') + '</ul>' : '<p class="ok">✓ ぜんぶOK。このまま出せるよ</p>') + '</div>';
   let goSh = null; const onC = ev => { const li = ev.target.closest && ev.target.closest('[data-fin]'); if(!li) return; goSh = li.dataset.fin; const b = document.querySelector('.dlg .dlg-f .btn.ghost'); if(b) b.click(); };
   document.addEventListener('click', onC, true);
   let v; try{ v = await askDialog(nw ? '仕上げチェック：あと ' + nw + ' 件' : '仕上げチェック：OK ✓', html, [
@@ -23157,12 +23162,17 @@ function sysRows(){
   });
   return rows;
 }
+const rk = r => [r.sh, r.k, r.n, r.den].join('|');
+const sdOf = () => { const c = cardX(), lb = labelOf(); c.sysDone = c.sysDone || {}; return c.sysDone[lb] = c.sysDone[lb] || {}; };
 async function doSysList(){
   const rows = sysRows();
   const tsv = [['現場', 'したこと', '品名・内容', '伝票', '税抜', '税込']].concat(rows.map(r => [r.sh, r.k, r.n, r.den, r.a, tz(r.a)])).map(a => a.join('\t')).join('\n');
   const html = '<div class="xbd-sys"><p class="sub">請求ナビで変えたところ（システムにも同じように入れる分）。現場の順に並べたよ</p>' + (rows.length ? '<table><tr><th>現場</th><th>したこと</th><th>品名・内容</th><th>伝票</th><th>税抜</th><th>税込</th></tr>' +
-    rows.map(r => '<tr><td>' + esc(r.sh) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.den) + '</td><td class="r">' + yen(r.a) + '</td><td class="r">' + yen(tz(r.a)) + '</td></tr>').join('') + '</table>' : '<p class="ok">変えたところはないよ</p>') + '</div>';
-  const v = await askDialog('システムに入れる一覧（' + rows.length + ' 件）', html, [{ t: 'コピー（Excelに貼れる）', v: 'cp', primary: true, k: 'C' }, { t: '印刷', v: 'pr', k: 'P' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]);
+    rows.map((r, i) => '<tr class="' + (sdOf()[rk(r)] ? 'dn' : '') + '"><td><input type="checkbox" data-sd="' + i + '"' + (sdOf()[rk(r)] ? ' checked' : '') + '> ' + esc(r.sh) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.den) + '</td><td class="r">' + yen(r.a) + '</td><td class="r">' + yen(tz(r.a)) + '</td></tr>').join('') + '</table>' : '<p class="ok">変えたところはないよ</p>') + '</div>';
+  const onSd = ev => { const t = ev.target; if(!t || !t.dataset || t.dataset.sd == null) return; const m = sdOf(); const k = rk(rows[+t.dataset.sd]); if(t.checked) m[k] = 1; else delete m[k]; cSave(); const tr = t.closest('tr'); if(tr) tr.classList.toggle('dn', t.checked); };
+  document.addEventListener('change', onSd, true);
+  const v = await askDialog('システムに入れる一覧（' + rows.length + ' 件・入れたら ✓）', html, [{ t: 'コピー（Excelに貼れる）', v: 'cp', primary: true, k: 'C' }, { t: '印刷', v: 'pr', k: 'P' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]);
+  document.removeEventListener('change', onSd, true);
   if(v === 'cp'){ try{ await navigator.clipboard.writeText(tsv); toast('コピーした（Excelにそのまま貼れる）', 2500); }catch(e){ toast('コピーできなかった', 2500); } }
   if(v === 'pr'){ const h = '<div class="pp" style="padding:14mm;font-size:10pt"><h2 style="margin:0 0 6mm">' + esc(S.meta.custName) + '　' + esc(monthOf(labelOf())) + '分　システムに入れる一覧</h2>' + html.replace('<p class="sub">', '<p style="display:none">') + '</div>';
     close(); setTimeout(() => { try{ X2.printRaw('<style>#print table{border-collapse:collapse;width:100%}#print td,#print th{border:.4pt solid #888;padding:1.5mm 2mm;font-size:9pt;text-align:left}#print td.r{text-align:right}</style>' + h, 'システムに入れる一覧'); }catch(e){ console.warn(e); } }, 240); }
@@ -23191,7 +23201,7 @@ async function doMail(){
   if(v === 'pdf'){ close(); setTimeout(() => { try{ window.doPrint(null, { pdf: true }); }catch(e){ console.warn(e); } }, 240); toast('PDFを作ってる。できたら仕分けボードから「メールで出す」→ ② Gmailで開く', 5000); return; }
   if(v === 'gm'){
     const u = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(c.mail.to) + '&bcc=' + encodeURIComponent('f.akutsu@works-rental.co.jp') + '&su=' + encodeURIComponent(fill(V.subj)) + '&body=' + encodeURIComponent(fill(V.body));
-    try{ window.open(u, '_blank'); }catch(e){} c.sent = c.sent || {}; c.sent[labelOf()] = Date.now(); cSave(); render(); toast('Gmailを開いた。PDFを添付して、確かめてから送ってね', 4000);
+    try{ window.open(u, '_blank'); }catch(e){} c.sent = c.sent || {}; c.sent[labelOf()] = Date.now(); cSave(); sendLog('メール', c.mail.to); render(); toast('Gmailを開いた。PDFを添付して、確かめてから送ってね', 4000);
   }
 }
 
@@ -23240,6 +23250,169 @@ async function carryDrop(col){
   if(!to || !ls.length){ render(); return; } await doMove(ls, to);
 }
 
+/* =====================================================================
+   2026-12-02 第四〜第六弾（楓稀「今までの全部お願いね！」）
+   FB1 紙を横に／FB2 ひとこと入力／FB3 訂正版／FB4 全得意先の締め一覧／FB5 並べ替え・色分け／FB6 ボードをおすすめ
+   VB1 時間をさかのぼって戻す／VB2 印刷前の紙チェック／VB3 システム一覧の消し込み／XB3 送付の記録／XB4 来月の見込み
+   ===================================================================== */
+/* ---- FB5：並べ替え・色分け ---- */
+let SORT = ''; try{ SORT = localStorage.getItem('wq.seikyu.bdsort') || ''; }catch(e){}
+const SORTS = [['', '元の順'], ['amt', '金額順'], ['den', '伝票順'], ['date', '日付順']];
+function sortLs(ls){
+  if(!SORT || ls.some(l => l.head)) return ls;
+  const k = SORT === 'amt' ? (l => -lineAmt(l)) : SORT === 'den' ? (l => String(denOfSafe(l) || 'zz')) : (l => String(l.kashi || l.start || 'zz'));
+  return ls.slice().sort((a, b) => { const x = k(a), y = k(b); return x < y ? -1 : x > y ? 1 : 0; });
+}
+const kbCls = l => /日極/.test(l.kb) ? 'kd' : /月極/.test(l.kb) ? 'km' : /販売/.test(l.kb) ? 'kh' : /配送|運賃/.test(l.kb + l.name) ? 'kt' : /修理|全損|滅失/.test(l.kb + l.name) ? 'kr' : '';
+
+/* ---- FB1：紙を横に（今の列の現場の請求書） ---- */
+let paperOn = false; try{ paperOn = localStorage.getItem('wq.seikyu.bdpaper') === '1'; }catch(e){}
+let paperT = 0;
+function paperPaint(){
+  clearTimeout(paperT); paperT = setTimeout(() => {
+    const P = document.getElementById('xbdPaper'); if(!P) return; if(!paperOn || !B.open){ P.innerHTML = ''; return; }
+    const sh = sheetsOf()[B.col]; if(!sh || sh.hold){ P.innerHTML = '<div class="xbd-pp e">保留は紙に出ないよ</div>'; return; }
+    const keep = S.cur; let h = '';
+    try{ S.cur = sh.id; h = sitePaperHtml(); }catch(e){ h = ''; } finally{ S.cur = keep; }
+    P.innerHTML = '<div class="xbd-pp"><header><b>' + esc(sh.name) + ' の請求書</b><span>税抜 ' + yen(sheetNet(sh)) + '・税込 ' + yen(tz(sheetNet(sh))) + '</span><button data-xb="paper">✕</button></header><div class="pg">' + (h || '<p class="e">紙にする行がないよ</p>') + '</div></div>';
+  }, 120);
+}
+function paperToggle(){ paperOn = !paperOn; try{ localStorage.setItem('wq.seikyu.bdpaper', paperOn ? '1' : ''); }catch(e){} render(); }
+
+/* ---- FB2：ひとこと入力 ---- */
+const toNum = s => { s = String(s || '').normalize('NFKC').replace(/[,，円¥￥\s]/g, ''); const m = /^([\d.]+)(万)?$/.exec(s); return m ? Math.round(parseFloat(m[1]) * (m[2] ? 10000 : 1)) : NaN; };
+function siteFind(w){ const q = nmK(w); if(!q) return null; const shs = sheetsOf();
+  return shs.find(s => nmK(s.name) === q) || shs.find(s => nmK(s.name).startsWith(q)) || shs.find(s => nmK(s.name).includes(q)) || shs.find(s => nmK(s.siteName).includes(q)) || null; }
+async function runCmd(txt){
+  const t = String(txt || '').normalize('NFKC').trim(); if(!t) return;
+  let m;
+  if((m = /^(.+?)\s*(?:->|→|>|へ)\s*(.+?)(?:\s+(全部|えらんだ|\d+行))?$/.exec(t))){
+    const a = siteFind(m[1]), b = /^(保留|②|新しい)/.test(m[2]) ? null : siteFind(m[2]); if(!a){ toast('「' + m[1] + '」の現場が見つからない', 3000); return; }
+    let ls = B.sel.size ? selLines().filter(l => l.sheet === a.id) : []; if(!ls.length || m[3] === '全部') ls = linesOf(a).filter(l => !l.head);
+    if(/^保留/.test(m[2])){ const h = X.holdSheet && X.holdSheet(true); if(h && moveTo(ls, h, false)){ B.sel.clear(); render(); } return; }
+    if(/^②|分け/.test(m[2])){ const keep = S.cur; S.cur = a.id; const n = X.makeSplit(); S.cur = keep; if(n && moveTo(ls, n, true)){ B.sel.clear(); render(); } return; }
+    if(!b){ toast('「' + m[2] + '」の現場が見つからない', 3000); return; }
+    return doMove(ls, b);
+  }
+  if((m = /^(.+?)\s+上限\s*(\S+)$/.exec(t))){ const a = siteFind(m[1]), v = toNum(m[2]); if(!a || isNaN(v)){ toast('わからなかった：' + t, 3000); return; } setCap(a, v); render(); toast('「' + a.name + '」の上限を ' + yen(v) + '（税込 ' + yen(tz(v)) + '）にした', 2500); if(sheetNet(a) > v) setTimeout(() => doFit(a), 300); return; }
+  if((m = /^(.+?)\s+(完了|未完了)$/.exec(t))){ const a = siteFind(m[1]); if(!a) return toast('現場が見つからない', 2500); if(isDone(a) !== (m[2] === '完了')) doDone(a); return; }
+  if((m = /^(.+?)\s+(請求しない|出さない|請求する|出す)$/.exec(t))){ const a = siteFind(m[1]); if(!a) return toast('現場が見つからない', 2500); const off = /しない|出さない/.test(m[2]); if(!!(a.noBill || !a.inKagami) !== off) doBill(a); return; }
+  if((m = /^(.+?)\s+(\S+)$/.exec(t)) && !isNaN(toNum(m[2]))){ const a = siteFind(m[1]), v = toNum(m[2]); if(!a) return toast('「' + m[1] + '」の現場が見つからない', 3000);
+    const adj = linesOf(a).find(l => l.manual && l.xRound), base = sheetNet(a) - (adj ? lineAmt(adj) : 0), d = v - base; grp();
+    if(!d){ if(adj) S.lines.splice(S.lines.indexOf(adj), 1); }
+    else if(adj){ adj.bu = d; adj.ba = d; adj.name = d < 0 ? '調整値引き' : '調整'; }
+    else { const tl = linesOf(a); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, { id: uid(), sheet: a.id, manual: true, xRound: true, name: d < 0 ? '調整値引き' : '調整', qty: 1, unit: '式', kb: '一式', lu: 0, su: 0, bu: d, la: 0, sa: 0, ba: d, days: 0, sdays: 0, den: '', kanri: '' }); }
+    refreshMain(); const i = sheetsOf().indexOf(a); render(); if(i >= 0) focusCol(i, true); toast('「' + a.name + '」を ' + yen(v) + '（税込 ' + yen(tz(v)) + '）にした', 2500); return; }
+  toast('わからなかった：「' + t + '」（例：京王 600000／南麻布1 上限22万／目黒 → 恵比寿西）', 4500);
+}
+async function doCmd(){
+  let typed = ''; const cap = ev => { if(ev.target && ev.target.id === 'xbdCmd') typed = ev.target.value; }; document.addEventListener('input', cap, true);
+  const kd = ev => { if(ev.key === 'Enter' && ev.target && ev.target.id === 'xbdCmd' && !ev.isComposing){ ev.preventDefault(); ev.stopPropagation(); const b = document.querySelector('.dlg .btn.primary'); if(b) b.click(); } }; window.addEventListener('keydown', kd, true);
+  setTimeout(() => { const i = document.getElementById('xbdCmd'); if(i) i.focus(); }, 80);
+  const names = sheetsOf().filter(s => !s.hold).map(s => '<option value="' + esc(s.name) + ' ">').join('');
+  let v; try{ v = await askDialog('ひとこと入力', '<div class="xbd-cmd"><input id="xbdCmd" list="xbdCmdL" autocomplete="off" placeholder="京王 600000"><datalist id="xbdCmdL">' + names + '</datalist>' +
+      '<ul><li><b>京王 600000</b>　その金額（税抜）にする（値引きの行を1本）</li><li><b>南麻布1 上限 22万</b>　上限を決める（オーバーなら合わせる）</li><li><b>目黒 → 恵比寿西</b>　えらんだ行を移す（えらんでなければ全部）</li><li><b>南麻布1 → ②</b>　②へ分ける／<b>→ 保留</b></li><li><b>新宿 完了</b>／<b>京王 請求しない</b></li></ul></div>', [{ t: 'する', v: 'ok', primary: true, k: 'Enter' }, { t: 'やめる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('input', cap, true); window.removeEventListener('keydown', kd, true); }
+  if(v === 'ok') runCmd(typed || (document.getElementById('xbdCmd') || {}).value);
+}
+
+/* ---- VB1：時間をさかのぼって戻す（5分ごとに残す・この作業のあいだ） ---- */
+const TL = []; let tlLast = '';
+setInterval(() => { try{ if(!S.built) return; const st = undoState(); if(st === tlLast) return; tlLast = st; TL.push({ at: Date.now(), st, net: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0) }); if(TL.length > 24) TL.shift(); }catch(e){} }, 300000);
+setTimeout(() => { try{ if(S.built){ tlLast = undoState(); TL.push({ at: Date.now(), st: tlLast, net: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0) }); } }catch(e){} }, 4000);
+async function doTime(){
+  if(!TL.length){ toast('まだ残っている時点がないよ（5分ごとに残す）', 3000); return; }
+  const hhmm = t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  let pick = null; const onC = ev => { const b = ev.target.closest && ev.target.closest('[data-tl]'); if(!b) return; pick = +b.dataset.tl; const f = document.querySelector('.dlg .dlg-f .btn'); if(f) f.click(); };
+  document.addEventListener('click', onC, true);
+  try{ await askDialog('時間をさかのぼって戻す', '<div class="xbd-pk">' + TL.map((x, i) => [x, i]).reverse().map(([x, i]) => '<button class="btn" data-tl="' + i + '">' + hhmm(x.at) + ' の状態<small style="margin-left:8px;opacity:.7">税抜 ' + yen(x.net) + '</small></button>').join('') + '</div><p class="tz" style="font-size:12px;color:#667">もどしたあとも ↶ で今の状態に帰れるよ</p>', [{ t: 'やめる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('click', onC, true); }
+  if(pick == null || !TL[pick]) return;
+  try{ undoStack.push(undoState()); const st = JSON.parse(TL[pick].st), pm = new Map(S.sheets.map(s => [s.id, s.prev]));
+    undoing = true; S.sheets = st.sheets.map(s => { s.prev = pm.get(s.id) || null; return s; }); S.lines = st.lines; S.cur = st.cur; S.trash = st.trash || [];
+    undoLast = undoState(); save(); undoing = false; updUndoBtn(); }catch(e){ undoing = false; console.warn(e); toast('もどせなかった', 2500); return; }
+  B.sel.clear(); render(); try{ drawSites(); }catch(e){} toast(hhmm(TL[pick].at) + ' の状態にもどした（↶ で今に帰れる）', 3500);
+}
+
+/* ---- VB2：印刷前の紙チェック（はみ出し・白紙・2枚目にこぼれた紙） ---- */
+function paperCheck(){
+  const out = []; let W = null;
+  try{
+    W = document.createElement('div'); W.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden'; W.innerHTML = paperHtml(); document.body.appendChild(W); try{ XR.fitShrink(W); XR.sysFit(W); }catch(e){}
+    const ps = [...W.querySelectorAll('.xp, .pp')];
+    ps.forEach((p, i) => {
+      const txt = (p.textContent || '').replace(/\s+/g, ''); if(txt.length < 4) out.push('白紙のページがある（' + (i + 1) + '枚目）');
+    });
+    W.querySelectorAll('.xp').forEach((p, i) => { const r = p.getBoundingClientRect(); p.querySelectorAll('span').forEach(s => { const q = s.getBoundingClientRect(); if(q.width && (q.right > r.right + 2 || q.bottom > r.bottom + 2)) { if(!out.some(x => x.includes((i + 1) + '枚目の字'))) out.push((i + 1) + '枚目の字が枠の外に出ている'); } }); });
+  }catch(e){ console.warn(e); } finally{ if(W) W.remove(); }
+  return out;
+}
+
+/* ---- XB3：送付の記録 ---- */
+function sendLog(kind, note){ try{ const c = cardX(), lb = labelOf(); c.sendLog = c.sendLog || {}; (c.sendLog[lb] = c.sendLog[lb] || []).push({ at: Date.now(), kind, note: note || '', net: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0) }); Object.keys(c.sendLog).sort().reverse().slice(6).forEach(k => delete c.sendLog[k]); cSave(); }catch(e){} }
+setTimeout(() => { if(typeof window.doPrint === 'function' && !window.doPrint.__sl){ const _dp2 = window.doPrint; const f = function(html, opt){ try{ if(S.built) sendLog(opt && opt.pdf ? 'PDF' : '印刷'); }catch(e){} return _dp2.apply(this, arguments); }; f.__sl = 1; window.doPrint = f; } }, 0);
+function sendHtml(){
+  const c = cardX(), lg = (c.sendLog || {})[labelOf()] || []; if(!lg.length) return '<div class="xbd-tm">📮 送付の記録：まだなし</div>';
+  const d = t => { const x = new Date(t); return (x.getMonth() + 1) + '/' + x.getDate() + ' ' + x.getHours() + ':' + String(x.getMinutes()).padStart(2, '0'); };
+  return '<div class="xbd-tm">📮 送付の記録' + lg.slice(-5).reverse().map(x => '<small>' + d(x.at) + '　' + esc(x.kind) + (x.note ? '（' + esc(x.note) + '）' : '') + '　税抜 ' + yen(x.net) + '</small>').join('') + '</div>';
+}
+
+/* ---- XB4：来月の見込み（返していないレンタルが来月も1か月続くとして） ---- */
+function nextEst(){
+  let n = 0; S.lines.forEach(l => { if(l.head || l.nb || l.manual) return; const sh = sheetById(l.sheet); if(!sh || !sh.inKagami || sh.hold) return;
+    if(l.retd || !/日極|月極/.test(l.kb || '')) return; const q = num(l.qty), u = num(l.lu); if(!q || !u) return;
+    n += /日極/.test(l.kb) ? Math.min(u * q * 30, u * q * 30) : u * q; });
+  return Math.floor(n);
+}
+
+/* ---- FB3：訂正版（いちばん最後に出した版とのちがい → 訂正のメール文） ---- */
+async function doFix(){
+  const iss = (E().issued || []), last = iss[iss.length - 1]; if(!last){ toast('まだ出した版の記録がないよ（印刷・PDFすると残る）', 3500); return; }
+  const df = issueDiff(last, issueSnap()); const at = new Date(last.at);
+  const html = '<div class="xbd-sys"><p class="sub">' + (at.getMonth() + 1) + '/' + at.getDate() + ' ' + at.getHours() + ':' + String(at.getMinutes()).padStart(2, '0') + ' に出した版（税抜 ' + yen(last.net) + '）から変わったところ</p>' +
+    (df.length ? '<ul>' + df.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="ok">変わったところはないよ</p>') + '</div>';
+  const v = await askDialog('訂正版', html, [{ t: '訂正版を印刷', v: 'pr', primary: !!df.length, k: 'P' }, { t: '訂正のメールを作る', v: 'ml', k: 'E' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]);
+  if(v === 'pr'){ close(); setTimeout(() => { try{ window.doPrint(null); }catch(e){} }, 240); sendLog('訂正版を印刷'); }
+  if(v === 'ml'){ const c = cardX(); c.mail = c.mail || {}; const keep = c.mail.body, keepS = c.mail.subj;
+    c.mail.subj = '【㈱ワークス】{月}月分 御請求書（訂正版）送付の件';
+    c.mail.body = '{苗字}さま\n\nいつも大変お世話になっております。\n㈱ワークスの阿久津と申します。\n\n先日お送りした{月}月分の御請求書に誤りがございました。\n大変申し訳ございません。\n訂正版をお送りいたしますので、添付をご確認ください。\n\n' + df.map(x => '・' + x).join('\n') + '\n\n今後ともどうぞよろしくお願いいたします。';
+    await doMail(); c.mail.body = keep; c.mail.subj = keepS; cSave(); }
+}
+
+/* ---- FB4：全得意先の締め一覧 ---- */
+async function doAll(){
+  toast('作業の一覧を読んでる…', 1500);
+  let rows = []; try{ rows = await allWorksMeta(); }catch(e){}
+  const lb = labelOf(), ym = String(lb).slice(0, 7);
+  const ws = rows.map(x => x.w || x.loc || x.cl).filter(w => w && String(w.seikyuDate || '').slice(0, 7) === ym);
+  const tmOf = code => { try{ const c = JSON.parse(localStorage.getItem(CK(code)) || '{}'); const t = (c.tm || {})[Object.keys(c.tm || {}).filter(k => k.slice(0, 7) === ym)[0]]; const s = (c.sendLog || {})[Object.keys(c.sendLog || {}).filter(k => k.slice(0, 7) === ym)[0]]; return { tm: t ? t.total : 0, sent: s && s.length ? s[s.length - 1] : null }; }catch(e){ return { tm: 0, sent: null }; } };
+  ws.sort((a, b) => String(a.custName).localeCompare(String(b.custName), 'ja'));
+  const st = w => w.status === 'printed' ? '<em class="ok">出した</em>' : '<em class="ng">作業中</em>';
+  const html = '<div class="xbd-sys"><p class="sub">' + esc(ym.replace('-', '年')) + '月締めの作業（この端末とクラウドにあるもの）</p>' + (ws.length ? '<table><tr><th>得意先</th><th>状態</th><th>税抜</th><th>税込</th><th>作業時間</th><th>最後に出した</th></tr>' +
+    ws.map(w => { const t = tmOf(w.custCode); return '<tr><td>' + esc(w.custName) + '</td><td>' + st(w) + '</td><td class="r">' + yen(num(w.net)) + '</td><td class="r">' + yen(num(w.net) + num(w.tax)) + '</td><td>' + (t.tm ? hm(t.tm) : '') + '</td><td>' + (t.sent ? esc(t.sent.kind) + ' ' + (new Date(t.sent.at).getMonth() + 1) + '/' + new Date(t.sent.at).getDate() : (w.printedAt ? String(w.printedAt).slice(5, 10).replace('-', '/') : '')) + '</td></tr>'; }).join('') +
+    '<tr><td><b>合計</b></td><td>' + ws.filter(w => w.status === 'printed').length + '/' + ws.length + '</td><td class="r"><b>' + yen(ws.reduce((a, w) => a + num(w.net), 0)) + '</b></td><td class="r"><b>' + yen(ws.reduce((a, w) => a + num(w.net) + num(w.tax), 0)) + '</b></td><td></td><td></td></tr></table>' : '<p class="ok">この月の作業はまだないよ</p>') + '</div>';
+  await askDialog('全得意先の締め一覧', html, [{ t: '閉じる', v: null, primary: true, k: 'Esc' }]);
+}
+
+/* ---- FB6：現場の多い得意先を開いたら仕分けボードをおすすめ ---- */
+setInterval(() => { try{
+  if(!S.built || B.open || document.querySelector('.dlg-veil')) return; const n = (S.sheets || []).filter(s => s.inKagami).length; if(n < 6) return;
+  const k = 'wq.seikyu.bdsug.' + (S.workId || labelOf()); if(sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1');
+  const d = document.createElement('div'); d.className = 'xbd-sug'; d.innerHTML = '<b>現場が ' + n + ' あるね</b>仕分けボードで横に並べると早いよ<button>仕分けボードで開く<kbd>B</kbd></button><i>✕</i>';
+  document.body.appendChild(d); d.querySelector('button').onclick = () => { d.remove(); open(); }; d.querySelector('i').onclick = () => d.remove(); setTimeout(() => d.remove(), 12000);
+}catch(e){} }, 3000);
+
+/* ---- まとめ：その他のメニュー（⋯） ---- */
+async function doMenu(){
+  const it = [['Q', 'ひとこと入力', doCmd], ['W', '紙を横に出す／しまう', paperToggle], ['Z', '時間をさかのぼって戻す', doTime], ['X', '訂正版（出した版とのちがい）', doFix], ['L', '全得意先の締め一覧', doAll], ['E', 'メールで出す', doMail], ['I', 'システムに入れる一覧', doSysList], ['J', '締めのガイド', guideToggle], ['T', 'メモと照らす', doMemo], ['O', '仕上げチェック', doFinish]];
+  let pick = null; const onC = ev => { const b = ev.target.closest && ev.target.closest('[data-mn]'); if(!b) return; pick = +b.dataset.mn; const f = document.querySelector('.dlg .dlg-f .btn'); if(f) f.click(); };
+  const onK = ev => { if(ev.isComposing) return; const i = it.findIndex(x => x[0] === ev.key.toUpperCase()); if(i >= 0){ ev.preventDefault(); ev.stopPropagation(); pick = i; const f = document.querySelector('.dlg .dlg-f .btn'); if(f) f.click(); } };
+  document.addEventListener('click', onC, true); window.addEventListener('keydown', onK, true);
+  try{ await askDialog('ほかの道具', '<div class="xbd-pk">' + it.map((x, i) => '<button class="btn" data-mn="' + i + '">' + esc(x[1]) + '<kbd>' + x[0] + '</kbd></button>').join('') + '</div>', [{ t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('click', onC, true); window.removeEventListener('keydown', onK, true); }
+  if(pick != null) setTimeout(() => it[pick][2](), 60);
+}
+
 /* ---------- 操作 ---------- */
 function onClick(ev){
   const t = ev.target; const b = t.closest('[data-xb]'); const col = t.closest('.xbd-col[data-s]'); const sh = col ? sheetById(col.dataset.s) : null;
@@ -23251,6 +23424,8 @@ function onClick(ev){
     if(a === 'print') return doPrint();
     if(a === 'memo') return doMemo();
     if(a === 'guide') return guideToggle();
+    if(a === 'paper') return paperToggle();
+    if(a === 'menu') return doMenu();
     if(a === 'guideed') return guideEdit();
     if(a === 'carryx'){ carryMode = false; B.sel.clear(); return render(); }
     if(a === 'carryok'){ const c = cardX(); c.carryOk = c.carryOk || {}; c.carryOk[b.dataset.ck] = 1; cSave(); return render(); }
@@ -23302,6 +23477,12 @@ window.addEventListener('keydown', ev => {
   if(K === 'G' && SG.size){ stop(); applySg([...SG.keys()]); return render(); }
   if(K === 'O'){ stop(); return doFinish(); }
   if(K === 'J'){ stop(); return guideToggle(); }
+  if(K === 'Q'){ stop(); return doCmd(); }
+  if(K === 'W'){ stop(); return paperToggle(); }
+  if(K === 'Z'){ stop(); return doTime(); }
+  if(K === 'X'){ stop(); return doFix(); }
+  if(K === 'L'){ stop(); return doAll(); }
+  if(k === '?'){ stop(); return doMenu(); }
   if(K === 'E'){ stop(); return doMail(); }
   if(K === 'I'){ stop(); return doSysList(); }
   if(K === 'T'){ stop(); return doMemo(); }
@@ -23417,6 +23598,15 @@ const css = document.createElement('style'); css.textContent = [
   '.xbd-sum .mm.on{background:#fff!important;color:#0B5563!important}',
   '#xBoard .xbd-q input{background:transparent!important;-webkit-appearance:none;appearance:none;border:0!important;box-shadow:none!important;color:#fff!important}.xbd-sum button{white-space:nowrap}',
   '@media (max-width:760px){.xbd-guide{position:fixed;right:8px;bottom:70px;top:auto;max-height:60vh;z-index:3;margin:0}}',
+  '.xbd-c.kd{box-shadow:inset 3px 0 0 #19A7B5}.xbd-c.km{box-shadow:inset 3px 0 0 #5B8DEF}.xbd-c.kh{box-shadow:inset 3px 0 0 #E0A020}.xbd-c.kt{box-shadow:inset 3px 0 0 #9AA7AD}.xbd-c.kr{box-shadow:inset 3px 0 0 #E5484D}',
+  '#xbdSort{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:9px!important;padding:4px 6px!important;font-size:12px;height:auto!important}#xbdSort option{color:#111}',
+  '#xbdPaper:empty{display:none}.xbd-pp{width:470px;flex:0 0 470px;margin:14px 14px 10px 0;background:var(--surface,#fff);border-radius:14px;box-shadow:0 6px 18px -10px rgba(0,40,60,.3);display:flex;flex-direction:column;overflow:hidden;animation:xbdGs .25s ease}',
+  '.xbd-pp header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.07)}.xbd-pp header span{font-size:11px;color:#667;margin-left:auto}.xbd-pp header button{border:0;background:none;cursor:pointer;color:#889}',
+  '.xbd-pp .pg{flex:1;overflow:auto;background:#E9EEF0;padding:8px}.xbd-pp .pg > *{zoom:.52;margin:0 auto 10px!important;box-shadow:0 2px 8px rgba(0,0,0,.15)}.xbd-pp .e{padding:30px;text-align:center;color:#889}',
+  '.xbd-cmd input{width:100%;font-size:17px;padding:8px 10px}.xbd-cmd ul{margin:10px 0 0;padding-left:18px;font-size:12px;color:#556;line-height:1.9}.xbd-cmd b{color:#0B5563}',
+  '.xbd-sys tr.dn td{color:#9AA;text-decoration:line-through}.xbd-sys em.ok{font-style:normal;color:#1E8F55;font-weight:800}.xbd-sys em.ng{font-style:normal;color:#C98512;font-weight:800}.xbd-sys ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}',
+  '.xbd-sug{position:fixed;right:18px;bottom:22px;z-index:60;background:linear-gradient(135deg,#0E2F3A,#0B5563);color:#fff;border-radius:14px;padding:12px 40px 12px 16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:12.5px;display:flex;flex-direction:column;gap:6px;animation:xbdIn .35s cubic-bezier(.2,.8,.2,1)}.xbd-sug b{font-size:14px}.xbd-sug button{border:0;background:#19A7B5;color:#fff;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer}.xbd-sug kbd{margin-left:6px;opacity:.8}.xbd-sug i{position:absolute;right:12px;top:8px;cursor:pointer;font-style:normal;opacity:.7}',
+  '@media (max-width:760px){.xbd-pp{position:fixed;inset:60px 8px 70px;width:auto;z-index:4;margin:0}#xbdSort{display:none}}',
   '.xbd-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:60vh;overflow:auto}.xbd-pk .btn{text-align:left;justify-content:flex-start}',
   '.xbd-rd .cs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xbd-rd .cs .btn{flex-direction:column;align-items:flex-start}.xbd-rd .cs small{font-size:10px;opacity:.7}.xbd-rd label{display:flex;gap:8px;align-items:center}.xbd-rd input{width:150px;font-size:16px}',
   '@media (max-width:760px){.xbd-keys{display:none}.xbd-col{flex-basis:86vw}.xbd-sum span:not(.dn){display:none}.xbd-t span{display:none}.xbd-h{padding-top:14px}.xbd-cols{scroll-snap-type:x mandatory}#xBoard kbd{display:none}.xbd-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.xbd-bar .n{flex:0 0 auto;font-size:11.5px}.xbd-bar .n b{font-size:14px}.xbd-bar button{flex:0 0 auto;padding:8px 11px;font-size:13px}.xbd-bar .hint{font-size:11px}}',
