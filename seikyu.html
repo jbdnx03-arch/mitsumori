@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 17:55-->
+<!--BUILD:2026-12-02 18:10-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3086,7 +3086,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 17:55';
+const BUILD = '2026-12-02 18:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21730,6 +21730,31 @@ function hits(){
   return out;
 }
 X.saleKbChecks = hits;
+if(typeof checks === 'function'){ const _c = checks; checks = function(){ const r = _c.apply(this, arguments); try{ r.push(...hits()); }catch(e){ console.warn(e); } return r; }; }
+})();
+</script>
+<script>/* ====================== 今月から貸した品なのに 基本料が空ならアラーム（2026-12-02「キャブタイヤ 基本料空白だったけどアラーム出てなかった」） ======================
+   ・日極／月極で、貸出日が今回の期間の中（前月から続いている品ではない）の行
+   ・手で足した行・CSVから手で直した行（CSVのとおりの行はシステムが決めているので見ない）
+   ・基本料（基本料・販売の単価）が 0／空。ほかの請求・web見積の単価で基本料があれば「ふだんは ○○」も出す。わざとなら OK で消える */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+const RENT = k => k === '日極' || k === '月極';
+function hits(){
+  const out = [], ps = String((S.meta && (S.meta.periodStart || S.meta.start)) || '');
+  (S.lines || []).forEach(l => {
+    if(!l || l.head || l.nb || !RENT(l.kb) || num(l.bu)) return;
+    if(l.sys && !l.manual && !l.dup && num(l.sys.bu) === num(l.bu)) return;
+    const k = String(l.kashi || ''), st = String(l.start || ''); if(!k || !st || k < st) return;   /* 前月から続いている品（基本料はとらない）は見ない */
+    if(ps && k < ps) return;
+    const nm = String(l.name || '').trim(); if(!nm) return;
+    let usual = 0; try{ const e = X.nmBest && X.nmBest(nm); if(e && num(e.bu)) usual = num(e.bu); }catch(e){}
+    out.push({ lv: 'warn', id: l.id, sh: l.sheet, t: '基本料が空：' + nm.replace(/【[^】]*】/g, ''),
+      s: ((sheetById(l.sheet) || {}).name || '') + '　' + (k.slice(5).replace('-', '/')) + ' から貸した品（今月から）なのに 基本料がない' + (usual ? '。ふだんは 基本料 ' + yen(usual) : '') + '。わざとなら OK' });
+  });
+  return out;
+}
+X.baseChecks = hits;
 if(typeof checks === 'function'){ const _c = checks; checks = function(){ const r = _c.apply(this, arguments); try{ r.push(...hits()); }catch(e){ console.warn(e); } return r; }; }
 })();
 </script>
