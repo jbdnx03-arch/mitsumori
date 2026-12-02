@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 22:50-->
+<!--BUILD:2026-12-02 23:40-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 22:50';
+const BUILD = '2026-12-02 23:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -5800,8 +5800,10 @@ function x2Cover(){
     '<h1>御請求書送付のご案内</h1>' +
     '<p>拝啓　時下ますますご清栄のこととお慶び申し上げます。平素は格別のお引き立てを賜り、厚く御礼申し上げます。<br>さて、下記のとおり ' + mo + '月分の御請求書をお送りいたしますので、ご査収くださいますようお願い申し上げます。</p><p style="text-align:right">敬具</p>' +
     '<div class="xcv-ki">記</div><table class="xcv-t"><tr><td>書類</td><td>御請求書（' + jdate(m.seikyuDate) + '締め）</td><td>' + (nPages ? nPages + ' 枚' : '') + '</td></tr><tr><td>現場数</td><td>' + ks.length + ' 現場</td><td></td></tr><tr><td>御請求金額</td><td>' + yen(totals().gross) + ' 円（税込）</td><td></td></tr>' + (m.payDate ? '<tr><td>お支払日</td><td>' + jdate(m.payDate) + '</td><td></td></tr>' : '') + '</table><div style="text-align:right;margin-top:6mm">以上</div></div>';
+  if(arguments[0] === true) return h;
   askDialog('送付状', '<div style="zoom:.45">' + h + '</div>', [{ t:'印刷する', v:'p', primary:true }, { t:'閉じる', v:null, ghost:true }]).then(v => { if(v === 'p') X2.printRaw(h, '送付状_' + String(m.custName).replace(/\s/g, '')); });
 }
+window.seikyuExt = window.seikyuExt || {}; window.seikyuExt.coverHtml = () => x2Cover(true);   /* 仕分けボードの「送付状もいっしょに印刷」 */
 function x2Label(){
   const m = S.meta, me = x2Me(), c = card();
   const h = '<div class="pp xlabel"><div class="xlb-box"><div class="xlb-zip">〒' + esc(m.zip || '') + '</div><div class="xlb-addr">' + esc(m.addr || '') + '</div><div class="xlb-name">' + esc(m.custName) + '　御中</div>' + (c.toName ? '<div class="xlb-to">' + esc(c.toName) + '　様</div>' : '') + '<div class="xlb-in">請求書在中</div></div>' +
@@ -22629,12 +22631,14 @@ function ensure(){
   let R = document.getElementById('xBoard'); if(R) return R;
   R = document.createElement('div'); R.id = 'xBoard'; R.setAttribute('role', 'dialog'); R.setAttribute('aria-label', '仕分けボード');
   R.innerHTML = '<div class="xbd-h" id="xbdH"><div class="xbd-grab"></div><div class="xbd-t"><b>仕分けボード</b><span id="xbdCust"></span></div>' +
+    '<label class="xbd-q"><input id="xbdQ" placeholder="品名・伝票・管理番号で検索" autocomplete="off"><kbd>/</kbd><em id="xbdQn"></em></label>' +
     '<div class="xbd-sum" id="xbdSum"></div><button class="xbd-x xbd-u" data-xb="undo" title="元に戻す">↶<kbd>⌘Z</kbd></button><button class="xbd-x" data-xb="close" title="閉じる">✕<kbd>Esc</kbd></button></div>' +
-    '<div class="xbd-cols" id="xbdCols"></div>' +
+    '<div id="xbdPrev"></div><div class="xbd-cols" id="xbdCols"></div>' +
     '<div class="xbd-bar" id="xbdBar"></div>' +
-    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>P</kbd> 印刷　<kbd>Esc</kbd> 閉じる</div>';
+    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
   document.body.appendChild(R);
   R.addEventListener('click', onClick);
+  R.addEventListener('input', ev => { if(ev.target && ev.target.id === 'xbdQ'){ Q = ev.target.value.trim(); applyQ(); } });
   R.addEventListener('dragstart', onDragStart); R.addEventListener('dragover', onDragOver); R.addEventListener('dragleave', onDragLeave); R.addEventListener('drop', onDrop);
   /* 上の帯を下へスワイプで閉じる（スマホ） */
   let sy = null; const H = R.querySelector('#xbdH');
@@ -22649,6 +22653,7 @@ function open(){
   const ci = sheetsOf().findIndex(s => s.id === S.cur); B.col = ci < 0 ? 0 : ci;
   R.classList.remove('out'); R.classList.add('on'); document.body.classList.add('xbd-lock');
   if(!B.hist){ try{ history.pushState({ xbd: 1 }, ''); B.hist = true; }catch(e){} }
+  try{ sbSnap(); }catch(e){}
   render(true);
   setTimeout(() => focusCol(B.col, true), 60);
 }
@@ -22671,7 +22676,7 @@ function lineCard(l, sh){
   return '<div class="xbd-c' + (on ? ' on' : '') + (l.nb ? ' nbl' : '') + '" data-l="' + l.id + '" draggable="true" tabindex="-1">' +
     '<span class="ck">' + (on ? '✓' : '') + '</span>' +
     '<div class="m"><div class="n">' + esc(l.name || '（品名なし）') + '</div>' +
-    '<div class="s">' + [denOfSafe(l) ? '伝' + esc(denOfSafe(l)) : '', qty, per, esc(l.kb || '')].filter(Boolean).join('・') + tags + '</div></div>' +
+    '<div class="s">' + [denOfSafe(l) ? '伝' + esc(denOfSafe(l)) : '', qty, per, esc(l.kb || '')].filter(Boolean).join('・') + tags + '</div>' + sgChip(l) + '</div>' +
     '<div class="a"><b>' + yen(a) + '</b><small>税込 ' + yen(tz(a)) + '</small></div></div>';
 }
 function denOfSafe(l){ try{ return typeof denOf === 'function' ? String(denOf(l) || '') : String(l.den || ''); }catch(e){ return String(l.den || ''); } }
@@ -22681,7 +22686,7 @@ function colHtml(sh, i){
   return '<section class="xbd-col' + (done ? ' done' : '') + (nb ? ' off' : '') + (sh.hold ? ' hold' : '') + (i === B.col ? ' cur' : '') + '" data-s="' + sh.id + '" data-i="' + i + '">' +
     '<header><div class="t"><b title="' + esc(sh.siteName || '') + '">' + esc(sh.name) + '</b>' + (lk ? '<i class="lk" title="完了でロック中">🔒</i>' : '') +
       (w ? '<button class="w" data-xb="go" title="注意があるのでこの現場をひらく">⚠ ' + w + '</button>' : '') + '</div>' +
-      '<div class="sn">' + esc(sh.siteName && sh.siteName !== sh.name ? sh.siteName : (sh.code ? 'コード ' + sh.code : '')) + '</div>' +
+      '<em class="qn"></em><div class="sn">' + esc(sh.siteName && sh.siteName !== sh.name ? sh.siteName : (sh.code ? 'コード ' + sh.code : '')) + '</div>' +
       '<div class="tot"><b data-v="' + net + '">' + yen(net) + '</b><span>税抜</span><em>税込 ' + yen(tz(net)) + '</em></div>' + capBar(sh, net) +
       '<div class="ops">' +
         (sh.hold ? '<span class="hl">保留（鑑・請求書に出ない）</span>' :
@@ -22691,7 +22696,7 @@ function colHtml(sh, i){
         '<button data-xb="bill" class="' + (nb ? 'offb' : '') + '">' + (nb ? '請求しない' : '請求する') + '</button>') +
         '<button data-xb="all" title="この列の行を全部えらぶ／やめる">' + (nSel && nSel === ls.filter(l => !l.head).length ? '全部やめる' : '全部') + '<kbd>A</kbd></button>' +
       '</div></header>' +
-    '<div class="xbd-l">' + (ls.length ? ls.map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
+    cpChips(sh) + '<div class="xbd-l">' + (ls.length ? ls.map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
 }
 function render(first){
   const R = document.getElementById('xBoard'); if(!R || !B.open) return;
@@ -22700,6 +22705,7 @@ function render(first){
   const prevTot = {}; C.querySelectorAll('.xbd-col').forEach(c => { const b = c.querySelector('.tot b'); if(b) prevTot[c.dataset.s] = +b.dataset.v; });
   const shs = sheetsOf(); if(B.col >= shs.length) B.col = shs.length - 1;
   R.querySelector('#xbdCust').textContent = String((S.meta || {}).custName || '') + '　' + shs.filter(s => !s.hold).length + ' 現場';
+  const PV = R.querySelector('#xbdPrev'); PV.innerHTML = prevBanner();
   C.innerHTML = shs.map(colHtml).join('') + '<section class="xbd-col add"><button data-xb="newsite">＋ 新しい現場を作る</button></section>';
   C.scrollLeft = sl; C.querySelectorAll('.xbd-col').forEach(c => { const l = c.querySelector('.xbd-l'); if(l && tops[c.dataset.s] != null) l.scrollTop = tops[c.dataset.s]; });
   /* 合計が変わった列は光らせる */
@@ -22710,8 +22716,10 @@ function render(first){
   /* 全体 */
   const ks = shs.filter(s => s.inKagami && !s.hold), net = ks.reduce((a, s) => a + sheetNet(s), 0), nd = ks.filter(isDone).length;
   R.querySelector('#xbdSum').innerHTML = '<span><b>' + yen(net) + '</b>税抜</span><span><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b>税込</span><span class="dn"><b>' + nd + '</b>/' + ks.length + ' 完了</span>' +
-    '<button data-xb="print" class="pr">プレビュー・印刷<kbd>P</kbd></button>';
-  bar();
+    '<button data-xb="memo" class="mm" title="メモアプリの納入・引取と照らして、行き先がちがう行に札を出す">📝 メモと照らす<kbd>T</kbd></button>' +
+    '<button data-xb="fin" class="pr">仕上げチェック<kbd>O</kbd></button>' +
+    '<button data-xb="print" class="pr">プレビュー<kbd>P</kbd></button>';
+  bar(); applyQ();
 }
 function bar(){
   const R = document.getElementById('xBoard'); if(!R) return; const ls = selLines(), b = R.querySelector('#xbdBar');
@@ -22923,6 +22931,155 @@ async function doFit(sh){
 }
 function fitDone(sh){ const cap = capOf(sh), n = sheetNet(sh); toast('「' + sh.name + '」' + yen(n) + '（上限 ' + yen(cap) + (n === cap ? '・ぴったり' : '・あと ' + yen(cap - n)) + '）', 3500); }
 
+/* =====================================================================
+   2026-12-02 第二弾の残り（楓稀「残りお願い」）
+   SB1 先月の仕分けをそのまま再現／SB2 行き先を覚える／SB4 検索／SB5 メモとつなぐ／SB6 仕上げチェック／SB7 提出物を1回で
+   ===================================================================== */
+/* ---- SB1・SB2：仕分けの結果を得意先ごとに覚える（どの画面で移しても・複製しても・出さないにしても覚える） ---- */
+const nmK = s => String(s || '').normalize('NFKC').replace(/[\s　]+/g, '');
+const keyOf = l => [String(l.site || ''), nmK(l.name), nmK(l.kanri), nmK(l.den)].join('|');
+const key2 = k => k.split('|').slice(0, 3).join('|');
+/* 先月の記録から この行の行き先：伝票番号まで同じものを先に、なければ伝票ぬきで一つに決まるときだけ */
+function prevOf(P, l){ const k = keyOf(l); if(P.m.lines[k]) return P.m.lines[k]; const k2 = key2(k), all = []; Object.keys(P.m.lines).forEach(x => { if(key2(x) === k2) all.push(...P.m.lines[x]); }); return all; }
+const labelOf = () => String((S.meta && (S.meta.seikyuDate || S.meta.label)) || '');
+const monthOf = lb => { const m = /(\d{4})-(\d\d)/.exec(lb); return m ? (+m[2]) + '月' : lb; };
+function sbStore(){ try{ const c = (X.card || card)(); c.sbMap = c.sbMap || {}; return c.sbMap; }catch(e){ return {}; } }
+function sbSnap(){
+  if(!S.built || !(S.lines || []).length) return; const lb = labelOf(); if(!lb) return;
+  const M = sbStore(), o = { at: Date.now(), lines: {}, copies: [] };
+  S.lines.forEach(l => { if(l.head || l.manual) return; const sh = sheetById(l.sheet); if(!sh) return;
+    if(l.copiedFrom){ const d = l.denW === '' ? { mode: 'del' } : (l.denW ? { mode: 'new', val: l.denW } : { mode: 'keep' }); o.copies.push({ k: keyOf(l), from: l.copiedFrom, to: sh.name, toSite: sh.siteName || '', code: sh.code || '', den: d }); return; }
+    (o.lines[keyOf(l)] = o.lines[keyOf(l)] || []).push({ to: sh.name, toSite: sh.siteName || '', code: sh.code || '', nb: !!l.nb, hold: !!sh.hold }); });
+  M[lb] = o;
+  Object.keys(M).sort().reverse().slice(4).forEach(k => delete M[k]);   /* 4か月分だけ */
+  try{ cardSave(); }catch(e){}
+}
+let snapT = 0; const snapSoon = () => { clearTimeout(snapT); snapT = setTimeout(() => { try{ sbSnap(); }catch(e){ console.warn(e); } }, 1500); };
+if(typeof save === 'function'){ const _sv = save; save = function(){ const r = _sv.apply(this, arguments); snapSoon(); return r; }; }
+function prevMap(){ const M = sbStore(), lb = labelOf(); const ks = Object.keys(M).filter(k => k < lb).sort().reverse(); return ks.length ? { label: ks[0], m: M[ks[0]] } : null; }
+/* 先月とのちがい → 札（おすすめ） */
+let SG = new Map(), MEMO = new Map();   /* 行id → おすすめ */
+function calcSg(){
+  SG = new Map(); const P = prevMap(); if(!P) return;
+  S.lines.forEach(l => { if(l.head || l.manual || l.copiedFrom) return; const sh = sheetById(l.sheet); if(!sh) return;
+    const e = prevOf(P, l); if(!e || !e.length) return;
+    const tos = [...new Set(e.map(x => x.to))];
+    if(tos.length === 1 && tos[0] !== sh.name && !e[0].hold){ SG.set(l.id, { kind: 'mv', to: e[0].to, toSite: e[0].toSite, code: e[0].code, nb: e[0].nb }); return; }
+    if(tos.length === 1 && tos[0] === sh.name && e.every(x => x.nb) && !l.nb) SG.set(l.id, { kind: 'nb' }); });
+  /* 複製：先月コピーした品が今月もあって、まだコピーしていない */
+  (P.m.copies || []).forEach(c => { const src = S.lines.find(l => !l.head && !l.copiedFrom && keyOf(l) === c.k && (sheetById(l.sheet) || {}).name === c.from) || S.lines.find(l => !l.head && !l.copiedFrom && keyOf(l) === c.k);
+    if(!src) return; const done = S.lines.some(l => l.copiedFrom && keyOf(l) === c.k && (sheetById(l.sheet) || {}).name === c.to); if(done) return;
+    const id = src.id + '>' + c.to; if(!SG.has(id)) SG.set(id, { kind: 'cp', src: src.id, to: c.to, toSite: c.toSite, code: c.code, den: c.den }); });
+}
+function findOrMake(name, toSite, code){
+  let to = S.sheets.find(s => s.name === name); if(to) return to;
+  const m = /^(.*?)[②③④⑤⑥⑦⑧⑨]$/.exec(name), base = m && S.sheets.find(s => s.name === m[1]);
+  if(base){ const keep = S.cur; S.cur = base.id; to = X.makeSplit(); S.cur = keep; if(to) to.name = name; return to; }
+  to = { id: uid(), name, code: String(code || ''), siteName: toSite || name, csvSite: '', kouji: '', inKagami: true, memo: '', manualSite: true }; S.sheets.push(to); return to;
+}
+function applySg(ids, quiet){
+  const list = ids.map(id => [id, SG.get(id) || MEMO.get(id)]).filter(x => x[1]); if(!list.length) return 0;
+  grp(5000); let n = 0; const mv = new Map(), lk = [];
+  list.forEach(([id, g]) => {
+    if(g.kind === 'nb'){ const l = S.lines.find(x => x.id === id); if(l && !locked(l.sheet)){ l.nb = true; l.nbDec = true; n++; } return; }
+    if(g.kind === 'cp'){ const l = S.lines.find(x => x.id === g.src); const to = findOrMake(g.to, g.toSite, g.code); if(l && to && !locked(to.id)){ try{ X.doCopy(sheetById(l.sheet), to, [l], g.den || { mode: 'keep' }); n++; }catch(e){ console.warn(e); } } return; }
+    const l = S.lines.find(x => x.id === id); if(!l) return; const to = findOrMake(g.to, g.toSite, g.code); if(!to) return;
+    if(locked(to.id) || locked(l.sheet)){ lk.push(l); return; }
+    if(!mv.has(to.id)) mv.set(to.id, []); mv.get(to.id).push(l); if(g.nb) l.nb = true;
+  });
+  mv.forEach((ls, tid) => { const to = sheetById(tid); ls.forEach(l => { const i = S.lines.indexOf(l); if(i >= 0) S.lines.splice(i, 1); });
+    const tl = linesOf(to); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; ls.forEach(l => { l.sheet = to.id; l.userMoved = to.name; }); S.lines.splice(at, 0, ...ls); n += ls.length; });
+  refreshMain(); list.forEach(([id]) => { SG.delete(id); MEMO.delete(id); });
+  if(!quiet) toast(n + ' 件をおすすめどおりにした' + (lk.length ? '（完了でロック中の ' + lk.length + ' 行はそのまま）' : '') + '・↶ でもどせる', 3500);
+  return n;
+}
+function prevBanner(){
+  calcSg(); const P = prevMap(); if(!P || !SG.size) return '';
+  const c = { mv: 0, cp: 0, nb: 0 }; SG.forEach(g => c[g.kind]++);
+  return '<div class="xbd-prev"><b>先月（' + esc(monthOf(P.label)) + '）と同じ仕分け</b><span>' + [c.mv ? '移す ' + c.mv + ' 行' : '', c.cp ? '複製 ' + c.cp + ' 行' : '', c.nb ? '出さない ' + c.nb + ' 行' : ''].filter(Boolean).join('・') + '</span>' +
+    '<button data-xb="sgall" class="p">まとめて先月どおりに<kbd>G</kbd></button><span class="h">1行ずつなら、行の「→ ○○（先月）」の札を押してね</span></div>';
+}
+function sgChip(l){
+  const g = SG.get(l.id) || MEMO.get(l.id); if(!g) return '';
+  if(g.kind === 'nb') return '<button class="xbd-sg" data-sg="' + l.id + '">出さない（先月）</button>';
+  if(g.kind === 'memo') return '<button class="xbd-sg mm" data-sg="' + l.id + '">📝 → ' + esc(g.to) + '（' + esc(g.why) + '）</button>';
+  return '<button class="xbd-sg" data-sg="' + l.id + '">→ ' + esc(g.to) + '（先月）</button>';
+}
+function cpChips(sh){
+  const out = []; SG.forEach((g, id) => { if(g.kind !== 'cp') return; const l = S.lines.find(x => x.id === g.src); if(l && l.sheet === sh.id) out.push('<button class="xbd-sg cp" data-sg="' + esc(id) + '">⧉ ' + esc(l.name) + ' → ' + esc(g.to) + ' に複製（先月）</button>'); });
+  return out.length ? '<div class="xbd-cps">' + out.join('') + '</div>' : '';
+}
+
+/* ---- SB4：検索 ---- */
+let Q = '';
+function qHit(l){ if(!Q) return false; const q = nmK(Q).toLowerCase(); return [l.name, l.den, l.denW, l.kanri, l.kb].some(v => nmK(v).toLowerCase().includes(q)); }
+function applyQ(){
+  const R = document.getElementById('xBoard'); if(!R) return; let n = 0;
+  R.querySelectorAll('.xbd-c[data-l]').forEach(e => { const l = S.lines.find(x => x.id === e.dataset.l); const h = !!(l && qHit(l)); e.classList.toggle('hit', h); e.classList.toggle('dim', !!Q && !h); if(h) n++; });
+  R.querySelectorAll('.xbd-col[data-s]').forEach(c => { const k = c.querySelectorAll('.xbd-c.hit').length; c.classList.toggle('qhit', !!k); const b = c.querySelector('.qn'); if(b) b.textContent = k ? k + ' 件' : ''; });
+  const o = document.getElementById('xbdQn'); if(o) o.textContent = Q ? n + ' 件' : '';
+  if(Q && n){ const f = R.querySelector('.xbd-c.hit'); if(f) f.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+}
+
+/* ---- SB5：メモアプリの納入・引取と照らす ---- */
+/* メモアプリはこの端末に自分のデータを置いている（同じサイトの保存場所 wq.memo.v1）。それを読むだけ（クラウドの鍵は使わない） */
+async function memoLoad(){
+  let D = null; try{ D = JSON.parse(localStorage.getItem('wq.memo.v1') || 'null'); }catch(e){}
+  if(!D || !Array.isArray(D.items)) throw new Error('この端末でメモアプリを一度ひらいてね');
+  return D.items.filter(i => !i.del);
+}
+const coreCo = s => nmK(s).replace(/株式会社|有限会社|\(株\)|\(有\)|㈱|㈲/g, '');
+const coreSite = s => nmK(s).replace(/[（(][^)）]*[)）]/g, '').replace(/新築工事|新築|工事|作業所|現場|計画|PJ|プロジェクト|[②③④⑤⑥⑦⑧⑨]$/g, '');
+const coreItem = s => nmK(s).replace(/【[^】]*】|\[[^\]]*\]|[（(][^)）]*[)）]/g, '').replace(/\d+(本|台|ヶ|個|枚|m|M|ｍ)?/g, '');
+const ymd = s => { const m = /(\d{4})-?(\d\d)-?(\d\d)/.exec(String(s || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; };
+async function doMemo(){
+  const R = document.getElementById('xBoard'); const b = R && R.querySelector('[data-xb="memo"]'); if(b){ b.disabled = true; b.textContent = 'メモを読んでる…'; }
+  let items;
+  try{ items = await memoLoad(); }catch(e){ toast('メモアプリが読めなかった（' + e.message + '）', 4000); render(); return; }
+  const cust = coreCo(S.meta.custName), base = ymd(S.meta.seikyuDate);
+  const ms = items.filter(i => /納入|引取|移動|移設|納品|搬入|回収/.test((i.kind || '') + (i.title || '')) && (!cust || !i.cust || coreCo(i.cust).includes(cust.slice(0, 3)) || cust.includes(coreCo(i.cust).slice(0, 3)))
+    && (!base || isNaN(ymd(i.due)) || Math.abs(ymd(i.due) - base) < 75 * 864e5));
+  const shs = sheetsOf().filter(s => !s.hold);
+  MEMO = new Map(); let n = 0;
+  ms.forEach(i => {
+    const txt = nmK((i.site || '') + ' ' + (i.place || '') + ' ' + (i.title || '') + ' ' + (i.note || ''));
+    const sh = shs.filter(s => { const a = coreSite(s.name), c = coreSite(s.siteName); return (a.length >= 2 && txt.includes(a)) || (c.length >= 3 && txt.includes(c)); });
+    if(sh.length !== 1) return; const to = sh[0], due = ymd(i.due), hk = /引取|回収/.test((i.kind || '') + (i.title || ''));
+    S.lines.forEach(l => { if(l.head || l.manual || l.sheet === to.id || MEMO.has(l.id) || SG.has(l.id)) return;
+      const nm = coreItem(l.name); if(nm.length < 3 || !nmK(i.title).includes(nm.slice(0, Math.min(5, nm.length)))) return;
+      const ld = ymd(hk ? (l.retd || l.end) : (l.kashi || l.start)); if(!isNaN(due) && !isNaN(ld) && Math.abs(due - ld) > 3 * 864e5) return;
+      MEMO.set(l.id, { kind: 'memo', to: to.name, why: [String(i.due || '').slice(5).replace('-', '/'), hk ? '引取' : '納入'].filter(Boolean).join(' ') }); n++; });
+  });
+  render(); toast(n ? 'メモの納入・引取から ' + n + ' 行の行き先が見つかった（📝 の札を押すと移る）' : 'メモと食いちがう行はなかった（' + ms.length + ' 件のメモを照らした）', 4000);
+}
+
+/* ---- SB6・SB7：仕上げチェック → まとめて印刷 ---- */
+async function doFinish(){
+  const shs = sheetsOf(), ks = shs.filter(s => s.inKagami && !s.hold && !s.noBill), P = prevMap(); const rows = [];
+  const add = (lv, t, sh) => rows.push({ lv, t, sh });
+  ks.filter(s => !isDone(s)).forEach(s => add('w', '未完了：' + s.name, s));
+  ks.forEach(s => { const w = warnOf(s); if(w) add('w', '⚠ 注意 ' + w + ' 件：' + s.name, s); });
+  ks.forEach(s => { const c = capOf(s), n = sheetNet(s); if(c && n > c) add('w', '上限オーバー ' + yen(n - c) + '：' + s.name + '（上限 ' + yen(c) + '）', s); });
+  shs.filter(s => s.hold && linesOf(s).length).forEach(s => add('w', '保留に ' + linesOf(s).length + ' 行のこっている（請求書に出ない）', s));
+  ks.filter(s => !sheetNet(s)).forEach(s => add('i', '0円の現場（紙には出ない）：' + s.name, s));
+  ks.forEach(s => { const a = linesOf(s).filter(l => l.manual && /調整/.test(l.name || '')); if(a.length) add('i', '調整の行 ' + a.map(l => yen(lineAmt(l))).join('・') + '：' + s.name, s); });
+  ks.forEach(s => { const n = linesOf(s).filter(l => l.nb && !l.head).length; if(n) add('i', '出さない行 ' + n + ' 行：' + s.name, s); });
+  ks.forEach(s => { if(!s.prev) return; const p = num(s.prev.total), n = sheetNet(s); if(p && Math.abs(n - p) / p >= 0.4 && Math.abs(n - p) >= 50000) add('i', '前月と大きくちがう：' + s.name + '（' + yen(p) + ' → ' + yen(n) + '）', s); });
+  if(SG.size) add('i', '先月どおりにしていないおすすめが ' + SG.size + ' 件', null);
+  const net = ks.reduce((a, s) => a + sheetNet(s), 0), nw = rows.filter(r => r.lv === 'w').length;
+  const html = '<div class="xbd-fin"><div class="tot"><div><small>請求額（税抜）</small><b>' + yen(net) + '</b></div><div><small>税込</small><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b></div><div><small>現場</small><b>' + ks.filter(isDone).length + '/' + ks.length + '</b><small>完了</small></div></div>' +
+    (rows.length ? '<ul>' + rows.map((r, i) => '<li class="' + r.lv + '"' + (r.sh ? ' data-fin="' + r.sh.id + '"' : '') + '>' + (r.lv === 'w' ? '●' : '○') + ' ' + esc(r.t) + (r.sh ? '<span>見る →</span>' : '') + '</li>').join('') + '</ul>' : '<p class="ok">✓ ぜんぶOK。このまま出せるよ</p>') + '</div>';
+  let goSh = null; const onC = ev => { const li = ev.target.closest && ev.target.closest('[data-fin]'); if(!li) return; goSh = li.dataset.fin; const b = document.querySelector('.dlg .dlg-f .btn.ghost'); if(b) b.click(); };
+  document.addEventListener('click', onC, true);
+  let v; try{ v = await askDialog(nw ? '仕上げチェック：あと ' + nw + ' 件' : '仕上げチェック：OK ✓', html, [
+    { t: nw ? 'このまま印刷（鑑＋全現場）' : '印刷（鑑＋全現場）', v: 'pr', primary: !nw, k: 'P' }, { t: '送付状もいっしょに印刷', v: 'cv', k: 'C' }, { t: 'プレビュー・PDF', v: 'pv', k: 'V' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('click', onC, true); }
+  if(goSh){ const i = sheetsOf().findIndex(s => s.id === goSh); if(i >= 0){ focusCol(i, true); const c = document.querySelector('#xBoard .xbd-col[data-i="' + i + '"]'); if(c){ c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } } return; }
+  if(v === 'pv') return doPrint();
+  if(v === 'pr' || v === 'cv'){ const h = (v === 'cv' && X.coverHtml ? X.coverHtml() : '') + paperHtml(); close(); setTimeout(() => { try{ doPrintAll(h); }catch(e){ console.warn(e); } }, 240); }
+}
+function doPrintAll(h){ if(typeof window.doPrint === 'function') window.doPrint(h); else if(window.X2 && X2.printRaw) X2.printRaw(h, '請求書'); }
+
 /* ---------- 操作 ---------- */
 function onClick(ev){
   const t = ev.target; const b = t.closest('[data-xb]'); const col = t.closest('.xbd-col[data-s]'); const sh = col ? sheetById(col.dataset.s) : null;
@@ -22932,12 +23089,16 @@ function onClick(ev){
     if(a === 'close') return close();
     if(a === 'undo'){ const u = document.getElementById('btnUndo'); if(u && !u.disabled){ u.click(); setTimeout(() => { B.sel.clear(); render(); }, 80); } else toast('元に戻すものはない', 1500); return; }
     if(a === 'print') return doPrint();
+    if(a === 'memo') return doMemo();
+    if(a === 'fin') return doFinish();
+    if(a === 'sgall'){ const n = applySg([...SG.keys()]); render(); return n; }
     if(a === 'newsite') return newSite();
     if(a === 'clr'){ B.sel.clear(); return render(); }
     if(a === 'mv') return doMove(ls); if(a === 'cp') return doCp(ls); if(a === 'nb') return doNb(ls); if(a === 'split') return doSplit(ls);
     if(sh){ if(a === 'round') return doRound(sh); if(a === 'cap') return doCap(sh); if(a === 'fit') return doFit(sh); if(a === 'done') return doDone(sh); if(a === 'bill') return doBill(sh); if(a === 'go') return goSite(sh); if(a === 'all'){ selAll(sh); return render(); } }
     return;
   }
+  const sg = t.closest('[data-sg]'); if(sg){ ev.stopPropagation(); sg.classList.add('go'); applySg([sg.dataset.sg]); return render(); }
   const c = t.closest('.xbd-c[data-l]'); if(c){ toggle(c.dataset.l, ev.shiftKey); c.classList.add('pop'); render(); }
 }
 let dragIds = null;
@@ -22951,7 +23112,9 @@ document.addEventListener('dragend', () => { dragIds = null; const R = document.
 window.addEventListener('keydown', ev => {
   const tg = ev.target, typing = tg && (/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName) || tg.isContentEditable);
   if(ev.isComposing || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const k0 = ev.key;
   if(!B.open){ if(!typing && (ev.key === 'b' || ev.key === 'B') && S.built && !document.querySelector('.dlg-veil')){ ev.preventDefault(); open(); } return; }
+  if(tg && tg.id === 'xbdQ'){ if(k0 === 'Escape'){ ev.preventDefault(); ev.stopImmediatePropagation(); tg.value = ''; Q = ''; applyQ(); tg.blur(); } else if(k0 === 'Enter'){ ev.preventDefault(); ev.stopImmediatePropagation(); S.lines.filter(qHit).forEach(l => { if(!l.head) B.sel.add(l.id); }); tg.blur(); render(); } return; }
   if(document.querySelector('.dlg-veil') || typing) return;
   const shs = sheetsOf(), sh = shs[B.col], k = ev.key;
   const stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
@@ -22968,6 +23131,10 @@ window.addEventListener('keydown', ev => {
   if(K === 'F' && sh){ stop(); return doFit(sh); }
   if(K === 'D' && sh){ stop(); return doDone(sh); }
   if(K === 'P'){ stop(); return doPrint(); }
+  if(k === '/'){ stop(); const q = document.getElementById('xbdQ'); if(q){ q.focus(); q.select(); } return; }
+  if(K === 'G' && SG.size){ stop(); applySg([...SG.keys()]); return render(); }
+  if(K === 'O'){ stop(); return doFinish(); }
+  if(K === 'T'){ stop(); return doMemo(); }
   if(!ls.length) return;
   if(K === 'M'){ stop(); return doMove(ls); } if(K === 'C'){ stop(); return doCp(ls); } if(K === 'N'){ stop(); return doNb(ls); } if(K === 'S'){ stop(); return doSplit(ls); }
 }, true);
@@ -23035,6 +23202,18 @@ const css = document.createElement('style'); css.textContent = [
   '.xbd-fit .ls .n{flex:1;font-size:12.5px;font-weight:700}.xbd-fit .ls .n small{display:block;font-size:10.5px;color:#889;font-weight:400}.xbd-fit .ls b{font-variant-numeric:tabular-nums;font-size:12.5px}',
   '.xbd-fit .ls input{flex:0 0 auto;margin:0 6px 0 0}',
   '.xbd-fit .rs{margin:10px 0 0;font-size:13px}.xbd-fit .rs b{font-size:16px}',
+  '.xbd-q{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:4px 8px;margin-left:12px}.xbd-q input{background:none;border:0;color:#fff;outline:none;width:210px;font-size:13px}.xbd-q input::placeholder{color:rgba(255,255,255,.55)}.xbd-q em{font-style:normal;font-size:11px;color:#FFD37A;font-weight:800}',
+  '.xbd-c.hit{background:rgba(255,200,60,.22);border-color:#E0A020;animation:xbdNw .6s ease}.xbd-c.dim{opacity:.32}.xbd-col.qhit{border-color:#E0A020}.xbd-col .qn{float:right;font-style:normal;font-size:11px;font-weight:800;color:#B07800}',
+  '#xbdPrev:empty{display:none}.xbd-prev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#FFF6E0,#FFEFD0);border:1px solid #F1D79A;animation:xbdIn .3s ease}',
+  '.xbd-prev b{color:#7A4C00}.xbd-prev span{font-size:12.5px;font-weight:700;color:#7A4C00}.xbd-prev .h{font-weight:400;font-size:11px;color:#9A7A3A}.xbd-prev button{border:0;background:#E0A020;color:#fff;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer}',
+  '.xbd-sg{display:inline-block;margin-top:4px;border:1px dashed #E0A020;background:#FFF7E3;color:#8A5600;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;cursor:pointer}.xbd-sg:hover{background:#FFE9B8}.xbd-sg.mm{border-color:#5B8DEF;background:#EEF4FF;color:#2F5FB8}.xbd-sg.go{animation:xbdPop .3s ease}',
+  '.xbd-cps{padding:6px 10px 0;display:flex;flex-direction:column;gap:4px}.xbd-sg.cp{border-color:#3CC37A;background:#EBF8F0;color:#1E7F4B;text-align:left}',
+  '.xbd-sum .mm{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}.xbd-sum button[disabled]{opacity:.6}',
+  '.xbd-col.flash{animation:xbdFlash 1.2s ease}@keyframes xbdFlash{0%,40%{box-shadow:0 0 0 5px rgba(224,160,32,.5)}}',
+  '.xbd-fin .tot{display:flex;gap:18px;margin-bottom:10px}.xbd-fin .tot small{display:block;font-size:10.5px;color:#889}.xbd-fin .tot b{font-size:19px;font-variant-numeric:tabular-nums}',
+  '.xbd-fin ul{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto}.xbd-fin li{padding:7px 9px;border-radius:8px;font-size:12.5px;display:flex;gap:6px;align-items:center}.xbd-fin li.w{background:#FFF1F0;color:#B3261E;font-weight:700}.xbd-fin li.i{color:#556}',
+  '.xbd-fin li[data-fin]{cursor:pointer}.xbd-fin li[data-fin]:hover{background:rgba(25,167,181,.1)}.xbd-fin li span{margin-left:auto;font-size:11px;color:#0B6E7A}.xbd-fin .ok{font-size:15px;font-weight:800;color:#1E8F55;text-align:center;padding:16px}',
+  '@media (max-width:760px){.xbd-q{display:none}.xbd-sum .mm{display:none}}',
   '.xbd-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:60vh;overflow:auto}.xbd-pk .btn{text-align:left;justify-content:flex-start}',
   '.xbd-rd .cs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xbd-rd .cs .btn{flex-direction:column;align-items:flex-start}.xbd-rd .cs small{font-size:10px;opacity:.7}.xbd-rd label{display:flex;gap:8px;align-items:center}.xbd-rd input{width:150px;font-size:16px}',
   '@media (max-width:760px){.xbd-keys{display:none}.xbd-col{flex-basis:86vw}.xbd-sum span:not(.dn){display:none}.xbd-t span{display:none}.xbd-h{padding-top:14px}.xbd-cols{scroll-snap-type:x mandatory}#xBoard kbd{display:none}.xbd-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.xbd-bar .n{flex:0 0 auto;font-size:11.5px}.xbd-bar .n b{font-size:14px}.xbd-bar button{flex:0 0 auto;padding:8px 11px;font-size:13px}.xbd-bar .hint{font-size:11px}}',
