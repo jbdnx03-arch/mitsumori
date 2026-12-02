@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 14:30-->
+<!--BUILD:2026-12-02 14:45-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 14:30';
+const BUILD = '2026-12-02 14:45';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22169,31 +22169,36 @@ async function partialReturn(id){
   const q0 = num(l.qty), endDef = l.end || S.meta.seikyuDate || '';
   const fname = '返却運賃(' + short(l.name) + ')';
   const lastAmt = (X.LS && X.LS.get('prLastAmt', '')) || '';
+  const kan0 = X.fieldVal ? String(X.fieldVal(l, 'kanW') || '') : String(l.kanW || (l.kanri && l.kanri !== 'W' ? l.kanri : l.shohin) || '');
   const html = '<div class="xpr">' +
     '<div class="xpr-it"><b>' + esc(l.name) + '</b><small>いま ' + q0 + (l.unit || '') + '・' + esc(l.kb) + '・' + md(l.start) + '〜' + md(l.end) + (l.den ? '・伝票 ' + esc(l.den) : '') + '</small></div>' +
     '<label><span>引き取る数</span><div class="xpr-r"><input id="xprN" inputmode="numeric" autocomplete="off" placeholder="例：4"><em>' + esc(l.unit || '') + '</em><small id="xprNs"></small></div></label>' +
     '<label><span>引取日（返却日）</span><div class="xpr-r"><input id="xprD" inputmode="numeric" autocomplete="off" value="' + esc(md(endDef)) + '" placeholder="11/30"></div></label>' +
+    '<label><span>引取分の管理番号</span><div class="xpr-r"><input id="xprK" autocomplete="off" value="' + esc(kan0) + '" placeholder="引き取る分の管理番号"><small id="xprKs">いま ' + esc(kan0 || '（なし）') + '</small></div></label>' +
     '<label><span>返却運賃（税抜）</span><div class="xpr-r"><input id="xprA" inputmode="numeric" autocomplete="off" value="' + esc(lastAmt) + '" placeholder="例：43000（なしなら空）"><small id="xprAs"></small></div></label>' +
     '<label><span>運賃の品名</span><div class="xpr-r"><input id="xprF" autocomplete="off" value="' + esc(fname) + '"></div></label>' +
     '<p class="xpr-how" id="xprHow"></p></div>';
   let V = {};
-  const rd = () => { const g = i => { const e = document.getElementById(i); return e ? e.value : ''; }; V = { n: g('xprN'), d: g('xprD'), a: g('xprA'), f: g('xprF') }; return V; };
+  const rd = () => { const g = i => { const e = document.getElementById(i); return e ? e.value : ''; }; V = { n: g('xprN'), d: g('xprD'), a: g('xprA'), f: g('xprF'), k: g('xprK').normalize('NFKC').trim() }; return V; };
   const paint = () => { rd(); const n = num(String(V.n).normalize('NFKC')), a = num(String(V.a).normalize('NFKC').replace(/[,円]/g, ''));
     const ns = document.getElementById('xprNs'), as = document.getElementById('xprAs'), hw = document.getElementById('xprHow'); if(!hw) return;
     if(ns) ns.textContent = n > 0 && n < q0 ? '→ 残り ' + (q0 - n) + (l.unit || '') + '（継続）' : n === q0 ? '→ ぜんぶ引取' : '';
     if(as) as.textContent = a > 0 ? '税込 ' + yen(Math.floor(a * 1.1)) : '';
     const d = toIso(V.d, l.end);
-    hw.innerHTML = n > 0 && n <= q0 && d ? (n < q0 ? '① 元の行 ' + q0 + ' → <b>' + (q0 - n) + '</b>（継続）<br>② 複製 <b>' + n + '</b>' + esc(l.unit || '') + '・<b>' + md(d) + ' 返却</b><br>' : '① 元の行に <b>' + md(d) + ' 返却</b><br>') + (a > 0 ? (n < q0 ? '③' : '②') + ' ' + esc(V.f || fname) + '　<b>' + yen(a) + '</b>（税込 ' + yen(Math.floor(a * 1.1)) + '）' : '運賃の行は足さない') : '引き取る数と引取日を入れて';
+    hw.innerHTML = n > 0 && n <= q0 && d ? (n < q0 ? '① 元の行 ' + q0 + ' → <b>' + (q0 - n) + '</b>（継続）<br>② 複製 <b>' + n + '</b>' + esc(l.unit || '') + '・<b>' + md(d) + ' 返却</b>・管理番号 <b>' + esc(V.k || '（なし）') + '</b>' + (V.k !== kan0 ? '（' + esc(kan0 || 'なし') + ' から変更）' : '') + '<br>' : '① 元の行に <b>' + md(d) + ' 返却</b>' + (V.k !== kan0 ? '・管理番号 <b>' + esc(V.k || '（なし）') + '</b>' : '') + '<br>') + (a > 0 ? (n < q0 ? '③' : '②') + ' ' + esc(V.f || fname) + '　<b>' + yen(a) + '</b>（税込 ' + yen(Math.floor(a * 1.1)) + '）' : '運賃の行は足さない') : '引き取る数と引取日を入れて';
   };
   const onIn = ev => { if(ev.target && /^xpr/.test(ev.target.id || '')) paint(); };
   const onClk = ev => { if(ev.target.closest && ev.target.closest('.dlg [data-i]')) rd(); };
   document.addEventListener('input', onIn, true); document.addEventListener('click', onClk, true);
   setTimeout(() => { paint(); const n = document.getElementById('xprN'); if(n) n.focus(); }, 60);
+  /* 管理番号の欄に入ったら全部えらぶ（すぐ打ちかえられる） */
+  const onFc = ev => { if(ev.target && ev.target.id === 'xprK') try{ ev.target.select(); }catch(e){} };
+  document.addEventListener('focusin', onFc, true);
   const kd = ev => { if(ev.key === 'Enter' && ev.target && /^xpr/.test(ev.target.id || '')){ ev.preventDefault(); rd(); const b = document.querySelector('.dlg .btn.primary'); if(b) b.click(); } };
   document.addEventListener('keydown', kd, true);
   let v;
   try{ v = await askDialog('一部を引き取る（返却）', html, [{ t: '引き取る', v: 'ok', primary: true }, { t: 'やめる', v: null, ghost: true }]); }
-  finally{ document.removeEventListener('input', onIn, true); document.removeEventListener('click', onClk, true); document.removeEventListener('keydown', kd, true); }
+  finally{ document.removeEventListener('focusin', onFc, true); document.removeEventListener('input', onIn, true); document.removeEventListener('click', onClk, true); document.removeEventListener('keydown', kd, true); }
   if(v !== 'ok') return;
   const n = num(String(V.n).normalize('NFKC')), d = toIso(V.d, l.end), a = Math.floor(num(String(V.a).normalize('NFKC').replace(/[,円]/g, '')));
   if(!(n > 0) || n > q0){ toast('引き取る数は 1〜' + q0 + ' で入れて', 3000); return; }
@@ -22208,9 +22213,10 @@ async function partialReturn(id){
     const c = Object.assign({}, l, { id: uid(), dup: true, manual: !l.sys, qty: n, carried: '', edited: true, ret0: '', prFrom: l.id });
     if(c.sys) delete c.sys; if(c.key){ c.prKey = c.key; delete c.key; }   /* 複製はCSVと照らさない（システムの金額にも数えない） */
     c.manual = true;
+    if(V.k !== kan0) c.kanW = V.k;   /* 2026-12-02「引き取る場合は管理番号変わるから それも聞いて」 */
     back(c); S.lines.splice(ins++, 0, c); made.push(c.id);
   } else {
-    back(l); l.edited = true; l.carried = md(d) + ' にぜんぶ引取';
+    back(l); l.edited = true; l.carried = md(d) + ' にぜんぶ引取'; if(V.k !== kan0) l.kanW = V.k;
   }
   if(a > 0){
     const f = { id: uid(), sheet: l.sheet, manual: true, name: (V.f || fname).trim() || fname, den: '', kanri: 'W', kashi: '', start: '', end: '', retd: d, cont: '', qty: 1, unit: '', kdays: 0, kyu: 0, days: 0, sdays: 0, kb: '配送', lu: 0, la: 0, su: 0, sa: 0, bu: a, ba: a, prFrom: l.id };
@@ -22220,7 +22226,7 @@ async function partialReturn(id){
   save(); if(typeof undoMark === 'function') try{ undoMark(); }catch(e){}
   drawSites();
   setTimeout(() => { [l.id].concat(made).forEach((x, i) => setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + x + '"]'); if(tr){ tr.classList.remove('xpr-new'); void tr.offsetWidth; tr.classList.add('xpr-new'); if(i === 0) tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, i * 160)); }, 60);
-  toast((n < q0 ? short(l.name) + ' ' + q0 + '→' + (q0 - n) + '、' + n + (l.unit || '') + ' を ' + md(d) + ' 返却に分けた' : short(l.name) + ' を ' + md(d) + ' 返却にした') + (a > 0 ? '・返却運賃 ' + yen(a) + '（税込 ' + yen(Math.floor(a * 1.1)) + '）を足した' : '') + '（↶でもどせる）', 6000);
+  toast((n < q0 ? short(l.name) + ' ' + q0 + '→' + (q0 - n) + '、' + n + (l.unit || '') + ' を ' + md(d) + ' 返却に分けた' : short(l.name) + ' を ' + md(d) + ' 返却にした') + (a > 0 ? '・返却運賃 ' + yen(a) + '（税込 ' + yen(Math.floor(a * 1.1)) + '）を足した' : '') + (V.k !== kan0 ? '・管理番号 ' + (V.k || 'なし') : '') + '（↶でもどせる）', 6000);
 }
 X.partialReturn = partialReturn;
 /* ボタンを付ける：PCは行の右のボタン、スマホは行のシート */
