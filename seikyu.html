@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-03 00:30-->
+<!--BUILD:2026-12-03 00:50-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -757,7 +757,7 @@ const XR = (function(){
       if(r.lid) h.push('<span class="xlid" data-lid="' + esc(r.lid) + '" style="position:absolute;left:0;top:' + (R - 1.2).toFixed(2) + 'pt;width:822pt;height:' + P + 'pt"></span>');
       if(KG && r.sid && window.__pvMark){ const mk = (x, w, k, t) => h.push('<span class="xcell" data-ck="' + esc(k + ':' + r.sid) + '" title="' + t + '" style="left:' + x + 'pt;top:' + (R - 0.5).toFixed(2) + 'pt;width:' + w + 'pt;height:' + P + 'pt"></span>'); mk(0, 194, 'kgName', '現場名を直す（鑑とその現場の請求書の両方）');
         /* 2026-12-01「かがみのとこで 左端に 完了か未完了か 表示して」（画面だけ・印刷には出ない） */
-        { const dn = !!(S.ext && S.ext.siteDone && S.ext.siteDone[r.sid]); h.push('<span class="xkgst ' + (dn ? 'ok' : 'ng') + '" data-kgst="' + esc(r.sid) + '" title="' + (dn ? '完了' : '未完了') + '（押すとこの現場へ）" style="top:' + (R + 4.2).toFixed(2) + 'pt">' + (dn ? '✓' : '!') + '</span><span class="xkgtint ' + (dn ? 'ok' : 'ng') + '" style="top:' + (R - 0.5).toFixed(2) + 'pt;height:' + P + 'pt"></span><span class="xkgpill ' + (dn ? 'ok' : 'ng') + '" data-kgdone="' + esc(r.sid) + '" title="押すと ' + (dn ? '未完了にもどす' : '完了にする') + '" style="top:' + (R + 4.2).toFixed(2) + 'pt">' + (dn ? '✓ 完了' : '未完了') + '</span><span class="xkgbill" data-kgbill="' + esc(r.sid) + '" title="押すと この現場は請求しない（鑑・請求書から外れる。下の「請求しない現場」からもどせる）" style="top:' + (R + 4.2).toFixed(2) + 'pt"><b>請求</b> 出す</span>'); } mk(196, 64, 'kgCode', '現場コードを直す（鑑だけ）'); mk(560, 200, 'kgGo', 'この現場の金額を見る'); }
+        { const dn = !!(S.ext && S.ext.siteDone && S.ext.siteDone[r.sid]); h.push('<span class="xkgst ' + (dn ? 'ok' : 'ng') + '" data-kgst="' + esc(r.sid) + '" title="' + (dn ? '完了' : '未完了') + '（押すとこの現場へ）" style="top:' + (R + 4.2).toFixed(2) + 'pt">' + (dn ? '✓' : '!') + '</span><span class="xkgtint ' + (dn ? 'ok' : 'ng') + '" style="top:' + (R - 0.5).toFixed(2) + 'pt;height:' + P + 'pt"></span><span class="xkgpill ' + (dn ? 'ok' : 'ng') + '" data-kgdone="' + esc(r.sid) + '" title="押すと ' + (dn ? '未完了にもどす' : '完了にする') + '" style="top:' + (R + 4.2).toFixed(2) + 'pt">' + (dn ? '✓ 完了' : '未完了') + '</span><span class="xkgbill" data-kgbill="' + esc(r.sid) + '" title="押すと この現場は請求しない（鑑・請求書から外れる。下の「請求しない現場」からもどせる）" style="top:' + (R + 4.2).toFixed(2) + 'pt"><b>請求</b> 出す</span>'); } try{ if(window.seikyuExt && seikyuExt.capHtml) h.push(seikyuExt.capHtml(r.sid, R)); }catch(e){} mk(196, 64, 'kgCode', '現場コードを直す（鑑だけ）'); mk(560, 200, 'kgGo', 'この現場の金額を見る'); }
       if(KG){ addName(r.name, R); add(198.5, R + 10.5, r.code, { sz: 9.0 }); if(r.net) add(636.3, R + 8.8, comma(r.net), { sz: 9.96, al: 'r' }); if(r.tax) add(693.9, R + 8.8, comma(r.tax), { sz: 9.96, al: 'r' }); if(r.gross) add(750.3, R + 8.8, comma(r.gross), { sz: 9.96, al: 'r' }); return;   /* 鑑の金額は本物と同じ 9.96pt */ }
       if(r.total != null){ add(5.0, R + 6.0, r.label ? r.label : '****御買上計****', { sz: 9.96 }); add(693.9, R + 1.0, comma(r.total), { sz: 9.0, al: 'r' }); return; }
       addName(r.name, R);
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 00:30';
+const BUILD = '2026-12-03 00:50';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21811,7 +21811,12 @@ if(typeof checks === 'function'){ const _c = checks; checks = function(){ const 
 .xkgoff{margin:10px auto 18px;max-width:900px;padding:10px 14px;border-radius:12px;border:1px dashed #E8A79F;background:#FFF6F4;font:13px/1.6 system-ui,-apple-system,sans-serif;color:#5a2a24;animation:xkgIn .3s ease-out both}
 .xkgoff b{margin-right:6px}.xkgoff em.why{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#C98512;border-radius:999px;padding:0 7px;margin-right:4px}.xkgoff .it{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 0 0;padding:2px 4px 2px 10px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #F0C9C3}
 .xkgoff button{border:0;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;background:#2E9E6A;color:#fff;cursor:pointer}
-@media print{.xkgst,.xkgtint,.xkgpill,.xkgbill,.xkgoff{display:none!important}}
+.xkgcap{position:absolute;left:392pt;height:13pt;display:flex;align-items:center;gap:3pt;z-index:4;font:700 7pt/13pt system-ui,-apple-system,sans-serif;color:#0B6E7A;animation:xkgIn .3s ease-out both}
+.xkgcap b{font-weight:800;color:#6b7680}.xkgcap input{width:62pt;height:11pt;padding:0 4pt!important;border:.6pt solid #9FD3DA!important;border-radius:4pt!important;font:700 8pt/11pt system-ui,-apple-system,sans-serif!important;text-align:right;background:#F4FBFC!important;color:#0B4F5A!important;box-shadow:none!important;min-height:0!important;transition:box-shadow .15s,border-color .15s}
+.xkgcap input:focus{outline:none;border-color:#19A7B5!important;box-shadow:0 0 0 2pt rgba(25,167,181,.2)!important;background:#fff!important}.xkgcap input::placeholder{color:#A9C3C7;font-weight:400}
+.xkgcap em{font-style:normal;font-size:7pt;white-space:nowrap}.xkgcap.ok em{color:#1F7A3A}.xkgcap.eq em{color:#1F7A3A}.xkgcap.ov em{color:#C2362B;font-weight:800}.xkgcap.ov input{border-color:#E8A79F!important;background:#FFF5F4!important}
+.xkgcap button{border:0;border-radius:5pt;background:#E5484D;color:#fff;font:800 7pt/11pt system-ui,-apple-system,sans-serif;padding:0 5pt;cursor:pointer;animation:xbdPulse 1.6s ease-in-out infinite}.xkgcap button[hidden]{display:none}
+@media print{.xkgst,.xkgtint,.xkgpill,.xkgbill,.xkgoff,.xkgcap{display:none!important}}
 </style><script>/* 鑑の左端の札を押すと、その現場のプレビューへ */
 /* 2026-12-02「この画面でも 請求 出す出さない 選べるように」「完了 未完了も押せるように」 */
 document.addEventListener('click', ev => {
@@ -23311,6 +23316,24 @@ function addBtn(){
   b.innerHTML = '仕分け<kbd>B</kbd>'; b.addEventListener('click', open); after.parentNode.insertBefore(b, after);
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', addBtn); else addBtn();
+
+/* 2026-12-02「金額の上限は 鑑でそれぞれの現場の金額の左に入力したい」：鑑の空いている所（金額の左）に上限の欄（画面だけ・紙とPDFには出ない） */
+const comma0 = n => Number(n || 0).toLocaleString('ja-JP');
+function capState(sh){ const cap = capOf(sh), net = sheetNet(sh); if(!cap) return { cls: '', tx: '', over: 0 }; const d = net - cap;
+  return d > 0 ? { cls: 'ov', tx: comma0(d) + ' オーバー', over: d } : d === 0 ? { cls: 'eq', tx: 'ぴったり ✓', over: 0 } : { cls: 'ok', tx: 'あと ' + comma0(-d), over: 0 }; }
+X.capHtml = (sid, R) => { const sh = sheetById(sid); if(!sh || sh.hold) return ''; const cap = capOf(sh), st = capState(sh);
+  return '<span class="xkgcap ' + st.cls + '" data-kgcapw="' + esc(sid) + '" style="top:' + (R + 3.4).toFixed(2) + 'pt"><b>上限</b><input data-kgcap="' + esc(sid) + '" inputmode="numeric" autocomplete="off" value="' + (cap ? comma0(cap) : '') + '" placeholder="税抜で入れる"><em>' + esc(st.tx) + '</em><button data-kgfit="' + esc(sid) + '"' + (st.over ? '' : ' hidden') + '>合わせる</button></span>'; };
+function kgCapSet(inp){
+  const sh = sheetById(inp.dataset.kgcap); if(!sh) return; const v = Math.floor(num(String(inp.value || '').normalize('NFKC').replace(/[,，円¥￥\s]/g, '')));
+  if(v === capOf(sh)) { inp.value = v ? comma0(v) : ''; return; }
+  setCap(sh, v || 0); inp.value = v ? comma0(v) : '';
+  const w = inp.closest('.xkgcap'), st = capState(sh); if(w){ w.className = 'xkgcap ' + st.cls; w.querySelector('em').textContent = st.tx; const b = w.querySelector('button'); if(b) b.hidden = !st.over; w.classList.remove('xkgpop'); void w.offsetWidth; w.classList.add('xkgpop'); }
+  toast(v ? '「' + sh.name + '」の上限を ' + comma0(v) + '（税込 ' + comma0(tz(v)) + '）にした' + (st.over ? '。' + st.tx + ' →「合わせる」' : '') : '「' + sh.name + '」の上限をはずした', 3000);
+}
+document.addEventListener('change', ev => { const t = ev.target; if(t && t.dataset && t.dataset.kgcap != null) kgCapSet(t); }, true);
+document.addEventListener('keydown', ev => { const t = ev.target; if(!t || !t.dataset || t.dataset.kgcap == null) return; ev.stopPropagation(); if(ev.key === 'Enter' && !ev.isComposing){ ev.preventDefault(); kgCapSet(t); t.blur(); } if(ev.key === 'Escape'){ const sh = sheetById(t.dataset.kgcap); t.value = sh && capOf(sh) ? comma0(capOf(sh)) : ''; t.blur(); } }, true);
+['click', 'mousedown', 'pointerdown'].forEach(tp => document.addEventListener(tp, ev => { const t = ev.target; if(!t || !t.closest) return; const w = t.closest('.xkgcap'); if(!w) return; ev.stopPropagation();
+  if(tp === 'click'){ const b = t.closest('[data-kgfit]'); if(b){ ev.preventDefault(); const sh = sheetById(b.dataset.kgfit); try{ if(typeof closeSitePv === 'function') closeSitePv(); }catch(e){} setTimeout(() => { open(); const i = sheetsOf().indexOf(sh); if(i >= 0) focusCol(i, true); setTimeout(() => doFit(sh), 300); }, 200); } } }, true));
 X.board = { open, close, render };
 
 const css = document.createElement('style'); css.textContent = [
