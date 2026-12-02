@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 10:45-->
+<!--BUILD:2026-12-02 11:05-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 10:45';
+const BUILD = '2026-12-02 11:05';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22087,6 +22087,57 @@ css.textContent =
   '.xrq-f button{flex:1;min-height:48px;border-radius:12px;font-size:15px;font-weight:800;border:1px solid #E3B23C;cursor:pointer}.xrq-f .xrq-dl{background:linear-gradient(180deg,#F7DFA2,#E3B23C);color:#2a2108}.xrq-f .xrq-dl.busy{opacity:.6;animation:xrqPop .8s ease-in-out infinite}.xrq-f .xrq-fx{flex:0 0 auto;padding:0 16px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}' +
   '}@media (max-width:760px){.xrq-h{padding:6px 8px 8px}.xrq-h kbd{display:none}.xrq-h [data-rq="-"],.xrq-h [data-rq="+"]{display:none}.xrq-b{padding:12px 6px 30px}.xrq-t{max-width:42vw}}' +
   '@media print{#xRq,.xrqb,#xRqSite{display:none!important}}';
+document.head.appendChild(css);
+})();
+</script>
+<script>
+/* ==================================================================
+   2026-12-02「請求書のもともとついてる 印刷、くっきりきれい文字pdf も もっと押しやすいところにおいて」
+   プレビューの請求書の下に、いつも浮いている「印刷」「くっきり文字PDF」（上の帯の ぜんぶ印刷／この現場を印刷・PDFで保存 と同じ動き）
+   ・PCもスマホも、見ている請求書の下のまん中。右の欄（操作・本物）があってもかぶらない
+   ================================================================== */
+(function(){
+let D = null;
+function make(){
+  if(D) return D;
+  D = document.createElement('div'); D.id = 'xPrDock'; D.hidden = true;
+  D.innerHTML = '<button type="button" data-xpd="p"><span class="i">🖨</span><span class="t">印刷</span><kbd>P</kbd></button><button type="button" data-xpd="f" class="g"><span class="i">PDF</span><span class="t">くっきり文字PDF</span></button>';
+  document.body.appendChild(D);
+  D.addEventListener('click', ev => { const b = ev.target.closest('[data-xpd]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    const t = document.getElementById(b.dataset.xpd === 'p' ? 'spvPrint' : 'spvPdf'); if(t) t.click(); });
+  return D;
+}
+function place(){
+  const M = document.getElementById('sitePv'), B = document.getElementById('spvBody');
+  if(!M || M.hidden || !B){ if(D && !D.hidden){ D.classList.remove('on'); D.hidden = true; } return; }
+  make();
+  const r = B.getBoundingClientRect(); if(r.width < 50 || r.height < 80){ D.hidden = true; return; }
+  /* 右の欄（操作・本物）にかからない幅で、請求書の見えているところの下 */
+  let right = r.right; ['xPvSide', 'xRealSide'].forEach(id => { const e = document.getElementById(id); if(!e || e.hidden || !e.offsetParent) return; const q = e.getBoundingClientRect(); if(q.width && q.left > r.left + 40 && q.top < r.bottom - 40 && q.bottom > r.top + 40) right = Math.min(right, q.left); });
+  let bottom = Math.min(r.bottom, window.innerHeight);
+  ['xRealSide', 'xPvSide'].forEach(id => { const e = document.getElementById(id); if(!e || e.hidden || !e.offsetParent) return; const q = e.getBoundingClientRect(); if(q.top > r.top + 80 && q.left <= r.left + 40) bottom = Math.min(bottom, q.top); });
+  const pr = document.getElementById('spvPrint');
+  const lab = pr && /ぜんぶ/.test(pr.textContent) ? 'ぜんぶ印刷' : 'この現場を印刷';
+  const t = D.querySelector('[data-xpd="p"] .t'); if(t && t.textContent !== lab) t.textContent = lab;
+  const pdfLab = lab === 'ぜんぶ印刷' ? 'ぜんぶ くっきり文字PDF' : 'この現場 くっきり文字PDF';
+  const t2 = D.querySelector('[data-xpd="f"] .t'); if(t2 && t2.textContent !== pdfLab) t2.textContent = pdfLab;
+  D.style.left = ((r.left + right) / 2) + 'px'; D.style.top = (bottom - 14) + 'px';
+  if(D.hidden){ D.hidden = false; requestAnimationFrame(() => D.classList.add('on')); }
+}
+setInterval(place, 400); window.addEventListener('resize', place); document.addEventListener('scroll', () => place(), true);
+const css = document.createElement('style');
+css.textContent =
+  '#xPrDock{position:fixed;z-index:60;transform:translate(-50%,-100%) translateY(16px);opacity:0;display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(32,40,43,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.35),0 0 0 1px rgba(227,178,60,.45);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.2)}' +
+  '#xPrDock[hidden]{display:none}#xPrDock.on{opacity:1;transform:translate(-50%,-100%)}' +
+  '#xPrDock button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s}' +
+  '#xPrDock button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.3)}#xPrDock button:active{transform:scale(.95)}' +
+  '#xPrDock button.g{background:linear-gradient(180deg,#F7DFA2,#E3B23C);color:#2a2108;border-color:#E3B23C}' +
+  '#xPrDock .i{font-size:12px;font-weight:900;letter-spacing:.02em}#xPrDock button.g .i{background:#2a2108;color:#F7DFA2;border-radius:4px;padding:1px 4px;font-size:10.5px}' +
+  '#xPrDock kbd{font-size:10px;opacity:.7;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 4px}' +
+  '#xPrDock button.pop{animation:xpdPop .35s ease-out}@keyframes xpdPop{40%{transform:scale(1.1)}}' +
+  '@media (max-width:760px){#xPrDock button{min-height:46px;padding:0 14px;font-size:14px}#xPrDock kbd{display:none}}' +
+  '@media print{#xPrDock{display:none!important}}';
 document.head.appendChild(css);
 })();
 </script>
