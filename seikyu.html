@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 18:55-->
+<!--BUILD:2026-12-02 19:05-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3086,7 +3086,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 18:55';
+const BUILD = '2026-12-02 19:05';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14754,7 +14754,7 @@ function set(sh, on){
   if(typeof RO === 'function' && RO()){ toast('読むだけの作業なので変えられない'); return; }
   try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
   if(on){ sh.noBill = true; sh.inKagami = false; }
-  else { delete sh.noBill; sh.inKagami = true; }
+  else { delete sh.noBill; delete sh.noBillWhy; sh.inKagami = true; }
   save(); drawSites(); try{ if(typeof drawKpis === 'function') drawKpis(); }catch(e){} try{ window.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); }catch(e){}
   toast(on ? '「' + sh.name + '」は請求しない（鑑・請求書に出ない。システム差・チェックにも数えない）' : '「' + sh.name + '」を請求するにもどした（鑑に出す）', 4000);
 }
@@ -14775,7 +14775,7 @@ function listMarks(){
     const b = el.querySelector('.b') || el;
     b.querySelectorAll('.tag.ng').forEach(t => { if(/鑑に出さない/.test(t.textContent)) t.remove(); });
     b.querySelectorAll('span').forEach(s => { if(!s.classList.contains('tag') && /^(システム差|システムどおり)/.test(s.textContent.trim())) s.remove(); });
-    if(!b.querySelector('.xnbtag')) b.insertAdjacentHTML('afterbegin', '<span class="tag xnbtag">請求しない</span>');
+    { const tg = b.querySelector('.xnbtag'), tx = sh.noBillWhy ? sh.noBillWhy + '（今回は外す）' : '請求しない'; if(!tg) b.insertAdjacentHTML('afterbegin', '<span class="tag xnbtag">' + esc(tx) + '</span>'); else if(tg.textContent !== tx) tg.textContent = tx; }
   });
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-xnobill]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); const sh = sheetById(S.cur); if(sh) set(sh, !nb(sh)); }, true);
@@ -21779,7 +21779,7 @@ if(typeof checks === 'function'){ const _c = checks; checks = function(){ const 
 .xkgbill b{font-weight:700;color:#6b7680;margin-right:2pt}.xkgbill:hover{background:#FBE9E7;color:#B23A2E;box-shadow:inset 0 0 0 .6pt #E8A79F}.xkgbill:hover::after{content:' → 出さない'}
 .xkgpop{animation:xkgPop .35s ease-out}@keyframes xkgPop{40%{transform:scale(1.2)}}
 .xkgoff{margin:10px auto 18px;max-width:900px;padding:10px 14px;border-radius:12px;border:1px dashed #E8A79F;background:#FFF6F4;font:13px/1.6 system-ui,-apple-system,sans-serif;color:#5a2a24;animation:xkgIn .3s ease-out both}
-.xkgoff b{margin-right:6px}.xkgoff .it{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 0 0;padding:2px 4px 2px 10px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #F0C9C3}
+.xkgoff b{margin-right:6px}.xkgoff em.why{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#C98512;border-radius:999px;padding:0 7px;margin-right:4px}.xkgoff .it{display:inline-flex;align-items:center;gap:6px;margin:4px 10px 0 0;padding:2px 4px 2px 10px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #F0C9C3}
 .xkgoff button{border:0;border-radius:999px;padding:2px 10px;font-weight:800;font-size:12px;background:#2E9E6A;color:#fff;cursor:pointer}
 @media print{.xkgst,.xkgtint,.xkgpill,.xkgbill,.xkgoff{display:none!important}}
 </style><script>/* 鑑の左端の札を押すと、その現場のプレビューへ */
@@ -21804,7 +21804,7 @@ document.addEventListener('click', ev => {
     if(!kpage || !off.length){ if(old){ old.remove(); relay(); } return; }
     const sig = off.map(s => s.id).join(','); if(old && old.dataset.sig === sig && old.previousElementSibling === kpage) return; if(old) old.remove();
     setTimeout(relay, 30); setTimeout(relay, 400);
-    kpage.insertAdjacentHTML('afterend', '<div class="xkgoff" data-sig="' + sig + '"><b>請求しない現場（鑑・請求書に出ていない）</b>' + off.map(s => '<span class="it">' + esc(s.name) + (s.siteName && s.siteName !== s.name ? '<small>（' + esc(s.siteName) + '）</small>' : '') + '<button type="button" data-kgbillon="' + esc(s.id) + '">出すにもどす</button></span>').join('') + '</div>'); };
+    kpage.insertAdjacentHTML('afterend', '<div class="xkgoff" data-sig="' + sig + '"><b>請求しない現場（鑑・請求書に出ていない）</b>' + off.map(s => '<span class="it">' + (s.noBillWhy ? '<em class="why">' + esc(s.noBillWhy) + '</em>' : '') + esc(s.name) + (s.siteName && s.siteName !== s.name ? '<small>（' + esc(s.siteName) + '）</small>' : '') + '<button type="button" data-kgbillon="' + esc(s.id) + '">出すにもどす</button></span>').join('') + '</div>'); };
   new MutationObserver(() => { clearTimeout(q); q = setTimeout(paint, 80); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-kgst]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
