@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-03 02:10-->
+<!--BUILD:2026-12-03 02:15-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 02:10';
+const BUILD = '2026-12-03 02:15';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -23602,7 +23602,7 @@ const css = document.createElement('style'); css.textContent = [
   '#xbdSort{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:9px!important;padding:4px 6px!important;font-size:12px;height:auto!important}#xbdSort option{color:#111}',
   '#xbdPaper:empty{display:none}.xbd-pp{width:470px;flex:0 0 470px;margin:14px 14px 10px 0;background:var(--surface,#fff);border-radius:14px;box-shadow:0 6px 18px -10px rgba(0,40,60,.3);display:flex;flex-direction:column;overflow:hidden;animation:xbdGs .25s ease}',
   '.xbd-pp header{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(0,0,0,.07)}.xbd-pp header span{font-size:11px;color:#667;margin-left:auto}.xbd-pp header button{border:0;background:none;cursor:pointer;color:#889}',
-  '.xbd-pp .pg{flex:1;overflow:auto;background:#E9EEF0;padding:8px}.xbd-pp .pg > *{zoom:.52;margin:0 auto 10px!important;box-shadow:0 2px 8px rgba(0,0,0,.15)}.xbd-pp .e{padding:30px;text-align:center;color:#889}',
+  '.xbd-pp .pg{flex:1;overflow:auto;overflow-x:hidden;background:#E9EEF0;padding:8px}.xbd-pp .pg > *{zoom:.4;margin:0 auto 10px!important;box-shadow:0 2px 8px rgba(0,0,0,.15)}.xbd-pp .e{padding:30px;text-align:center;color:#889}',
   '.xbd-cmd input{width:100%;font-size:17px;padding:8px 10px}.xbd-cmd ul{margin:10px 0 0;padding-left:18px;font-size:12px;color:#556;line-height:1.9}.xbd-cmd b{color:#0B5563}',
   '.xbd-sys tr.dn td{color:#9AA;text-decoration:line-through}.xbd-sys em.ok{font-style:normal;color:#1E8F55;font-weight:800}.xbd-sys em.ng{font-style:normal;color:#C98512;font-weight:800}.xbd-sys ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}',
   '.xbd-sug{position:fixed;right:18px;bottom:22px;z-index:60;background:linear-gradient(135deg,#0E2F3A,#0B5563);color:#fff;border-radius:14px;padding:12px 40px 12px 16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:12.5px;display:flex;flex-direction:column;gap:6px;animation:xbdIn .35s cubic-bezier(.2,.8,.2,1)}.xbd-sug b{font-size:14px}.xbd-sug button{border:0;background:#19A7B5;color:#fff;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer}.xbd-sug kbd{margin-left:6px;opacity:.8}.xbd-sug i{position:absolute;right:12px;top:8px;cursor:pointer;font-style:normal;opacity:.7}',
