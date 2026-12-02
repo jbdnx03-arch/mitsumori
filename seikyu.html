@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 15:45-->
+<!--BUILD:2026-12-02 16:15-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3084,7 +3084,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 15:45';
+const BUILD = '2026-12-02 16:15';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21758,9 +21758,10 @@ html.xtidy table.ln td .why{display:block;font-size:10.5px!important;line-height
 html.xtidy table.ln td .why .seg2{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
 html.xtidy table.ln td .why .seg2 .btn{height:20px;padding:0 7px;font-size:10.5px}
 html.xtidy table.ln td .mosum{display:none}
-html.xtidy table.ln td.xlnc{width:0!important;min-width:0!important;max-width:0;padding:0!important;position:relative;overflow:visible}
-html.xtidy table.ln thead th:last-child{width:0;padding:0}
-html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:6px;top:4px;width:92px!important;padding:4px;border-radius:10px;background:var(--surface,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.35);z-index:4;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;transform:translateX(4px)}
+/* 2026-12-02「合計金額のところにこのパッドが出るのはおかしい。右にずらして」：パッド用の列を金額の右にとる（金額にかぶらない） */
+html.xtidy table.ln td.xlnc{width:104px!important;min-width:104px!important;max-width:104px;padding:0!important;position:relative;overflow:visible;background:transparent!important;box-shadow:none!important}
+html.xtidy table.ln thead th:last-child{width:104px;min-width:104px;padding:0}
+html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:4px;top:4px;width:94px!important;padding:4px;border-radius:10px;background:var(--surface,#fff);box-shadow:0 6px 18px -6px rgba(0,0,0,.35);z-index:4;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;transform:translateX(4px)}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{pointer-events:auto;transform:none}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{opacity:1}
 }
