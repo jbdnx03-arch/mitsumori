@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 17:40-->
+<!--BUILD:2026-12-02 17:55-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3086,7 +3086,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 17:40';
+const BUILD = '2026-12-02 17:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21769,8 +21769,11 @@ document.addEventListener('click', ev => {
     const pills = B.querySelectorAll('[data-kgdone]'); const old = B.querySelector('.xkgoff');
     const off = S.sheets.filter(s => s.noBill && !s.hold);
     const kpage = pills.length ? pills[pills.length - 1].closest('.xp') : null;
-    if(!kpage || !off.length){ if(old) old.remove(); return; }
+    /* 2026-12-02「チェックのとこずれてる」：この箱を入れる・消すと下のページがずれるので、右はしの丸を置き直す */
+    const relay = () => { try{ window.dispatchEvent(new Event('resize')); }catch(e){} };
+    if(!kpage || !off.length){ if(old){ old.remove(); relay(); } return; }
     const sig = off.map(s => s.id).join(','); if(old && old.dataset.sig === sig && old.previousElementSibling === kpage) return; if(old) old.remove();
+    setTimeout(relay, 30); setTimeout(relay, 400);
     kpage.insertAdjacentHTML('afterend', '<div class="xkgoff" data-sig="' + sig + '"><b>請求しない現場（鑑・請求書に出ていない）</b>' + off.map(s => '<span class="it">' + esc(s.name) + (s.siteName && s.siteName !== s.name ? '<small>（' + esc(s.siteName) + '）</small>' : '') + '<button type="button" data-kgbillon="' + esc(s.id) + '">出すにもどす</button></span>').join('') + '</div>'); };
   new MutationObserver(() => { clearTimeout(q); q = setTimeout(paint, 80); }).observe(document.documentElement, { childList: true, subtree: true });
 })();
