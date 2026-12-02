@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 19:05-->
+<!--BUILD:2026-12-02 19:15-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2575,6 +2575,16 @@ function pdfYm(){ const d = String(S.meta && S.meta.seikyuDate || ''); return d 
 function pdfTok(){ let t = String(S.meta && S.meta.custName || '').replace(/[ 　]/g, '').replace(/㈱|\(株\)|（株）/g, '株式会社').replace(/㈲/g, '有限会社'); t = t.replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); return t || '御得意先'; }
 function pdfBase(){ return pdfYm() + '_御請求書_' + pdfTok() + '御中'; }
 function pdfSiteName(site){ const s = String(site || '').replace(/[\\/:*?"<>|\s]/g, ''); const yo = window.seikyuExt && window.seikyuExt.isYours && window.seikyuExt.isYours(); return yo ? pdfYm() + '_' + s : pdfBase() + '_' + s; }
+/* 2026-12-02「印刷したら0に斜め線・字体がちがう」：紙の字（WQ Gothic＝IPAゴシック）を読み終わる前に印刷すると、
+   Mac の Osaka-Mono（0に斜め線）で出てしまう。印刷の前に、紙に使う字を必ず読み込んでから印刷する */
+function wqFontsReady(el){
+  if(!document.fonts || !document.fonts.load) return Promise.resolve();
+  const tx = ((el && el.textContent) || '') + '0123456789,-¥￥円';
+  const sample = Array.from(new Set(Array.from(tx))).join('').slice(0, 4000);
+  const fams = ["'WQ Gothic'", "'WQ PGothic'", "'WQ Sans'"];
+  const all = Promise.all(fams.flatMap(f => [document.fonts.load('400 12px ' + f, sample), document.fonts.load('700 12px ' + f, sample)]).map(p => p.catch(() => null))).then(() => document.fonts.ready);
+  return Promise.race([all, new Promise(r => setTimeout(r, 10000))]);
+}
 function doPrint(html, opt){
   if(typeof html !== 'string' && !(S.built && S.meta)){ toast('まだ請求書を読み込んでいない。先に「読み込み」から'); return; }   /* 2026-11-11 読み込む前に印刷・PDFを押すと止まっていた */
   if(S.built && (!S.status || S.status === 'draft')){ S.status = 'printed'; S.printedAt = new Date().toISOString(); save(); }
@@ -2582,7 +2592,7 @@ function doPrint(html, opt){
   { const ps = $('#print').querySelectorAll('.xp, .pp'); ps.forEach(x => x.classList.remove('xlastp')); if(ps.length) ps[ps.length - 1].classList.add('xlastp'); }   /* 最後の紙は改ページしない（白紙が出ない） */
   const t = document.title; document.title = opt && opt.site ? pdfSiteName(opt.site) : pdfBase();
   if(opt && opt.pdf){ const nm = document.title; document.title = t; if(!opt.site && window.seikyuExt && window.seikyuExt.yoursPdf) return window.seikyuExt.yoursPdf($('#print'), nm); makePdf($('#print'), nm); return; }
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100));
+  wqFontsReady($('#print')).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100));
 }
 
 
@@ -3086,7 +3096,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 19:05';
+const BUILD = '2026-12-02 19:15';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -5491,7 +5501,7 @@ X2.dl = (name, data, type) => { const a = document.createElement('a'); a.href = 
 X2.ymj = ym => ym ? (+ym.slice(0, 4)) + '年' + (+ym.slice(5, 7)) + '月' : '';
 X2.sha = async s => { try{ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join(''); }catch(e){ return ''; } };
 /* 印刷・PDFの「絶対ダメ」チェックを通さずに、そのまま印刷する（送付状・宛名ラベル・回答の1枚など） */
-X2.printRaw = (html, title) => { const P = $('#print'); P.innerHTML = html; const t = document.title; if(title) document.title = title; (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100)); };
+X2.printRaw = (html, title) => { const P = $('#print'); P.innerHTML = html; const t = document.title; if(title) document.title = title; wqFontsReady(P).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100)); };
 
 /* ---------------- N94：休みの日（土日・祝日・会社の年末年始） ---------------- */
 X2.HOL = new Set([
