@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 17:10-->
+<!--BUILD:2026-12-02 17:40-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3005,6 +3005,8 @@ $('#siteBody').addEventListener('change', ev => { const t = ev.target; if(!t || 
     const side = document.getElementById('xPvSide'), sh = sheetById(S.cur); if(side && sh){ const nm = side.querySelector('.nm'); if(nm) nm.textContent = (S.sheets.indexOf(sh) + 1) + '. ' + sh.name; } }catch(e){ console.warn(e); } }, 30); });
 $('#siteBody').addEventListener('keydown', ev => {
   const t = ev.target;
+  /* 2026-12-02「変換でエンター押したらそのまま打たれちゃう」：日本語の変換を決めるエンターでは何もしない */
+  if(ev.isComposing || ev.keyCode === 229) return;
   if(t.closest('#bulkBar')){ if(ev.key === 'Enter'){ ev.preventDefault(); bulkApply(); } return; }
   if(!t.matches('input.e')){ if(ev.key === 'Enter' && t.matches('input')){ ev.preventDefault(); t.blur(); } return; }
   if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Enter'){
@@ -3084,7 +3086,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 17:10';
+const BUILD = '2026-12-02 17:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -13785,6 +13787,8 @@ function loadStats(){
 /* ---- 出す品を決める ---- */
 function parents(){
   const sh = sheetById(S.cur); if(!sh) return [];
+  /* 2026-12-02「中間で色々追加する時がやりづらい」：いま触っている行があれば、その行を親にする（候補もその行の下に出す） */
+  { const a = X.togAnchor && S.lines.find(l => l.id === X.togAnchor && l.sheet === sh.id && !l.head && String(l.name || '').trim()); if(a) return [a]; }
   return linesOf(sh).filter(l => l.manual && !l.head && String(l.name || '').trim() && !/^【.*】$/.test(String(l.name).trim()));
 }
 function list(){
@@ -13821,14 +13825,22 @@ function addItem(nm, from, opt){
   if(!RENTK(kb) && from && from.kashi) l.kashi = from.kashi;
   if(RENTK(kb)){ if(l.start && l.end) daysFromPeriod(l); if(!num(l.days) && kb === '月極') l.days = 30; if(num(l.su)) l.sdays = num(l.days); }
   calcLine(l);
+  X.togAnchor = '';
   /* 親の行の下（親につづく手入力の行のさらに下）へ */
   const ls = linesOf(sh); let at = from ? ls.indexOf(from) : ls.length - 1;
   if(at >= 0) while(at + 1 < ls.length && ls[at + 1].manual && !ls[at + 1].head) at++;
+  /* 親の下に、名前が空の手入力の行（＋で足したばかり）があれば、そこに入れる */
+  { let k = from ? ls.indexOf(from) + 1 : -1; let empty = null; while(k > 0 && k < ls.length && ls[k].manual && !ls[k].head){ if(!String(ls[k].name || '').trim()){ empty = ls[k]; break; } k++; }
+    if(empty){ const keep = { id: empty.id, den: empty.den, denW: empty.denW }; Object.keys(l).forEach(f => { if(f !== 'id') empty[f] = l[f]; }); if(keep.den || keep.denW){ empty.den = keep.den; if(keep.denW != null) empty.denW = keep.denW; } else if(from){ const dn = from.denW != null && from.denW !== '' ? from.denW : from.den; if(dn){ empty.den = String(from.den || dn); if(from.denW != null) empty.denW = from.denW; } }
+      calcLine(empty); if(from && opt.learn !== false) togSet(from.name, empty.name, 'add', kb); X.togAnchor = from ? from.id : ''; save(); drawSites();
+      setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + empty.id + '"]'); if(tr){ tr.classList.remove('flash'); __raf2(() => tr.classList.add('flash')); } }, 40);
+      toast('「' + empty.name.slice(0, 20) + '」を入れた' + (empty.den ? '・伝票 ' + (empty.denW || empty.den) : '') + '。↶ でもどせる', 3000); return; } }
   const ref = ls[at];
   /* 2026-12-02「探して足すをやってる時 伝票番号は上のと同じにして」：すぐ上の行（なければ親の行）の伝票番号を入れる */
   { const up = (ref && !ref.head) ? ref : from; if(up){ const dn = up.denW != null && up.denW !== '' ? up.denW : up.den; if(dn){ l.den = String(up.den || dn); if(up.denW != null) l.denW = up.denW; } } }
   if(ref) S.lines.splice(S.lines.indexOf(ref) + 1, 0, l); else S.lines.push(l);
   if(from && opt.learn !== false) togSet(from.name, l.name, 'add', kb);
+  if(from) X.togAnchor = from.id;   /* 親の行の下に候補を出したまま（続けて足せる） */
   save(); drawSites();
   setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + l.id + '"]'); if(tr){ tr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); tr.classList.remove('flash'); __raf2(() => tr.classList.add('flash')); } }, 40);
   toast('「' + l.name.slice(0, 20) + '」を足した' + (l.den || l.denW ? '・伝票 ' + (l.denW || l.den) : '') + (e ? '（' + kb + (e.lu || e.bu ? '・' + yen(e.lu || e.bu) : '') + '）' : '（単価は入れてね）') + '。↶ でもどせる', 3200);
@@ -13848,7 +13860,7 @@ function paint(){
   const q = old && old.querySelector('#xTogQ'), keepQ = q && document.activeElement === q;
   const oyaNames = [...new Map(ps.map(p => [nk(p.name), p])).values()];
   const selVal = (old && old.querySelector('#xTogOya') || {}).value; const regOld = old && old.querySelector('#xTogReg') ? old.querySelector('#xTogReg').checked : null;
-  box.innerHTML = '<div class="xtg-h">よく一緒に出る品<small>' + (oyaNames.length === 1 ? '「' + esc(String(oyaNames[0].name).slice(0, 24)) + '」と' : '手で足した行（' + oyaNames.length + '品）と') + '一緒に載っていた品・おぼえた品</small></div>' +
+  box.innerHTML = '<div class="xtg-h">よく一緒に出る品' + (X.togAnchor && ps.length === 1 && ps[0].id === X.togAnchor ? '<button type="button" class="xtg-clr" data-tgclr="1" title="いちばん下（表の下）にもどす">表の下へ ×</button>' : '') + '<small>' + (oyaNames.length === 1 ? '「' + esc(String(oyaNames[0].name).slice(0, 24)) + '」と' : '手で足した行（' + oyaNames.length + '品）と') + '一緒に載っていた品・おぼえた品</small></div>' +
     (items.length ? '<div class="xtg-chips">' + items.map((it, i) => { const e = X.nmBest ? X.nmBest(it.nm) : null; const kb = (e && e.kb) || it.kb || '';
       const pr = e ? (e.lu ? yen(e.lu) : e.bu ? yen(e.bu) : '') : '';
       return '<span class="xtg-c' + (it.me ? ' me' : '') + '"><button type="button" data-tg="' + i + '" title="' + esc((oyaNames.length > 1 ? '「' + it.from.name + '」の下に足す。' : '') + (it.me ? 'おぼえた組み合わせ' : 'これまで ' + it.n + ' 回一緒に載っていた')) + '"><b>＋ ' + esc(it.nm) + '</b><span>' + esc([kb, pr].filter(Boolean).join(' ')) + (it.me ? ' ・おぼえた' : ' ・' + it.n + '回 ' + it.pct + '%') + (oyaNames.length > 1 ? ' ・←' + esc(String(it.from.name).slice(0, 10)) : '') + '</span></button><button type="button" class="x" data-tgx="' + i + '" title="この品は「' + esc(it.from.name) + '」には出さない" aria-label="出さない">×</button></span>'; }).join('') + '</div>'
@@ -13858,8 +13870,19 @@ function paint(){
     '<label><input type="checkbox" id="xTogReg" checked> 次から「よく一緒に出る品」にも出す</label></div>';
   if(regOld === false){ const r2 = box.querySelector('#xTogReg'); if(r2) r2.checked = false; }
   if(selVal){ const s2 = box.querySelector('#xTogOya'); if(s2 && [...s2.options].some(o => o.value === selVal)) s2.value = selVal; }
-  if(!old){ tb.parentNode.insertBefore(box, tb.nextSibling); }
-  else if(tb.nextElementSibling !== old) tb.parentNode.insertBefore(old, tb.nextSibling);
+  /* 2026-12-02 触っている行があれば、その行（とつづく手入力の行）のすぐ下に出す。なければ表の下 */
+  const anc = X.togAnchor && ps.length === 1 && ps[0].id === X.togAnchor ? document.querySelector('#siteBody table.ln tr[data-id="' + X.togAnchor + '"]') : null;
+  let ttr = document.getElementById('xTogTr');
+  if(anc){
+    let endTr = anc; for(let n = anc.nextElementSibling; n; n = n.nextElementSibling){ if(n.id === 'xTogTr') continue; const ln = n.dataset && n.dataset.id && S.lines.find(x => x.id === n.dataset.id); if(ln && ln.manual && !ln.head){ endTr = n; continue; } break; }
+    if(!ttr){ ttr = document.createElement('tr'); ttr.id = 'xTogTr'; ttr.innerHTML = '<td colspan="30" class="xtog-td"></td>'; }
+    if(endTr.nextElementSibling !== ttr) endTr.after(ttr);
+    const td = ttr.firstElementChild; if(box.parentNode !== td) td.appendChild(box);
+    box.classList.add('near');
+  } else {
+    if(ttr) ttr.remove(); box.classList.remove('near');
+    if(box.parentNode !== tb.parentNode || tb.nextElementSibling !== box) tb.parentNode.insertBefore(box, tb.nextSibling);
+  }
   if(keepQ){ const q2 = box.querySelector('#xTogQ'); q2.value = q.value; q2.focus(); }
 }
 document.addEventListener('click', ev => {
@@ -13884,11 +13907,22 @@ document.addEventListener('change', ev => {
   if(up && up.manual && !up.head && String(up.name || '').trim() && nk(up.name) !== nk(nm)) togSet(up.name, nm, 'add', l.kb);
 });
 /* 表は描き直しがあとから来ることがあるので、表の下から消えたら入れ直す */
-window.seikyuExt.onDom(() => { const tb = document.querySelector('#siteBody table.ln'); if(!tb) return; const b = document.getElementById('xTog'); if(!b || tb.nextElementSibling !== b){ try{ paint(); }catch(e){} } });
+window.seikyuExt.onDom(() => { const tb = document.querySelector('#siteBody table.ln'); if(!tb) return; const b = document.getElementById('xTog'); const okNear = b && b.closest('#xTogTr') && tb.contains(b); if(!b || (!okNear && tb.nextElementSibling !== b) || (okNear && !X.togAnchor)){ try{ paint(); }catch(e){} } });
+/* 2026-12-02 中間で足すとき：手入力の行を触ったら、その行を親にして候補をその下に出す（名前が空の行なら、すぐ上の名前のある行を親に） */
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if(!t || !t.closest || !t.closest('#siteBody table.ln tr[data-id]') || t.closest('#xTogTr')) return;
+  const tr = t.closest('tr[data-id]'); const l = S.lines.find(x => x.id === tr.dataset.id); if(!l || !l.manual || l.head) return;
+  let a = l; if(!String(l.name || '').trim()){ const ls = linesOf(sheetById(l.sheet)); for(let i = ls.indexOf(l) - 1; i >= 0; i--){ if(!ls[i].head && String(ls[i].name || '').trim()){ a = ls[i]; break; } } }
+  if(!String(a.name || '').trim() || X.togAnchor === a.id) return;
+  X.togAnchor = a.id; try{ paint(); }catch(e){}
+});
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('#xTog [data-tgclr]'); if(!b) return; ev.stopPropagation(); X.togAnchor = ''; paint(); const t = document.getElementById('xTog'); if(t) t.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, true);
 const _ds = drawSites; drawSites = function(){ const r = _ds.apply(this, arguments); try{ paint(); }catch(e){} try{ loadStats(); }catch(e){} return r; };
 const css = document.createElement('style');
 css.textContent = [
   '#xTog{margin:10px 0 16px;padding:12px 14px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:14px;background:color-mix(in srgb,var(--brand,#5EC8D2) 6%,transparent)}',
+  '#xTogTr td.xtog-td{padding:4px 8px 10px!important;background:transparent!important;border:0!important}#xTog.near{margin:0;border-color:#E3B23C;box-shadow:0 6px 18px -8px rgba(227,178,60,.6);background:#FFFBF0;animation:xtgNear .3s ease-out}@keyframes xtgNear{from{opacity:0;transform:translateY(-6px)}}',
+  '#xTog .xtg-clr{order:9;margin-left:auto;border:0;background:rgba(0,0,0,.06);border-radius:999px;padding:2px 10px;font-size:11px;cursor:pointer}',
   '#xTog .xtg-h{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}',
   '#xTog .xtg-h small{font-weight:400;font-size:12px;opacity:.65}',
   '#xTog .xtg-chips{display:flex;flex-wrap:wrap;gap:8px}',
@@ -14144,6 +14178,9 @@ function addAt(refId, above){
   const l = { id: uid(), sheet: sh.id, manual: true, name: '', qty: 1, unit: '台', kb: '月極', lu: 0, su: 0, bu: 0, la: 0, sa: 0, ba: 0, days: 30, sdays: 0, den: '', kanri: '' };
   /* 期間は上の行（手入力）と同じにしておく */
   if(ref.manual && !ref.head){ ['kashi', 'start', 'end'].forEach(f => { if(ref[f]) l[f] = ref[f]; }); if(ref.cont) l.cont = ref.cont; if(l.start && l.end) daysFromPeriod(l); }
+  /* 2026-12-02「中間で追加したからか伝票番号続かなかった」：伝票番号は上の行（上に足すときは下の行）と同じ */
+  if(!ref.head){ const dn = ref.denW != null && ref.denW !== '' ? ref.denW : ref.den; if(dn){ l.den = String(ref.den || dn); if(ref.denW != null) l.denW = ref.denW; } }
+  if(window.seikyuExt) window.seikyuExt.togAnchor = ref.head ? '' : ref.id;
   const i = S.lines.indexOf(ref); S.lines.splice(above ? i : i + 1, 0, l);
   save(); drawSites();
   const go = () => { const n = document.querySelector('#siteBody tr[data-id="' + l.id + '"] input.e[data-f="name"]'); if(n && document.activeElement !== n){ n.scrollIntoView({ block: 'center' }); n.focus(); } };
