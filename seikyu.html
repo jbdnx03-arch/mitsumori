@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 23:40-->
+<!--BUILD:2026-12-03 00:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 23:40';
+const BUILD = '2026-12-03 00:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22633,11 +22633,13 @@ function ensure(){
   R.innerHTML = '<div class="xbd-h" id="xbdH"><div class="xbd-grab"></div><div class="xbd-t"><b>仕分けボード</b><span id="xbdCust"></span></div>' +
     '<label class="xbd-q"><input id="xbdQ" placeholder="品名・伝票・管理番号で検索" autocomplete="off"><kbd>/</kbd><em id="xbdQn"></em></label>' +
     '<div class="xbd-sum" id="xbdSum"></div><button class="xbd-x xbd-u" data-xb="undo" title="元に戻す">↶<kbd>⌘Z</kbd></button><button class="xbd-x" data-xb="close" title="閉じる">✕<kbd>Esc</kbd></button></div>' +
-    '<div id="xbdPrev"></div><div class="xbd-cols" id="xbdCols"></div>' +
+    '<div id="xbdPrev"></div><div class="xbd-mid"><div class="xbd-cols" id="xbdCols"></div><div id="xbdGuide"></div></div>' +
     '<div class="xbd-bar" id="xbdBar"></div>' +
-    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
+    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>J</kbd> ガイド　<kbd>E</kbd> メール　<kbd>I</kbd> システム一覧　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
   document.body.appendChild(R);
   R.addEventListener('click', onClick);
+  R.addEventListener('touchstart', lpStart, { passive: true }); R.addEventListener('touchmove', lpMove, { passive: true }); R.addEventListener('touchend', lpEnd, { passive: true });
+  R.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('.xbd-c')) ev.preventDefault(); });
   R.addEventListener('input', ev => { if(ev.target && ev.target.id === 'xbdQ'){ Q = ev.target.value.trim(); applyQ(); } });
   R.addEventListener('dragstart', onDragStart); R.addEventListener('dragover', onDragOver); R.addEventListener('dragleave', onDragLeave); R.addEventListener('drop', onDrop);
   /* 上の帯を下へスワイプで閉じる（スマホ） */
@@ -22705,7 +22707,8 @@ function render(first){
   const prevTot = {}; C.querySelectorAll('.xbd-col').forEach(c => { const b = c.querySelector('.tot b'); if(b) prevTot[c.dataset.s] = +b.dataset.v; });
   const shs = sheetsOf(); if(B.col >= shs.length) B.col = shs.length - 1;
   R.querySelector('#xbdCust').textContent = String((S.meta || {}).custName || '') + '　' + shs.filter(s => !s.hold).length + ' 現場';
-  const PV = R.querySelector('#xbdPrev'); PV.innerHTML = prevBanner();
+  const PV = R.querySelector('#xbdPrev'); PV.innerHTML = carryBanner() + prevBanner();
+  R.querySelector('#xbdGuide').innerHTML = guideOn ? guideHtml() : ''; R.classList.toggle('g-on', guideOn); R.classList.toggle('carry', carryMode);
   C.innerHTML = shs.map(colHtml).join('') + '<section class="xbd-col add"><button data-xb="newsite">＋ 新しい現場を作る</button></section>';
   C.scrollLeft = sl; C.querySelectorAll('.xbd-col').forEach(c => { const l = c.querySelector('.xbd-l'); if(l && tops[c.dataset.s] != null) l.scrollTop = tops[c.dataset.s]; });
   /* 合計が変わった列は光らせる */
@@ -22717,12 +22720,14 @@ function render(first){
   const ks = shs.filter(s => s.inKagami && !s.hold), net = ks.reduce((a, s) => a + sheetNet(s), 0), nd = ks.filter(isDone).length;
   R.querySelector('#xbdSum').innerHTML = '<span><b>' + yen(net) + '</b>税抜</span><span><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b>税込</span><span class="dn"><b>' + nd + '</b>/' + ks.length + ' 完了</span>' +
     '<button data-xb="memo" class="mm" title="メモアプリの納入・引取と照らして、行き先がちがう行に札を出す">📝 メモと照らす<kbd>T</kbd></button>' +
+    '<button data-xb="guide" class="mm' + (guideOn ? ' on' : '') + '">ガイド<kbd>J</kbd></button>' +
     '<button data-xb="fin" class="pr">仕上げチェック<kbd>O</kbd></button>' +
     '<button data-xb="print" class="pr">プレビュー<kbd>P</kbd></button>';
   bar(); applyQ();
 }
 function bar(){
   const R = document.getElementById('xBoard'); if(!R) return; const ls = selLines(), b = R.querySelector('#xbdBar');
+  if(carryMode){ b.classList.add('on'); b.innerHTML = '<span class="n">👆 <b>' + ls.length + '</b> 行をつかんでる → 移す先の列をタップ</span><button data-xb="carryx" class="g">やめる</button>'; return; }
   if(!ls.length){ b.classList.remove('on'); b.innerHTML = '<span class="hint">行をタップしてえらぶ → 移す・複製・出さない・分ける（ドラッグで別の列へ落としても移せる）</span>'; return; }
   const net = ls.reduce((a, l) => a + (l.nb ? 0 : lineAmt(l)), 0), from = [...new Set(ls.map(l => l.sheet))];
   b.classList.add('on');
@@ -22850,7 +22855,7 @@ async function doRound(sh){
   refreshMain(); render(); toast('「' + sh.name + '」を ' + yen(goal) + '（税込 ' + yen(tz(goal)) + '）にした', 3000);
 }
 function doDone(sh){ if(sh.hold) return; try{ seenToggle(sh); }catch(e){ console.warn(e); } try{ save(); }catch(e){} render(); }
-function doBill(sh){ if(sh.hold) return; grp(); const off = !(sh.noBill || !sh.inKagami); try{ if(X.setNoBill) X.setNoBill(sh, off); else sh.inKagami = !off; }catch(e){ sh.inKagami = !off; } if(!off) sh.inKagami = true; refreshMain(); render(); toast('「' + sh.name + '」を' + (off ? '請求しないにした' : '請求するにもどした'), 2500); }
+function doBill(sh){ if(sh.hold) return; grp(); const off = !(sh.noBill || !sh.inKagami); try{ if(X.setNoBill) X.setNoBill(sh, off); else sh.inKagami = !off; }catch(e){ sh.inKagami = !off; } if(!off) sh.inKagami = true; refreshMain(); render(); toast('「' + sh.name + '」を' + (off ? '請求しないにした' : '請求するにもどした'), 2500); if(off) askWhy(sh.name).then(() => { carrySnap(); }); }
 function goSite(sh){ close(); S.cur = sh.id; try{ setTab('sites'); drawSites(); }catch(e){} }
 async function newSite(){ const n = X.askNewSite ? await X.askNewSite('作る') : null; if(!n) return; refreshMain(); render(); const i = sheetsOf().indexOf(n); if(i >= 0) focusCol(i, true); toast('「' + n.name + '」を作った。行をえらんで移してね', 3000); }
 function doPrint(){ close(); setTimeout(() => { try{ sitePreview(true); }catch(e){ console.warn(e); } }, 240); }
@@ -23068,17 +23073,167 @@ async function doFinish(){
   if(SG.size) add('i', '先月どおりにしていないおすすめが ' + SG.size + ' 件', null);
   const net = ks.reduce((a, s) => a + sheetNet(s), 0), nw = rows.filter(r => r.lv === 'w').length;
   const html = '<div class="xbd-fin"><div class="tot"><div><small>請求額（税抜）</small><b>' + yen(net) + '</b></div><div><small>税込</small><b>' + yen(ks.reduce((a, s) => a + tz(sheetNet(s)), 0)) + '</b></div><div><small>現場</small><b>' + ks.filter(isDone).length + '/' + ks.length + '</b><small>完了</small></div></div>' +
-    (rows.length ? '<ul>' + rows.map((r, i) => '<li class="' + r.lv + '"' + (r.sh ? ' data-fin="' + r.sh.id + '"' : '') + '>' + (r.lv === 'w' ? '●' : '○') + ' ' + esc(r.t) + (r.sh ? '<span>見る →</span>' : '') + '</li>').join('') + '</ul>' : '<p class="ok">✓ ぜんぶOK。このまま出せるよ</p>') + '</div>';
+    timeHtml() + (rows.length ? '<ul>' + rows.map((r, i) => '<li class="' + r.lv + '"' + (r.sh ? ' data-fin="' + r.sh.id + '"' : '') + '>' + (r.lv === 'w' ? '●' : '○') + ' ' + esc(r.t) + (r.sh ? '<span>見る →</span>' : '') + '</li>').join('') + '</ul>' : '<p class="ok">✓ ぜんぶOK。このまま出せるよ</p>') + '</div>';
   let goSh = null; const onC = ev => { const li = ev.target.closest && ev.target.closest('[data-fin]'); if(!li) return; goSh = li.dataset.fin; const b = document.querySelector('.dlg .dlg-f .btn.ghost'); if(b) b.click(); };
   document.addEventListener('click', onC, true);
   let v; try{ v = await askDialog(nw ? '仕上げチェック：あと ' + nw + ' 件' : '仕上げチェック：OK ✓', html, [
-    { t: nw ? 'このまま印刷（鑑＋全現場）' : '印刷（鑑＋全現場）', v: 'pr', primary: !nw, k: 'P' }, { t: '送付状もいっしょに印刷', v: 'cv', k: 'C' }, { t: 'プレビュー・PDF', v: 'pv', k: 'V' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
+    { t: nw ? 'このまま印刷（鑑＋全現場）' : '印刷（鑑＋全現場）', v: 'pr', primary: !nw, k: 'P' }, { t: '送付状もいっしょに印刷', v: 'cv', k: 'C' }, { t: 'プレビュー・PDF', v: 'pv', k: 'V' }, { t: 'メールで出す', v: 'ml', k: 'E' }, { t: 'システムに入れる一覧', v: 'sy', k: 'I' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
   finally{ document.removeEventListener('click', onC, true); }
   if(goSh){ const i = sheetsOf().findIndex(s => s.id === goSh); if(i >= 0){ focusCol(i, true); const c = document.querySelector('#xBoard .xbd-col[data-i="' + i + '"]'); if(c){ c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } } return; }
   if(v === 'pv') return doPrint();
+  if(v === 'ml') return doMail();
+  if(v === 'sy') return doSysList();
   if(v === 'pr' || v === 'cv'){ const h = (v === 'cv' && X.coverHtml ? X.coverHtml() : '') + paperHtml(); close(); setTimeout(() => { try{ doPrintAll(h); }catch(e){ console.warn(e); } }, 240); }
 }
 function doPrintAll(h){ if(typeof window.doPrint === 'function') window.doPrint(h); else if(window.X2 && X2.printRaw) X2.printRaw(h, '請求書'); }
+
+/* =====================================================================
+   2026-12-02 第三弾（楓稀「全部お願い！！」）
+   TB1 メールで出す／TB2 締めの日のガイド／TB3 システムに入れる一覧／TB4 スマホで長押し→行き先の列をタップ／TB5 保留の持ち越しメモ／TB6 作業時間
+   ===================================================================== */
+const cardX = () => { try{ return (X.card || card)(); }catch(e){ return {}; } };
+const cSave = () => { try{ cardSave(); }catch(e){} };
+const moNum = () => +String(labelOf()).slice(5, 7) || '';
+
+/* ---- TB6：作業時間（画面を見て手を動かしている時間だけ数える） ---- */
+let lastAct = Date.now();
+['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(t => window.addEventListener(t, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
+setInterval(() => {
+  try{ if(!S.built || document.visibilityState !== 'visible' || Date.now() - lastAct > 120000) return;
+    const c = cardX(), lb = labelOf(); if(!lb) return; c.tm = c.tm || {}; const t = c.tm[lb] = c.tm[lb] || { total: 0, board: 0, site: {} };
+    t.total += 30; if(B.open){ t.board += 30; const sh = sheetsOf()[B.col]; if(sh) t.site[sh.name] = (t.site[sh.name] || 0) + 30; }
+    else if(S.cur){ const sh = sheetById(S.cur); if(sh) t.site[sh.name] = (t.site[sh.name] || 0) + 30; }
+    Object.keys(c.tm).sort().reverse().slice(6).forEach(k => delete c.tm[k]); cSave(); }catch(e){}
+}, 30000);
+const hm = s => { s = Math.round(s / 60); return s >= 60 ? Math.floor(s / 60) + '時間' + (s % 60 ? s % 60 + '分' : '') : s + '分'; };
+function timeHtml(){
+  const c = cardX(), tm = c.tm || {}, lb = labelOf(), t = tm[lb]; if(!t) return '';
+  const pk = Object.keys(tm).filter(k => k < lb).sort().reverse()[0], p = pk && tm[pk];
+  const top = Object.entries(t.site || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).filter(x => x[1] >= 120);
+  return '<div class="xbd-tm">⏱ 今月の作業 <b>' + hm(t.total) + '</b>' + (p ? '<span>（先月 ' + hm(p.total) + (t.total < p.total ? '・' + hm(p.total - t.total) + ' 短い' : '') + '）</span>' : '') +
+    (top.length ? '<small>時間がかかった現場：' + top.map(x => esc(x[0]) + ' ' + hm(x[1])).join('・') + '</small>' : '') + '</div>';
+}
+
+/* ---- TB5：保留の持ち越しメモ（請求しないにした現場・保留に残した行を、来月の頭に出す） ---- */
+function carryNow(){
+  const out = []; (S.sheets || []).forEach(s => { if(s.hold){ const ls = linesOf(s).filter(l => !l.head); if(ls.length) out.push({ site: '保留', amt: ls.reduce((a, l) => a + lineAmt(l), 0), n: ls.length, why: (cardX().carryWhy || {})['保留'] || '' }); }
+    else if(s.noBill && linesOf(s).some(l => !l.head)) out.push({ site: s.name, amt: linesOf(s).reduce((a, l) => a + (l.nb ? 0 : lineAmt(l)), 0), why: (cardX().carryWhy || {})[s.name] || '' }); });
+  return out;
+}
+function carrySnap(){ try{ const c = cardX(), lb = labelOf(); if(!lb) return; c.carry = c.carry || {}; c.carry[lb] = carryNow(); Object.keys(c.carry).sort().reverse().slice(4).forEach(k => delete c.carry[k]); cSave(); }catch(e){} }
+if(typeof save === 'function'){ const _sv2 = save; save = function(){ const r = _sv2.apply(this, arguments); clearTimeout(carrySnap.t); carrySnap.t = setTimeout(carrySnap, 1600); return r; }; }
+function carryBanner(){
+  const c = cardX(), lb = labelOf(), ks = Object.keys(c.carry || {}).filter(k => k < lb).sort().reverse(); if(!ks.length) return '';
+  const it = (c.carry[ks[0]] || []).filter(x => x.amt || x.n); if(!it.length || (c.carryOk || {})[ks[0] + '>' + lb]) return '';
+  return '<div class="xbd-carry"><b>⏸ 先月（' + esc(monthOf(ks[0])) + '）に外したもの</b>' + it.map(x => '<span>' + esc(x.site) + '　' + yen(x.amt) + '（税込 ' + yen(tz(x.amt)) + '）' + (x.why ? '<em>' + esc(x.why) + '</em>' : '') + '</span>').join('') +
+    '<button data-xb="carryok" data-ck="' + esc(ks[0] + '>' + lb) + '">わかった</button></div>';
+}
+async function askWhy(name){
+  let typed = ''; const cap = ev => { if(ev.target && ev.target.id === 'xbdWhy') typed = ev.target.value; }; document.addEventListener('input', cap, true);
+  setTimeout(() => { const i = document.getElementById('xbdWhy'); if(i) i.focus(); }, 80);
+  const kd = ev => { if(ev.key === 'Enter' && ev.target && ev.target.id === 'xbdWhy' && !ev.isComposing){ ev.preventDefault(); const b = document.querySelector('.dlg .btn.primary'); if(b) b.click(); } }; window.addEventListener('keydown', kd, true);
+  try{ await askDialog('「' + name + '」を請求しないにする', '<div class="xbd-rd"><label>わけ（来月の頭に出す）<input id="xbdWhy" placeholder="例：三貴から一旦保留と言われた" style="width:260px"></label></div>', [{ t: 'これでOK', v: 'ok', primary: true, k: 'Enter' }]); }
+  finally{ document.removeEventListener('input', cap, true); window.removeEventListener('keydown', kd, true); }
+  const w = String(typed || '').trim(); if(w){ const c = cardX(); c.carryWhy = c.carryWhy || {}; c.carryWhy[name] = w; cSave(); }
+}
+
+/* ---- TB3：システム（i-Rent）に入れる一覧（請求ナビで変えたところだけ） ---- */
+function sysRows(){
+  const rows = [];
+  (S.sheets || []).filter(s => !s.hold).forEach(sh => {
+    if(sh.split || sh.manualSite) rows.push({ sh: sh.name, k: sh.split ? '現場を分けた' : '新しい現場', n: (sh.siteName || '') + (sh.code ? '（コード ' + sh.code + '）' : ''), den: '', a: sheetNet(sh) });
+    linesOf(sh).forEach(l => { if(l.head) return;
+      if(l.movedFrom && l.movedFromId !== sh.id) rows.push({ sh: sh.name, k: '移した（' + l.movedFrom + ' から）', n: l.name, den: denOfSafe(l), a: lineAmt(l) });
+      else if(l.copiedFrom) rows.push({ sh: sh.name, k: '複製（' + l.copiedFrom + ' から）', n: l.name, den: denOfSafe(l), a: lineAmt(l) });
+      else if(l.manual && /調整/.test(l.name || '')) rows.push({ sh: sh.name, k: '値引き・調整', n: l.name, den: '', a: lineAmt(l) });
+      else if(l.manual && !l.carried) rows.push({ sh: sh.name, k: '手で足した行', n: l.name, den: denOfSafe(l), a: lineAmt(l) });
+      else if(l.nb && l.nbDec && !l.manual) rows.push({ sh: sh.name, k: '出さないにした', n: l.name, den: denOfSafe(l), a: lineAmt(l) }); });
+    if(sh.noBill) rows.push({ sh: sh.name, k: '現場ごと請求しない', n: '', den: '', a: 0 });
+  });
+  return rows;
+}
+async function doSysList(){
+  const rows = sysRows();
+  const tsv = [['現場', 'したこと', '品名・内容', '伝票', '税抜', '税込']].concat(rows.map(r => [r.sh, r.k, r.n, r.den, r.a, tz(r.a)])).map(a => a.join('\t')).join('\n');
+  const html = '<div class="xbd-sys"><p class="sub">請求ナビで変えたところ（システムにも同じように入れる分）。現場の順に並べたよ</p>' + (rows.length ? '<table><tr><th>現場</th><th>したこと</th><th>品名・内容</th><th>伝票</th><th>税抜</th><th>税込</th></tr>' +
+    rows.map(r => '<tr><td>' + esc(r.sh) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.den) + '</td><td class="r">' + yen(r.a) + '</td><td class="r">' + yen(tz(r.a)) + '</td></tr>').join('') + '</table>' : '<p class="ok">変えたところはないよ</p>') + '</div>';
+  const v = await askDialog('システムに入れる一覧（' + rows.length + ' 件）', html, [{ t: 'コピー（Excelに貼れる）', v: 'cp', primary: true, k: 'C' }, { t: '印刷', v: 'pr', k: 'P' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]);
+  if(v === 'cp'){ try{ await navigator.clipboard.writeText(tsv); toast('コピーした（Excelにそのまま貼れる）', 2500); }catch(e){ toast('コピーできなかった', 2500); } }
+  if(v === 'pr'){ const h = '<div class="pp" style="padding:14mm;font-size:10pt"><h2 style="margin:0 0 6mm">' + esc(S.meta.custName) + '　' + esc(monthOf(labelOf())) + '分　システムに入れる一覧</h2>' + html.replace('<p class="sub">', '<p style="display:none">') + '</div>';
+    close(); setTimeout(() => { try{ X2.printRaw('<style>#print table{border-collapse:collapse;width:100%}#print td,#print th{border:.4pt solid #888;padding:1.5mm 2mm;font-size:9pt;text-align:left}#print td.r{text-align:right}</style>' + h, 'システムに入れる一覧'); }catch(e){ console.warn(e); } }, 240); }
+}
+
+/* ---- TB1：メールで出す（文面を見せる → PDFを作る → Gmailを開く。送るのは楓稀） ---- */
+async function doMail(){
+  const c = cardX(); c.mail = c.mail || {};
+  const sei = String(c.mail.sei || '').trim(), to = String(c.mail.to || '').trim(), mo = moNum();
+  const subj = c.mail.subj || ('【㈱ワークス】' + mo + '月分 御請求書送付の件');
+  const body = c.mail.body || ('{苗字}さま\n\nいつも大変お世話になっております。\n㈱ワークスの阿久津と申します。\n\n' + '{月}月分の御請求書をお送りいたします。\n添付をご確認ください。\n\n今後ともどうぞよろしくお願いいたします。');
+  const V = { sei, to, subj, body }; const cap = ev => { const t = ev.target; if(!t || !/^xbdM/.test(t.id || '')) return; V[t.id.slice(4).toLowerCase()] = t.value; const p = document.getElementById('xbdMpv'); if(p) p.textContent = fill(V.body); };
+  const fill = b => String(b || '').replace(/\{苗字\}/g, V.sei || '（苗字）').replace(/\{月\}/g, mo);
+  document.addEventListener('input', cap, true);
+  let v;
+  try{ v = await askDialog('メールで出す：' + S.meta.custName, '<div class="xbd-mail">' +
+      '<label><span>宛先</span><input id="xbdMto" value="' + esc(to) + '" placeholder="メールアドレス"></label>' +
+      '<label><span>相手の苗字</span><input id="xbdMsei" value="' + esc(sei) + '" placeholder="例：渡邊"></label>' +
+      '<label><span>件名</span><input id="xbdMsubj" value="' + esc(subj) + '"></label>' +
+      '<label><span>本文<small>{苗字} {月} は自動で入る</small></span><textarea id="xbdMbody" rows="8">' + esc(body) + '</textarea></label>' +
+      '<p class="sub">こうなる ↓（BCC に f.akutsu@works-rental.co.jp を入れる）</p><pre id="xbdMpv">' + esc(fill(body)) + '</pre>' +
+      '<p class="sub">① PDFを作る（ダウンロード）→ ② Gmail が開くので PDF を添付して、文面を確かめてから送ってね</p></div>',
+      [{ t: '① PDFを作る', v: 'pdf', k: 'D' }, { t: '② Gmailで開く', v: 'gm', primary: true, k: 'G' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('input', cap, true); }
+  c.mail = { to: V.to.trim(), sei: V.sei.trim(), subj: V.subj, body: V.body }; cSave();
+  if(v === 'pdf'){ close(); setTimeout(() => { try{ window.doPrint(null, { pdf: true }); }catch(e){ console.warn(e); } }, 240); toast('PDFを作ってる。できたら仕分けボードから「メールで出す」→ ② Gmailで開く', 5000); return; }
+  if(v === 'gm'){
+    const u = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(c.mail.to) + '&bcc=' + encodeURIComponent('f.akutsu@works-rental.co.jp') + '&su=' + encodeURIComponent(fill(V.subj)) + '&body=' + encodeURIComponent(fill(V.body));
+    try{ window.open(u, '_blank'); }catch(e){} c.sent = c.sent || {}; c.sent[labelOf()] = Date.now(); cSave(); render(); toast('Gmailを開いた。PDFを添付して、確かめてから送ってね', 4000);
+  }
+}
+
+/* ---- TB2：締めの日のガイド（順番のチェックリスト。わかる所は自動で ✓） ---- */
+const GUIDE0 = ['CSVを読み込む', '先月どおりに仕分ける（G）', '移す・複製・分ける', '上限に合わせる（F）', 'きりのいい金額にする（R）', '全現場を完了にする（D）', '仕上げチェック（O）', '印刷・PDF', 'メールで出す（E）', 'システムに入れる（I）'];
+function guideAuto(t){
+  const ks = sheetsOf().filter(s => s.inKagami && !s.hold && !s.noBill);
+  if(/CSV/.test(t)) return !!S.built;
+  if(/先月どおり/.test(t)) return prevMap() ? !SG.size : null;
+  if(/上限/.test(t)) return ks.some(s => capOf(s)) ? !ks.some(s => capOf(s) && sheetNet(s) > capOf(s)) : null;
+  if(/完了/.test(t)) return ks.length && ks.every(isDone);
+  if(/印刷/.test(t)) return !!(S.status && S.status !== 'draft');
+  if(/メール/.test(t)) return !!((cardX().sent || {})[labelOf()]);
+  return null;
+}
+function guideHtml(){
+  const c = cardX(), g = c.guide || GUIDE0, man = ((c.guideDone || {})[labelOf()]) || {};
+  const rows = g.map((t, i) => { const a = guideAuto(t), on = a === true || !!man[i]; return { t, i, on, auto: a != null }; });
+  const n = rows.filter(r => r.on).length;
+  return '<aside class="xbd-guide"><header><b>締めのガイド</b><span>' + n + '/' + rows.length + '</span><button data-xb="guide" title="閉じる">✕</button></header><div class="pg"><i style="width:' + (n / rows.length * 100) + '%"></i></div><ol>' +
+    rows.map(r => '<li class="' + (r.on ? 'on' : '') + '" data-gd="' + r.i + '"><span class="b">' + (r.on ? '✓' : r.i + 1) + '</span>' + esc(r.t) + (r.auto ? '<small>自動</small>' : '') + '</li>').join('') + '</ol>' +
+    '<button class="ed" data-xb="guideed">順番・項目を直す</button></aside>';
+}
+let guideOn = false;
+function guideToggle(){ guideOn = !guideOn; try{ localStorage.setItem('wq.seikyu.guide', guideOn ? '1' : ''); }catch(e){} render(); }
+try{ guideOn = localStorage.getItem('wq.seikyu.guide') === '1'; }catch(e){}
+async function guideEdit(){
+  const c = cardX(); let typed = (c.guide || GUIDE0).join('\n'); const cap = ev => { if(ev.target && ev.target.id === 'xbdGe') typed = ev.target.value; }; document.addEventListener('input', cap, true);
+  let v; try{ v = await askDialog('締めのガイドを直す（' + S.meta.custName + '）', '<div class="xbd-mail"><label><span>1行に1つ（上から順番）</span><textarea id="xbdGe" rows="12">' + esc(typed) + '</textarea></label></div>', [{ t: 'これにする', v: 'ok', primary: true }, { t: 'はじめの形にもどす', v: 'rs' }, { t: 'やめる', v: null, ghost: true }]); }
+  finally{ document.removeEventListener('input', cap, true); }
+  if(v === 'rs'){ delete c.guide; cSave(); render(); return; }
+  if(v === 'ok'){ c.guide = typed.split('\n').map(x => x.trim()).filter(Boolean); cSave(); render(); }
+}
+
+/* ---- TB4：スマホ・タッチ：行を長押し → 行き先の列をタップで移す ---- */
+let lp = null, carryMode = false;
+function lpStart(ev){
+  const c = ev.target.closest && ev.target.closest('.xbd-c[data-l]'); if(!c || carryMode) return;
+  const id = c.dataset.l, x0 = ev.touches[0].clientX, y0 = ev.touches[0].clientY;
+  lp = { id, x0, y0, t: setTimeout(() => { lp = null; if(!B.sel.has(id)){ B.sel.add(id); } carryMode = true; try{ navigator.vibrate && navigator.vibrate(18); }catch(e){} render(); }, 450) };
+}
+function lpMove(ev){ if(!lp) return; const t = ev.touches[0]; if(Math.abs(t.clientX - lp.x0) + Math.abs(t.clientY - lp.y0) > 12){ clearTimeout(lp.t); lp = null; } }
+function lpEnd(){ if(lp){ clearTimeout(lp.t); lp = null; } }
+async function carryDrop(col){
+  carryMode = false; const to = sheetById(col.dataset.s), ls = selLines().filter(l => to && l.sheet !== to.id);
+  if(!to || !ls.length){ render(); return; } await doMove(ls, to);
+}
 
 /* ---------- 操作 ---------- */
 function onClick(ev){
@@ -23090,6 +23245,10 @@ function onClick(ev){
     if(a === 'undo'){ const u = document.getElementById('btnUndo'); if(u && !u.disabled){ u.click(); setTimeout(() => { B.sel.clear(); render(); }, 80); } else toast('元に戻すものはない', 1500); return; }
     if(a === 'print') return doPrint();
     if(a === 'memo') return doMemo();
+    if(a === 'guide') return guideToggle();
+    if(a === 'guideed') return guideEdit();
+    if(a === 'carryx'){ carryMode = false; B.sel.clear(); return render(); }
+    if(a === 'carryok'){ const c = cardX(); c.carryOk = c.carryOk || {}; c.carryOk[b.dataset.ck] = 1; cSave(); return render(); }
     if(a === 'fin') return doFinish();
     if(a === 'sgall'){ const n = applySg([...SG.keys()]); render(); return n; }
     if(a === 'newsite') return newSite();
@@ -23098,6 +23257,8 @@ function onClick(ev){
     if(sh){ if(a === 'round') return doRound(sh); if(a === 'cap') return doCap(sh); if(a === 'fit') return doFit(sh); if(a === 'done') return doDone(sh); if(a === 'bill') return doBill(sh); if(a === 'go') return goSite(sh); if(a === 'all'){ selAll(sh); return render(); } }
     return;
   }
+  const gd = t.closest('[data-gd]'); if(gd){ const c = cardX(), lb = labelOf(); c.guideDone = c.guideDone || {}; const m = c.guideDone[lb] = c.guideDone[lb] || {}; m[gd.dataset.gd] = !m[gd.dataset.gd]; cSave(); return render(); }
+  if(carryMode && col){ ev.stopPropagation(); return carryDrop(col); }
   const sg = t.closest('[data-sg]'); if(sg){ ev.stopPropagation(); sg.classList.add('go'); applySg([sg.dataset.sg]); return render(); }
   const c = t.closest('.xbd-c[data-l]'); if(c){ toggle(c.dataset.l, ev.shiftKey); c.classList.add('pop'); render(); }
 }
@@ -23118,6 +23279,7 @@ window.addEventListener('keydown', ev => {
   if(document.querySelector('.dlg-veil') || typing) return;
   const shs = sheetsOf(), sh = shs[B.col], k = ev.key;
   const stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+  if(k === 'Escape' && carryMode){ stop(); carryMode = false; B.sel.clear(); return render(); }
   if(k === 'Escape'){ stop(); if(B.sel.size){ B.sel.clear(); render(); } else close(); return; }
   if(k === 'ArrowRight'){ stop(); B.row = -1; return focusCol(B.col + 1, true); }
   if(k === 'ArrowLeft'){ stop(); B.row = -1; return focusCol(B.col - 1, true); }
@@ -23134,6 +23296,9 @@ window.addEventListener('keydown', ev => {
   if(k === '/'){ stop(); const q = document.getElementById('xbdQ'); if(q){ q.focus(); q.select(); } return; }
   if(K === 'G' && SG.size){ stop(); applySg([...SG.keys()]); return render(); }
   if(K === 'O'){ stop(); return doFinish(); }
+  if(K === 'J'){ stop(); return guideToggle(); }
+  if(K === 'E'){ stop(); return doMail(); }
+  if(K === 'I'){ stop(); return doSysList(); }
   if(K === 'T'){ stop(); return doMemo(); }
   if(!ls.length) return;
   if(K === 'M'){ stop(); return doMove(ls); } if(K === 'C'){ stop(); return doCp(ls); } if(K === 'N'){ stop(); return doNb(ls); } if(K === 'S'){ stop(); return doSplit(ls); }
@@ -23214,6 +23379,21 @@ const css = document.createElement('style'); css.textContent = [
   '.xbd-fin ul{list-style:none;margin:0;padding:0;max-height:48vh;overflow:auto}.xbd-fin li{padding:7px 9px;border-radius:8px;font-size:12.5px;display:flex;gap:6px;align-items:center}.xbd-fin li.w{background:#FFF1F0;color:#B3261E;font-weight:700}.xbd-fin li.i{color:#556}',
   '.xbd-fin li[data-fin]{cursor:pointer}.xbd-fin li[data-fin]:hover{background:rgba(25,167,181,.1)}.xbd-fin li span{margin-left:auto;font-size:11px;color:#0B6E7A}.xbd-fin .ok{font-size:15px;font-weight:800;color:#1E8F55;text-align:center;padding:16px}',
   '@media (max-width:760px){.xbd-q{display:none}.xbd-sum .mm{display:none}}',
+  '.xbd-mid{flex:1 1 auto;display:flex;min-height:0}.xbd-mid .xbd-cols{flex:1 1 auto;min-width:0}',
+  '#xbdGuide:empty{display:none}.xbd-guide{width:250px;flex:0 0 250px;margin:14px 14px 10px 0;background:var(--surface,#fff);border-radius:14px;box-shadow:0 6px 18px -10px rgba(0,40,60,.3);display:flex;flex-direction:column;animation:xbdGs .25s ease;overflow:auto}@keyframes xbdGs{from{opacity:0;transform:translateX(20px)}}',
+  '.xbd-guide header{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}.xbd-guide header b{font-size:14px}.xbd-guide header span{margin-left:auto;font-weight:800;color:#0B6E7A}.xbd-guide header button{border:0;background:none;cursor:pointer;color:#889}',
+  '.xbd-guide .pg{height:5px;margin:0 14px 6px;background:rgba(0,0,0,.07);border-radius:5px;overflow:hidden}.xbd-guide .pg i{display:block;height:100%;background:linear-gradient(90deg,#19A7B5,#3CC37A);transition:width .4s}',
+  '.xbd-guide ol{list-style:none;margin:0;padding:4px 8px}.xbd-guide li{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:9px;font-size:12.5px;cursor:pointer;transition:background .15s}.xbd-guide li:hover{background:rgba(25,167,181,.07)}',
+  '.xbd-guide li .b{flex:0 0 20px;height:20px;border-radius:50%;border:1.5px solid #B8C4C8;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#889}.xbd-guide li.on{color:#8A979B;text-decoration:line-through}.xbd-guide li.on .b{background:#3CC37A;border-color:#3CC37A;color:#fff;animation:xbdPop .3s ease}',
+  '.xbd-guide li small{margin-left:auto;font-size:9.5px;color:#0B6E7A;text-decoration:none}.xbd-guide .ed{margin:6px 14px 12px;border:1px dashed #C8D3D6;background:none;border-radius:8px;padding:5px;font-size:11px;cursor:pointer;color:#667}',
+  '.xbd-carry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 16px 0;padding:10px 14px;border-radius:12px;background:#EEF4FF;border:1px solid #C9DAFB;animation:xbdIn .3s ease}.xbd-carry b{color:#2F5FB8}.xbd-carry span{font-size:12.5px;font-weight:700;background:#fff;border-radius:8px;padding:3px 8px}.xbd-carry em{font-style:normal;font-weight:400;color:#667;margin-left:6px}.xbd-carry button{margin-left:auto;border:0;background:#5B8DEF;color:#fff;border-radius:8px;padding:5px 12px;font-weight:800;cursor:pointer}',
+  '#xBoard.carry .xbd-col[data-s]{outline:2px dashed rgba(224,160,32,.6);outline-offset:-4px;cursor:copy}#xBoard.carry .xbd-c.on{transform:scale(1.03);box-shadow:0 8px 20px -8px rgba(0,0,0,.35)}',
+  '.xbd-tm{margin:0 0 10px;padding:8px 10px;border-radius:9px;background:#F3F7F8;font-size:12.5px}.xbd-tm span{color:#667;margin-left:4px}.xbd-tm small{display:block;color:#889;margin-top:2px}',
+  '.xbd-mail label{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;font-size:12px;font-weight:700}.xbd-mail label small{font-weight:400;color:#889;margin-left:6px}.xbd-mail input,.xbd-mail textarea{font-size:13px;width:100%}.xbd-mail pre{white-space:pre-wrap;background:#F6F8F9;border-radius:8px;padding:10px;font-size:12.5px;margin:4px 0 8px;font-family:inherit}.xbd-mail .sub{font-size:11.5px;color:#667;margin:4px 0}',
+  '.xbd-sys .sub{font-size:12px;color:#667;margin:0 0 8px}.xbd-sys table{border-collapse:collapse;width:100%;font-size:12px}.xbd-sys th,.xbd-sys td{border-bottom:1px solid #E5EAEC;padding:5px 6px;text-align:left}.xbd-sys td.r{text-align:right;font-variant-numeric:tabular-nums}.xbd-sys{max-height:56vh;overflow:auto}',
+  '.xbd-sum .mm.on{background:#fff!important;color:#0B5563!important}',
+  '#xBoard .xbd-q input{background:transparent!important;-webkit-appearance:none;appearance:none;border:0!important;box-shadow:none!important;color:#fff!important}.xbd-sum button{white-space:nowrap}',
+  '@media (max-width:760px){.xbd-guide{position:fixed;right:8px;bottom:70px;top:auto;max-height:60vh;z-index:3;margin:0}}',
   '.xbd-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:60vh;overflow:auto}.xbd-pk .btn{text-align:left;justify-content:flex-start}',
   '.xbd-rd .cs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xbd-rd .cs .btn{flex-direction:column;align-items:flex-start}.xbd-rd .cs small{font-size:10px;opacity:.7}.xbd-rd label{display:flex;gap:8px;align-items:center}.xbd-rd input{width:150px;font-size:16px}',
   '@media (max-width:760px){.xbd-keys{display:none}.xbd-col{flex-basis:86vw}.xbd-sum span:not(.dn){display:none}.xbd-t span{display:none}.xbd-h{padding-top:14px}.xbd-cols{scroll-snap-type:x mandatory}#xBoard kbd{display:none}.xbd-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.xbd-bar .n{flex:0 0 auto;font-size:11.5px}.xbd-bar .n b{font-size:14px}.xbd-bar button{flex:0 0 auto;padding:8px 11px;font-size:13px}.xbd-bar .hint{font-size:11px}}',
