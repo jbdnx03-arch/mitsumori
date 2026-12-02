@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 09:40-->
+<!--BUILD:2026-12-02 09:55-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 09:40';
+const BUILD = '2026-12-02 09:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -12662,7 +12662,7 @@ function sync(){
   if(code === lastCode && B.__synced) return; lastCode = code; B.__synced = 1;
   const p = B.querySelector('.xrs-p[data-site="' + CSS.escape(code) + '"]'); if(p) B.scrollTo({ top: p.offsetTop - 6, behavior: 'smooth' });
 }
-X.realSync = sync; X.realSide = side; X.realReset = () => { loaded = { key: null }; lastCode = null; };
+X.realSync = sync; X.realSide = side; X.realCodeNow = codeNow; X.realReset = () => { loaded = { key: null }; lastCode = null; };
 /* 左の請求書をスクロールしたら、右も合わせる */
 let tq = 0;
 document.addEventListener('scroll', ev => { if(!ev.target || ev.target.id !== 'spvBody') return; clearTimeout(tq); tq = setTimeout(() => { const M = document.getElementById('sitePv'); if(M && M.classList.contains('xside')) sync(); }, 220); }, true);
@@ -21865,6 +21865,7 @@ function shell(){
   W = document.createElement('div'); W.id = 'xRq'; W.hidden = true;
   W.innerHTML = '<div class="xrq-c" role="dialog" aria-label="本物の請求書"><div class="xrq-grip"></div><div class="xrq-h"><b>本物</b><span class="xrq-t"></span><span class="sp"></span>' +
     '<button type="button" data-rq="prev" title="前の現場">‹<kbd>←</kbd></button><button type="button" data-rq="next" title="次の現場">›<kbd>→</kbd></button>' +
+    '<button type="button" data-rq="pdf1" class="xrq-dl" title="この現場の本物だけをPDFでもらう">この現場PDF</button><button type="button" data-rq="pdfa" class="xrq-dl" title="本物まるごと（全部の現場）をPDFでもらう">全体PDF</button>' +
     '<button type="button" data-rq="-" title="小さく">−</button><button type="button" data-rq="+" title="大きく">＋</button><button type="button" data-rq="x" title="閉じる">閉じる<kbd>Esc</kbd></button></div><div class="xrq-b"></div></div>';
   document.body.appendChild(W);
   W.addEventListener('click', ev => {
@@ -21879,6 +21880,7 @@ function shell(){
     const k = b.dataset.rq;
     if(k === 'x') close();
     else if(k === 'prev' || k === 'next') step(k === 'next' ? 1 : -1);
+    else if(k === 'pdf1' || k === 'pdfa') givePdf(k === 'pdfa' ? null : cur.code, b);
     else { cur.zoom = Math.max(0.6, Math.min(2.6, cur.zoom + (k === '+' ? 0.2 : -0.2))); draw(); }
   });
   /* 上下スワイプで閉じる（いちばん上・いちばん下で引っぱったとき） */
@@ -21922,6 +21924,31 @@ async function draw(top){
       await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; if(!d.isConnected) return; c.style.animationDelay = (k++ * 60) + 'ms'; d.appendChild(c); }catch(e){ console.warn(e); }
   }
 }
+/* 2026-12-02「本物pdfも 全体とそれぞれ 簡単にpdfもらえるように」：この現場だけ／まるごと を PDF でもらう（スマホは「保存・送る」） */
+const PDFLIB_SRC = ['https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'];
+const fnSafe = t => String(t || '').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '');
+async function givePdf(code, btn){
+  try{
+    if(btn){ btn.classList.add('busy'); btn.disabled = true; }
+    const rec = cur.rec || await X.realEnsure(); if(!rec){ toast('本物のPDFがまだない'); return; }
+    const cust = (S.meta && (S.meta.custName || S.meta.cust)) || (S.real && S.real.custName) || '';
+    const shime = String((S.meta && S.meta.closing) || keyNow().split('_')[1] || '').replace(/-/g, '');
+    if(!code){ const blob = new Blob([rec.buf.slice(0)], { type: 'application/pdf' });
+      await pdfHand(blob, fnSafe('本物_' + cust + '_' + shime + '_全体') + '.pdf', cur.doc ? cur.doc.numPages : '?'); return; }
+    const ps = (rec.pageSite && rec.pageSite.length ? rec.pageSite : (S.real && S.real.pageSite) || []);
+    const idx = []; ps.forEach((c, i) => { if(String(c) === code) idx.push(i); });
+    if(!idx.length){ toast('本物にこの現場のページが見つからなかった'); return; }
+    if(!window.PDFLib){ for(const u of PDFLIB_SRC){ try{ await new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc); }); if(window.PDFLib) break; }catch(e){} } }
+    if(!window.PDFLib) throw new Error('PDFを分ける部品が読めなかった（電波を確認して）');
+    const { PDFDocument } = window.PDFLib;
+    const src = await PDFDocument.load(rec.buf.slice(0)), out = await PDFDocument.create();
+    (await out.copyPages(src, idx)).forEach(pg => out.addPage(pg));
+    const blob = new Blob([await out.save()], { type: 'application/pdf' });
+    await pdfHand(blob, fnSafe('本物_' + cust + '_' + nameOf(code) + '_' + shime) + '.pdf', idx.length);
+  }catch(e){ console.warn(e); toast('PDFにできなかった：' + (e.message || e), 6000); }
+  finally{ if(btn){ btn.classList.remove('busy'); btn.disabled = false; } }
+}
+X.realGivePdf = givePdf;
 function close(fromPop){
   if(!W || W.hidden) return; W.classList.remove('on');
   setTimeout(() => { if(!W.classList.contains('on')) W.hidden = true; }, 230);
@@ -21967,6 +21994,7 @@ function deco(){
   if(ps && !ps.querySelector('[data-rqs]')) ps.insertAdjacentHTML('afterbegin', '<button type="button" data-rqs="1" class="xrqs" title="右の欄を本物の請求書PDFにする（H）">本物</button>');
   const rh = document.querySelector('#xRealSide .xrs-h');
   if(rh && !rh.querySelector('[data-rqo]')) rh.insertAdjacentHTML('afterbegin', '<button type="button" class="btn sm" data-rqo="1" title="右の欄を現場の操作にもどす（H）">⚙ 操作にもどす</button>');
+  if(rh && !rh.querySelector('[data-rqp]')) rh.insertAdjacentHTML('beforeend', '<button type="button" class="btn sm xrqs" data-rqp="1" title="いま右に出ている現場の本物だけをPDFでもらう">この現場PDF</button><button type="button" class="btn sm xrqs" data-rqp="a" title="本物まるごとをPDFでもらう">全体PDF</button>');
   const toc = document.getElementById('xPvToc');
   if(toc && has) toc.querySelectorAll('a[data-tg]').forEach(a => { if(a.querySelector('.xrqb')) return; const code = codeOf(a.dataset.tg); if(code) a.insertAdjacentHTML('beforeend', chip(code, ' t')); });
 }
@@ -21979,11 +22007,12 @@ let lastK = '';
 setInterval(async () => { const k = keyNow(); if(!k || k === lastK) return; lastK = k; S.__rqHas = false; try{ if(await lget(k) || await cMeta(k)){ if(keyNow() === k){ S.__rqHas = true; deco(); } } }catch(e){} }, 1500);
 
 document.addEventListener('click', ev => {
-  const t = ev.target && ev.target.closest && ev.target.closest('.xrqb, #xRqSite, [data-rqs], [data-rqo]'); if(!t) return;
+  const t = ev.target && ev.target.closest && ev.target.closest('.xrqb, #xRqSite, [data-rqs], [data-rqo], [data-rqp]'); if(!t) return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   t.classList.remove('xrq-pop'); void t.offsetWidth; t.classList.add('xrq-pop');
   if(t.matches('[data-rqs]')){ sideReal(true); return; }
   if(t.matches('[data-rqo]')){ sideReal(false); return; }
+  if(t.matches('[data-rqp]')){ let c0 = ''; try{ c0 = X.realCodeNow ? String(X.realCodeNow() || '') : ''; }catch(e){} givePdf(t.dataset.rqp === 'a' ? null : (c0 || codeOf(S.cur)), t); return; }
   if(t.id === 'xRqSite'){ if(pvOpen()) sideReal(true); else open(codeOf(S.cur)); return; }
   const code = t.dataset.rqc || codeOf(S.cur);
   if(t.closest('#xPvToc')){ const a = t.closest('a[data-tg]'); if(a) a.click(); setTimeout(() => sideReal(true), 120); return; }
@@ -22013,6 +22042,7 @@ css.textContent =
   '.xrqs{background:linear-gradient(180deg,#FFF3D6,#F7DFA2)!important;color:#7a5410!important;border:1px solid #E3B23C!important;font-weight:800}' +
   '.xrq-pop{animation:xrqPop .35s ease-out}@keyframes xrqPop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}' +
   '#xRq{position:fixed;inset:0;z-index:9000;background:rgba(10,16,18,0);display:flex;align-items:flex-end;justify-content:center;transition:background .22s}' +
+  'body:has(#xRq.on) .dlg-veil{z-index:9100!important}' +
   '#xRq[hidden]{display:none}#xRq.on{background:rgba(10,16,18,.55);backdrop-filter:blur(3px)}' +
   '#xRq .xrq-c{width:min(1500px,96vw);height:92vh;background:#2a3437;border-radius:18px 18px 0 0;display:flex;flex-direction:column;transform:translateY(40px);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1.1),opacity .2s;box-shadow:0 -10px 40px rgba(0,0,0,.35);overflow:hidden}' +
   '#xRq.on .xrq-c{transform:none;opacity:1}' +
@@ -22020,6 +22050,7 @@ css.textContent =
   '.xrq-h{display:flex;align-items:center;gap:6px;padding:6px 12px 8px;color:#F5DFA6;font-size:13px;flex-wrap:wrap}.xrq-h .sp{flex:1}.xrq-h b{background:#E3B23C;color:#2a2108;border-radius:6px;padding:1px 8px}' +
   '.xrq-t{font-weight:700;color:#fff;max-width:50vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
   '.xrq-h button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}.xrq-h button:hover{background:rgba(255,255,255,.22)}' +
+  '.xrq-h .xrq-dl{background:linear-gradient(180deg,#F7DFA2,#E3B23C);color:#2a2108;border-color:#E3B23C;font-weight:800}.xrq-h .xrq-dl.busy{opacity:.6;animation:xrqPop .8s ease-in-out infinite}' +
   '.xrq-h kbd{font-size:10px;opacity:.75;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 4px}' +
   '.xrq-b{flex:1;overflow:auto;padding:16px 12px 30px;-webkit-overflow-scrolling:touch}' +
   '.xrq-p{position:relative;margin:22px auto 14px;cursor:zoom-in;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.45);border-radius:2px}.xrq-p canvas{display:block;animation:xrqIn .35s ease-out both}' +
