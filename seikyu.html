@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 15:25-->
+<!--BUILD:2026-12-02 15:45-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3084,7 +3084,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 15:25';
+const BUILD = '2026-12-02 15:45';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -13999,7 +13999,8 @@ function detect(){
     if(back){ to.movedOut = to.movedOut.filter(g => g !== back); if(l.movedFromId === to.id){ delete l.movedFrom; delete l.movedFromId; } else if(back.fromId){ } }
     else {
       from.movedOut = from.movedOut || [];
-      from.movedOut.push({ ref: l.id, name: String(l.name || ''), amt: (() => { try{ return lineAmt(l); }catch(e){ return 0; } })(), den: String(l.den || ''), to: to.name, toId: to.id, at: new Date().toISOString(), afterId: order.get(l.id) || '' });
+      /* 2026-12-02 保留から出したときは「保留から移した」のあとを残さない（来た印は 保留に行く前の現場のまま） */
+      if(!from.hold) from.movedOut.push({ ref: l.id, name: String(l.name || ''), amt: (() => { try{ return lineAmt(l); }catch(e){ return 0; } })(), den: String(l.den || ''), to: to.name, toId: to.id, at: new Date().toISOString(), afterId: order.get(l.id) || '' });
       if(!l.movedFromId || l.movedFromId === to.id){ l.movedFrom = from.name; l.movedFromId = from.id; }
     }
     /* ほかの現場に残っている同じ行のあと → 行き先を今の現場に */
@@ -22289,7 +22290,7 @@ async function confirmMove(lines, toName, toSite, isNew){
 X.confirmMove = confirmMove;
 const SEL = 'select[data-act="move"], #xSelMove, [data-pe-mv]';
 document.addEventListener('change', async ev => {
-  const t = ev.target; if(!t || !t.matches || !t.matches(SEL) || !t.value || t.__xmvOk || t.value === '__newx') return;
+  const t = ev.target; if(!t || !t.matches || !t.matches(SEL) || !t.value || t.__xmvOk || t.value === '__newx' || t.value === '__hold') return;
   ev.stopImmediatePropagation(); ev.preventDefault();
   const val = t.value; t.value = '';
   let lines = [];
@@ -22339,6 +22340,43 @@ document.addEventListener('change', async ev => {
   try{ t.dispatchEvent(new Event('change', { bubbles: true })); } finally{ t.__xmvOk = false; }
   setTimeout(() => { const b = document.querySelector('#siteList button.site[data-id="' + n.id + '"]'); if(b){ b.classList.remove('xns-new'); void b.offsetWidth; b.classList.add('xns-new'); } }, 300);
 }, true);
+/* 2026-12-02「移動する時に保留現場っての作って欲しい。そこに一旦移動する。保留現場からどこかに移動したら 保留現場から移動分と表示せずに 保留に行く前の現場を記憶して」
+   ・移す先のいちばん上に「⏸ 保留へ（あとで決める）」。はじめて使うと「保留」の現場ができる（鑑・請求書・印刷には出ない）
+   ・保留の行には「○○から移した」（保留に行く前の現場）が残る。保留から行き先へ移すと、行き先の札も もとの現場の「あと」も 保留に行く前の現場のまま／行き先になる
+   ・もとの現場へもどしたら印は消える */
+function holdSheet(make){
+  let h = S.sheets.find(x => x.hold); if(h || !make) return h || null;
+  h = { id: uid(), name: '保留', code: '', siteName: '保留（あとで行き先を決める）', csvSite: '', kouji: '', inKagami: false, hold: true, memo: '' };
+  S.sheets.push(h); return h;
+}
+X.holdSheet = holdSheet;
+const HOLD_OPT = '<option value="__hold" data-xa="1">⏸ 保留へ（あとで決める）</option>';
+function decoHold(){
+  const cur = sheetById(S.cur);
+  document.querySelectorAll('select[data-act="move"], #xSelMove, [data-pe-mv]').forEach(sel => {
+    if(sel.querySelector('option[value="__hold"]')) return;
+    const fromHold = cur && cur.hold && sel.id === 'xSelMove'; if(fromHold) return;
+    const h = holdSheet(false); if(h){ const o = sel.querySelector('option[value="' + h.id + '"]'); if(o) o.remove(); }
+    const first = sel.querySelector('option'); if(first) first.insertAdjacentHTML('afterend', HOLD_OPT); else sel.insertAdjacentHTML('afterbegin', HOLD_OPT);
+  });
+  document.querySelectorAll('.xsheet').forEach(x => { const hb = x.querySelector('.xsheet-h b'); const ul = x.querySelector('ul.xsl'); if(!hb || !ul || !/移す/.test(hb.textContent) || ul.querySelector('[data-to="__hold"]')) return;
+    const h = holdSheet(false); if(h){ const b = ul.querySelector('[data-to="' + h.id + '"]'); if(b && b.closest('li')) b.closest('li').remove(); }
+    ul.insertAdjacentHTML('afterbegin', '<li><button type="button" data-to="__hold" class="xhold-mi"><span class="xsl-n"><b>⏸ 保留へ</b><small>あとで行き先を決める（請求書には出ない）</small></span></button></li>'); });
+  const h = holdSheet(false);
+  if(h){ if(h.inKagami){ h.inKagami = false; } if(h.movedOut && h.movedOut.length) h.movedOut = [];
+    const b = document.querySelector('#siteList button.site[data-id="' + h.id + '"]'); if(b && !b.classList.contains('xhold')) b.classList.add('xhold');
+    if(S.cur === h.id){ const sb = document.getElementById('siteBody'); if(sb && !sb.querySelector('.xhold-note')){ const n = linesOf(h).length; sb.insertAdjacentHTML('afterbegin', '<div class="xhold-note">⏸ <b>保留</b>：ここの ' + n + ' 行は 請求書・鑑・印刷に出ない。行き先が決まったら、えらんで「ほかの現場へ」で移してね（来た印は 保留に行く前の現場のまま）</div>'); } } }
+}
+let dh = 0; new MutationObserver(() => { clearTimeout(dh); dh = setTimeout(decoHold, 50); }).observe(document.documentElement, { childList: true, subtree: true });
+async function toHold(t, isSheetBtn){
+  const h = holdSheet(true); undoGroup(3500);
+  if(isSheetBtn){ t.dataset.to = h.id; t.__xmvOk = true; try{ t.click(); } finally{ t.__xmvOk = false; } }
+  else { let o = t.querySelector('option[value="' + h.id + '"]'); if(!o){ o = document.createElement('option'); o.value = h.id; o.textContent = h.name; t.appendChild(o); } t.value = h.id; t.__xmvOk = true; try{ t.dispatchEvent(new Event('change', { bubbles: true })); } finally{ t.__xmvOk = false; } }
+  setTimeout(() => { const b = document.querySelector('#siteList button.site[data-id="' + h.id + '"]'); if(b){ b.classList.remove('xns-new'); void b.offsetWidth; b.classList.add('xns-new'); } }, 300);
+  toast('保留へ移した（請求書には出ない。あとで「保留」から行き先へ）', 4000);
+}
+document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.matches || !t.matches('select[data-act="move"], #xSelMove, [data-pe-mv]') || t.value !== '__hold' || t.__xmvOk) return; ev.stopImmediatePropagation(); ev.preventDefault(); t.value = ''; toHold(t, false); }, true);
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('.xsheet [data-to="__hold"]'); if(!b || b.__xmvOk) return; ev.stopImmediatePropagation(); ev.preventDefault(); toHold(b, true); }, true);
 /* スマホの行シート「ほかの現場へ移す」 */
 document.addEventListener('click', async ev => {
   const b = ev.target.closest && ev.target.closest('.xsheet [data-to]'); if(!b || b.__xmvOk) return;
@@ -22353,6 +22391,9 @@ document.addEventListener('click', ev => { const b = ev.target.closest && ev.tar
 const css = document.createElement('style');
 css.textContent =
   '.xmvq{display:grid;gap:8px;min-width:min(420px,80vw)}' +
+  '#siteList button.site.xhold{border-style:dashed!important;background:repeating-linear-gradient(135deg,rgba(120,130,140,.06) 0 10px,transparent 10px 20px)!important}#siteList button.site.xhold::before{content:"⏸ 保留・請求書に出ない";display:block;font-size:10.5px;font-weight:800;color:#6b7680;margin-bottom:2px}' +
+  '.xhold-note{margin:0 0 10px;padding:10px 14px;border-radius:12px;border:1px dashed #9aa5ae;background:rgba(120,130,140,.08);font-size:13px;line-height:1.6;animation:xprIn .3s ease-out}' +
+  '.xhold-mi b{color:#5a6670}' +
   '.xns{display:grid;gap:10px;min-width:min(420px,80vw)}.xns label{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}.xns label>span{font-size:13px;font-weight:700;color:var(--ink2);display:flex;flex-direction:column}.xns label small{font-weight:400;font-size:10.5px;color:var(--ink3)}.xns input{font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}' +
   '@media (max-width:760px){.xns label{grid-template-columns:1fr}}' +
   '#siteList button.site.xns-new{animation:xnsNew 1.6s ease-out}@keyframes xnsNew{0%{box-shadow:0 0 0 4px rgba(227,178,60,.8);transform:scale(1.02)}100%{box-shadow:none;transform:none}}' +
