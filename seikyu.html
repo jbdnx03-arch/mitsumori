@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 14:45-->
+<!--BUILD:2026-12-02 15:05-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2803,6 +2803,9 @@ function untrash(i){
 }
 /* ====== 元に戻す（Ctrl+Z）：保存のたびに前の形を積む。続けて打った分は1回にまとめる ====== */
 let undoStack = [], undoLast = null, undoT = 0, undoEl = null, undoing = false;
+/* 2026-12-02「戻すはちゃんとまとめて戻せるように」：移す・複製・引取など1つの操作のあいだ（保存が何回あっても）は ↶ 1回にまとめる */
+let undoGrp = null;
+function undoGroup(ms){ undoGrp = { until: Date.now() + (ms || 3000), pushed: false }; }
 const undoState = () => JSON.stringify({ lines: S.lines, sheets: S.sheets.map(s => Object.assign({}, s, { prev: null })), cur: S.cur, trash: S.trash || [] });
 function undoReset(){ undoStack = []; undoLast = null; undoT = 0; updUndoBtn(); }
 function undoMark(){
@@ -2812,7 +2815,9 @@ function undoMark(){
   if(now === undoLast) return;
   /* 同じ入れる欄に続けて打っている間は1回にまとめる。ボタンの操作は1回ずつ */
   const t = Date.now(), ae = document.activeElement, typing = ae && ae.matches && ae.matches('input:not([type=checkbox]),textarea') ? ae : null;
-  if(!(typing && typing === undoEl && t - undoT < 4000)){ undoStack.push(undoLast); if(undoStack.length > 40) undoStack.shift(); }
+  const inGrp = !typing && undoGrp && t < undoGrp.until;
+  if(inGrp && undoGrp.pushed){ /* 同じ操作の続き：まとめる */ }
+  else if(!(typing && typing === undoEl && t - undoT < 4000)){ undoStack.push(undoLast); if(undoStack.length > 40) undoStack.shift(); if(inGrp) undoGrp.pushed = true; }
   undoT = t; undoEl = typing; undoLast = now; updUndoBtn();
 }
 function updUndoBtn(){ const b = $('#btnUndo'); if(b){ b.disabled = !undoStack.length; b.title = undoStack.length ? '元に戻す（あと ' + undoStack.length + ' 回）Ctrl+Z' : '元に戻すものはありません'; } }
@@ -3079,7 +3084,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 14:45';
+const BUILD = '2026-12-02 15:05';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8042,6 +8047,7 @@ async function selCopy(toId, made1){
   return doCopy(sh, to, sel, d);
 }
 function doCopy(sh, to, sel, d){
+  try{ if(typeof undoGroup === 'function') undoGroup(3000); }catch(e){}
   try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
   const made = [];
   sel.forEach(l => {
@@ -22204,6 +22210,7 @@ async function partialReturn(id){
   if(!(n > 0) || n > q0){ toast('引き取る数は 1〜' + q0 + ' で入れて', 3000); return; }
   if(!d){ toast('引取日が読めなかった（11/30 のように入れて）', 3000); return; }
   if(l.start && d < l.start){ toast('引取日が今回の期間（' + md(l.start) + '〜）より前になっている', 3500); return; }
+  if(typeof undoGroup === 'function') undoGroup(3000);
   if(typeof undoMark === 'function') try{ undoMark(); }catch(e){}
   const at = S.lines.indexOf(l); let ins = at + 1; const made = [];
   const back = r => { r.retd = d; r.end = d; r.cont = ''; r.days = 0; r.kdays = 0; if(typeof daysFromPeriod === 'function') daysFromPeriod(r); if(!num(r.days)){ const k = Math.round((Date.parse(d) - Date.parse(r.start)) / 864e5) + 1; if(k > 0) r.days = r.kb === '月極' ? Math.min(k, 30) : k; } r.kdays = r.days; calcLine(r); };
@@ -22257,6 +22264,63 @@ css.textContent =
   '#siteBody tr.xpr-new td{animation:xprRow 1.6s ease-out}@keyframes xprRow{0%{background:rgba(227,178,60,.55)}100%{background:transparent}}' +
   '@media (max-width:760px){.xpr label{grid-template-columns:1fr}}' +
   '@media print{.xpr-b{display:none!important}}';
+document.head.appendChild(css);
+})();
+</script>
+<script>
+/* ==================================================================
+   2026-12-02「項目を別の現場に移動するとき、別の現場名押したときに（メモの）納入であってますか？みたいな感じで聞いて」
+   ほかの現場へ移す（行の「ほかの現場へ」・選んだ行の「移す先」・赤入れの「ほかの現場へ」・スマホの行シート）で、
+   先を押したら「○○ へ移すで合ってますか？」と聞く。合っていれば移す。↶ は1回でまとめて戻る
+   ================================================================== */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+const tz = n => yen(n) + '（税抜 ' + yen(Math.round(n / 1.1)) + '）';
+async function confirmMove(lines, toName, toSite, isNew){
+  const from = lines.length ? sheetById(lines[0].sheet) : sheetById(S.cur);
+  const net = lines.reduce((a, l) => a + (l.nb ? 0 : lineAmt(l)), 0);
+  const list = lines.slice(0, 6).map(l => '<li>' + esc(l.name || '（品名なし）') + (num(l.qty) ? '　×' + num(l.qty) + esc(l.unit || '') : '') + '　<small>税込 ' + tz(Math.floor(lineAmt(l) * 1.1)) + '</small></li>').join('') + (lines.length > 6 ? '<li><small>ほか ' + (lines.length - 6) + ' 行</small></li>' : '');
+  const html = '<div class="xmvq"><div class="xmvq-r"><span class="a">' + esc(from ? from.name : '') + '</span><span class="ar">→</span><span class="b">' + esc(toName) + (isNew ? '<em>新しく作る</em>' : '') + '</span></div>' +
+    (toSite ? '<p class="xmvq-s">' + esc(toSite) + '</p>' : '') +
+    (lines.length ? '<ul class="xmvq-l">' + list + '</ul><p class="xmvq-t">' + lines.length + ' 行・税込 ' + tz(Math.floor(net * 1.1)).replace(/^/, '') + '</p>' : '') + '</div>';
+  const v = await askDialog('「' + toName + '」へ移すで合ってますか？', html, [{ t: '合ってる・移す', v: 'ok', primary: true, k: 'Y' }, { t: 'ちがう', v: null, ghost: true, k: 'N' }]);
+  return v === 'ok';
+}
+X.confirmMove = confirmMove;
+const SEL = 'select[data-act="move"], #xSelMove, [data-pe-mv]';
+document.addEventListener('change', async ev => {
+  const t = ev.target; if(!t || !t.matches || !t.matches(SEL) || !t.value || t.__xmvOk) return;
+  ev.stopImmediatePropagation(); ev.preventDefault();
+  const val = t.value; t.value = '';
+  let lines = [];
+  if(t.id === 'xSelMove'){ try{ const sh = sheetById(S.cur); if(sh && S.bulkSel && S.bulkSel.size) lines = linesOf(sh).filter((l, i) => S.bulkSel.has(i + 1)); }catch(e){} }
+  else { const tr = t.closest('tr[data-id]'); const id = tr ? tr.dataset.id : (t.closest('[data-id]') || {}).dataset ? (t.closest('[data-id]') || {}).dataset.id : ''; const l = id && S.lines.find(x => x.id === id); if(l) lines = [l]; }
+  const isNew = val === '__new', to = isNew ? null : sheetById(val);
+  const toName = isNew ? nextSplitName(sheetById(S.cur)) : (to ? to.name : ''), toSite = isNew ? ((sheetById(S.cur) || {}).siteName || '') : (to ? to.siteName || '' : '');
+  if(!(await confirmMove(lines, toName, toSite, isNew))){ toast('移すのをやめた', 1600); return; }
+  undoGroup(3500);
+  t.value = val; t.__xmvOk = true;
+  try{ t.dispatchEvent(new Event('change', { bubbles: true })); } finally{ t.__xmvOk = false; }
+}, true);
+/* スマホの行シート「ほかの現場へ移す」 */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('.xsheet [data-to]'); if(!b || b.__xmvOk) return;
+  const h = b.closest('.xsheet') && b.closest('.xsheet').querySelector('.xsheet-h b'); if(!h || !/移す/.test(h.textContent)) return;
+  ev.stopImmediatePropagation(); ev.preventDefault();
+  const to = sheetById(b.dataset.to); if(!to) return;
+  if(!(await confirmMove([], to.name, to.siteName || '', false))){ toast('移すのをやめた', 1600); return; }
+  undoGroup(3500); b.__xmvOk = true; try{ b.click(); } finally{ b.__xmvOk = false; }
+}, true);
+/* 引取・複製も ↶ 1回で */
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-act="dup"]'); if(b && typeof undoGroup === 'function') undoGroup(2500); }, true);
+const css = document.createElement('style');
+css.textContent =
+  '.xmvq{display:grid;gap:8px;min-width:min(420px,80vw)}' +
+  '.xmvq-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px}.xmvq-r .a{color:var(--ink3);text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}' +
+  '.xmvq-r .ar{font-weight:900;color:#c08a10;animation:xmvqAr 1s ease-in-out infinite}@keyframes xmvqAr{50%{transform:translateX(4px)}}' +
+  '.xmvq-r .b{font-weight:900;font-size:18px;padding:4px 12px;border-radius:10px;background:linear-gradient(180deg,#FFF6DF,#F7E2AA);border:1px solid #E3B23C;color:#5a3d00;animation:xmvqIn .35s cubic-bezier(.2,.9,.3,1.3)}@keyframes xmvqIn{from{transform:scale(.85);opacity:0}}' +
+  '.xmvq-r em{font-style:normal;font-size:10.5px;margin-left:6px;padding:1px 6px;border-radius:999px;background:#E3B23C;color:#2a2108;vertical-align:middle}' +
+  '.xmvq-s{margin:0;color:var(--ink3);font-size:12.5px}.xmvq-l{margin:0;padding:8px 10px 8px 26px;border-radius:10px;background:var(--soft);font-size:13px;line-height:1.7}.xmvq-l small{color:var(--ink3)}.xmvq-t{margin:0;font-size:12.5px;font-weight:700}';
 document.head.appendChild(css);
 })();
 </script>
