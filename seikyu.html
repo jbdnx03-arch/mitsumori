@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-03 02:15-->
+<!--BUILD:2026-12-03 03:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 02:15';
+const BUILD = '2026-12-03 03:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -13014,6 +13014,7 @@ async function quotesAll(force){
   quoteCache = [...m.values()].filter(q => q && q.body && q.kind !== 'tanka' && !q.deleted).sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')));
   return quoteCache;
 }
+window.seikyuExt = window.seikyuExt || {}; Object.assign(window.seikyuExt, { quotesAll, rowsOfQuote });   /* 仕分けボードの単価くらべ */
 /* 控えの見積 → 請求の行 */
 function rowsOfQuote(q){
   let st = null; try{ st = JSON.parse(q.body); }catch(e){}
@@ -22640,7 +22641,7 @@ function ensure(){
     '<div class="xbd-sum" id="xbdSum"></div><button class="xbd-x xbd-u" data-xb="undo" title="元に戻す">↶<kbd>⌘Z</kbd></button><button class="xbd-x" data-xb="close" title="閉じる">✕<kbd>Esc</kbd></button></div>' +
     '<div id="xbdPrev"></div><div class="xbd-mid"><div class="xbd-cols" id="xbdCols"></div><div id="xbdGuide"></div><div id="xbdPaper"></div></div>' +
     '<div class="xbd-bar" id="xbdBar"></div>' +
-    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>J</kbd> ガイド　<kbd>Q</kbd> ひとこと　<kbd>W</kbd> 紙　<kbd>Z</kbd> 時間をもどす　<kbd>?</kbd> ほか　<kbd>E</kbd> メール　<kbd>I</kbd> システム一覧　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
+    '<div class="xbd-keys">←→ 列　↑↓ 行　<kbd>Space</kbd> えらぶ　<kbd>A</kbd> 列を全部　<kbd>U</kbd> 上限　<kbd>F</kbd> 上限に合わせる　<kbd>R</kbd> きりよく　<kbd>D</kbd> 完了　<kbd>/</kbd> 検索　<kbd>G</kbd> 先月どおり　<kbd>T</kbd> メモと照らす　<kbd>O</kbd> 仕上げ　<kbd>K</kbd> おまかせ　<kbd>H</kbd> ちがいだけ　<kbd>Y</kbd> 単価くらべ　<kbd>J</kbd> ガイド　<kbd>Q</kbd> ひとこと　<kbd>W</kbd> 紙　<kbd>Z</kbd> 時間をもどす　<kbd>?</kbd> ほか　<kbd>E</kbd> メール　<kbd>I</kbd> システム一覧　<kbd>P</kbd> プレビュー　<kbd>Esc</kbd> 閉じる</div>';
   document.body.appendChild(R);
   R.addEventListener('click', onClick);
   R.addEventListener('touchstart', lpStart, { passive: true }); R.addEventListener('touchmove', lpMove, { passive: true }); R.addEventListener('touchend', lpEnd, { passive: true });
@@ -22684,7 +22685,7 @@ function lineCard(l, sh){
   return '<div class="xbd-c ' + kbCls(l) + (on ? ' on' : '') + (l.nb ? ' nbl' : '') + '" data-l="' + l.id + '" draggable="true" tabindex="-1">' +
     '<span class="ck">' + (on ? '✓' : '') + '</span>' +
     '<div class="m"><div class="n">' + esc(l.name || '（品名なし）') + '</div>' +
-    '<div class="s">' + [denOfSafe(l) ? '伝' + esc(denOfSafe(l)) : '', qty, per, esc(l.kb || '')].filter(Boolean).join('・') + tags + '</div>' + sgChip(l) + '</div>' +
+    '<div class="s">' + [denOfSafe(l) ? '伝' + esc(denOfSafe(l)) : '', qty, per, esc(l.kb || '')].filter(Boolean).join('・') + tags + diffTag(l) + '</div>' + sgChip(l) + pzChip(l) + '</div>' +
     '<div class="a"><b>' + yen(a) + '</b><small>税込 ' + yen(tz(a)) + '</small></div></div>';
 }
 function denOfSafe(l){ try{ return typeof denOf === 'function' ? String(denOf(l) || '') : String(l.den || ''); }catch(e){ return String(l.den || ''); } }
@@ -22704,7 +22705,7 @@ function colHtml(sh, i){
         '<button data-xb="bill" class="' + (nb ? 'offb' : '') + '">' + (nb ? '請求しない' : '請求する') + '</button>') +
         '<button data-xb="all" title="この列の行を全部えらぶ／やめる">' + (nSel && nSel === ls.filter(l => !l.head).length ? '全部やめる' : '全部') + '<kbd>A</kbd></button>' +
       '</div></header>' +
-    cpChips(sh) + '<div class="xbd-l">' + (ls.length ? sortLs(ls).map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
+    cpChips(sh) + '<div class="xbd-l">' + (DIFF ? (() => { const d = sortLs(ls).filter(l => !l.head && (isNewL(l) || isChgL(l) || PZ.has(l.id) || SG.has(l.id) || MEMO.has(l.id))); return d.length ? d.map(l => lineCard(l, sh)).join('') + '<div class="xbd-e ok">ほか ' + (ls.filter(l => !l.head).length - d.length) + ' 行は先月と同じ</div>' : '<div class="xbd-e ok">✓ 先月とちがう行なし（' + ls.filter(l => !l.head).length + ' 行）</div>'; })() : ls.length ? sortLs(ls).map(l => lineCard(l, sh)).join('') : '<div class="xbd-e">行なし（ここへドラッグで移せる）</div>') + '</div></section>';
 }
 function render(first){
   const R = document.getElementById('xBoard'); if(!R || !B.open) return;
@@ -22729,6 +22730,8 @@ function render(first){
     '<select id="xbdSort" title="行の並べ方">' + SORTS.map(o => '<option value="' + o[0] + '"' + (SORT === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>' +
     '<button data-xb="paper" class="mm' + (paperOn ? ' on' : '') + '">紙<kbd>W</kbd></button>' +
     '<button data-xb="guide" class="mm' + (guideOn ? ' on' : '') + '">ガイド<kbd>J</kbd></button>' +
+    '<button data-xb="auto" class="pr au" title="先月どおりの仕分け・きりよく・まとめて完了を一気に">おまかせ<kbd>K</kbd></button>' +
+    '<button data-xb="diff" class="mm' + (DIFF ? ' on' : '') + '" title="先月とちがう行だけ">ちがいだけ<kbd>H</kbd></button>' +
     '<button data-xb="menu" class="mm" title="ひとこと入力・時間をもどす・訂正版・全得意先 など">⋯<kbd>?</kbd></button>' +
     '<button data-xb="fin" class="pr">仕上げチェック<kbd>O</kbd></button>' +
     '<button data-xb="print" class="pr">プレビュー<kbd>P</kbd></button>';
@@ -23404,13 +23407,93 @@ setInterval(() => { try{
 
 /* ---- まとめ：その他のメニュー（⋯） ---- */
 async function doMenu(){
-  const it = [['Q', 'ひとこと入力', doCmd], ['W', '紙を横に出す／しまう', paperToggle], ['Z', '時間をさかのぼって戻す', doTime], ['X', '訂正版（出した版とのちがい）', doFix], ['L', '全得意先の締め一覧', doAll], ['E', 'メールで出す', doMail], ['I', 'システムに入れる一覧', doSysList], ['J', '締めのガイド', guideToggle], ['T', 'メモと照らす', doMemo], ['O', '仕上げチェック', doFinish]];
+  const it = [['K', 'おまかせ（先月どおり）', doAuto], ['H', '先月とちがう行だけ', diffToggle], ['Y', '単価くらべ（見積・単価表）', doPrice], ['Q', 'ひとこと入力', doCmd], ['W', '紙を横に出す／しまう', paperToggle], ['Z', '時間をさかのぼって戻す', doTime], ['X', '訂正版（出した版とのちがい）', doFix], ['L', '全得意先の締め一覧', doAll], ['E', 'メールで出す', doMail], ['I', 'システムに入れる一覧', doSysList], ['J', '締めのガイド', guideToggle], ['T', 'メモと照らす', doMemo], ['O', '仕上げチェック', doFinish]];
   let pick = null; const onC = ev => { const b = ev.target.closest && ev.target.closest('[data-mn]'); if(!b) return; pick = +b.dataset.mn; const f = document.querySelector('.dlg .dlg-f .btn'); if(f) f.click(); };
   const onK = ev => { if(ev.isComposing) return; const i = it.findIndex(x => x[0] === ev.key.toUpperCase()); if(i >= 0){ ev.preventDefault(); ev.stopPropagation(); pick = i; const f = document.querySelector('.dlg .dlg-f .btn'); if(f) f.click(); } };
   document.addEventListener('click', onC, true); window.addEventListener('keydown', onK, true);
   try{ await askDialog('ほかの道具', '<div class="xbd-pk">' + it.map((x, i) => '<button class="btn" data-mn="' + i + '">' + esc(x[1]) + '<kbd>' + x[0] + '</kbd></button>').join('') + '</div>', [{ t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
   finally{ document.removeEventListener('click', onC, true); window.removeEventListener('keydown', onK, true); }
   if(pick != null) setTimeout(() => it[pick][2](), 60);
+}
+
+/* =====================================================================
+   2026-12-02 夜（楓稀「一気につくって！」「明日は関東建設・沼田資源・村上工業・三同建設・成美興業 全部やる。先月のを参考に、なるべく時間かけずに簡単にできるよう大リニューアルして」）
+   VB5＋XB2 単価くらべ（Y）：web見積で出した見積の単価・web見積でおぼえたこの得意先の単価とちがう行に札 → 押すとその単価に
+   H 先月とちがう行だけ：先月に無かった行（新）・数量／単価が変わった行（変）だけ見せる
+   K おまかせ（先月どおり）：①先月どおりの仕分け ②先月と同じきりよく（先月の値引きのしかた）③注意なし・先月とちがいなしの現場をまとめて完了 → 残りの見る所だけ出す
+   ===================================================================== */
+/* ---- 単価くらべ ---- */
+let PZ = new Map();
+const KCODE = { '日極': 1, '月極': 2, '整備': 3, '配送': 4, '販売': 5, '一式': 6, '修理': 8, '出庫': 10 };
+function mineMap(){
+  const out = new Map(); try{
+    const mk = Object.keys(localStorage).filter(k => /^wq\.mine(\||$)/.test(k)).sort((a, b) => (localStorage.getItem(b) || '').length - (localStorage.getItem(a) || '').length)[0];
+    const MN = mk ? JSON.parse(localStorage.getItem(mk) || '{}') : {}, me = coreCo(S.meta.custName);
+    Object.keys(MN).forEach(nm => { const o = MN[nm] || {}; Object.keys(o.c || {}).forEach(x => { const [c0, k0] = x.split('|'); if(me && coreCo(c0) === me){ const kb = Object.keys(KCODE).find(k => String(KCODE[k]) === String(k0)); if(kb && o.c[x]) out.set(coreItem(nm) + '|' + kb, num(o.c[x])); } }); });
+  }catch(e){} return out;
+}
+async function doPrice(){
+  toast('web見積の見積と、この得意先の単価を照らしてる…', 2000);
+  const me = coreCo(S.meta.custName), qm = new Map();
+  try{ const qs = X.quotesAll ? await X.quotesAll() : [];
+    qs.forEach(q => { const r = X.rowsOfQuote ? X.rowsOfQuote(q) : null; if(!r) return; const c = coreCo(r.info.cust || q.cust || ''); if(!c || !me || !(c.includes(me.slice(0, 4)) || me.includes(c.slice(0, 4)))) return;
+      r.rows.forEach(x => { const v = /日極|月極/.test(x.kb) ? num(x.lu) : num(x.bu); if(!v) return; const k = coreItem(x.name) + '|' + x.kb, o = qm.get(k); if(!o || String(r.info.date || '') > String(o.date || '')) qm.set(k, { v, no: r.info.no, date: r.info.date }); }); });
+  }catch(e){ console.warn(e); }
+  const mm = mineMap(); PZ = new Map(); let n = 0;
+  S.lines.forEach(l => { if(l.head || l.nb || (l.manual && /調整/.test(l.name || ''))) return; const rent = /日極|月極/.test(l.kb || ''), cur = rent ? num(l.lu) : num(l.bu); if(!cur) return;
+    const k = coreItem(l.name) + '|' + l.kb, q = qm.get(k);
+    if(q && q.v !== cur){ PZ.set(l.id, { src: '見積' + (q.no ? ' ' + q.no : ''), v: q.v, cur, rent }); n++; return; }
+    const t = mm.get(k); if(t && t !== cur){ PZ.set(l.id, { src: '単価表（' + S.meta.custName.replace(/株式会社|\s/g, '') + '）', v: t, cur, rent }); n++; } });
+  render(); toast(n ? '単価がちがう行が ' + n + ' 行（¥ の札を押すとその単価にする）' : '見積・単価表とちがう単価の行はなかったよ（見積 ' + qm.size + ' 品・単価表 ' + mm.size + ' 品と照らした）', 4500);
+}
+function pzChip(l){ const p = PZ.get(l.id); if(!p) return ''; return '<button class="xbd-sg pz" data-pz="' + l.id + '">¥ ' + esc(p.src) + ' ' + yen(p.v) + '（今 ' + yen(p.cur) + '）→ そろえる</button>'; }
+function pzApply(id){ const p = PZ.get(id), l = S.lines.find(x => x.id === id); if(!p || !l) return; if(locked(l.sheet)){ toast('完了でロック中の現場', 2500); return; }
+  grp(); if(p.rent) l.lu = p.v; else l.bu = p.v; try{ calcLine(l); }catch(e){} l.luDec = true; PZ.delete(id); refreshMain(); render(); toast('「' + l.name + '」を ' + yen(p.v) + ' にした（↶ でもどせる）', 2500); }
+
+/* ---- 先月とちがう行だけ ---- */
+let DIFF = false;
+const isNewL = l => !l.head && !l.manual && !l.pv && !l.copiedFrom;
+const isChgL = l => { try{ return !!pvDiff(l); }catch(e){ return false; } };
+function diffTag(l){ return isNewL(l) ? '<i class="nw">新</i>' : isChgL(l) ? '<i class="ch" title="' + esc(pvDiff(l)) + '">変</i>' : ''; }
+function diffToggle(){ DIFF = !DIFF; render(); toast(DIFF ? '先月とちがう行だけ出してる（新＝先月に無い・変＝数量／単価が変わった）' : '全部の行にもどした', 2500); }
+
+/* ---- おまかせ（先月どおり） ---- */
+function prevRoundPlan(){
+  const P = S.prev; if(!P || !P.sheets) return [];
+  const out = [];
+  P.sheets.forEach(ps => { const adj = (ps.lines || []).filter(l => l.manual && /調整/.test(l.name || '')); if(!adj.length) return;
+    const tot = num(ps.total); if(!tot) return; const unit = tot % 100000 === 0 ? 100000 : tot % 10000 === 0 ? 10000 : tot % 1000 === 0 ? 1000 : 0; if(!unit) return;
+    const sh = S.sheets.find(s => s.name === ps.name && !s.hold); if(!sh || locked(sh.id)) return;
+    const a0 = linesOf(sh).find(l => l.manual && l.xRound), base = sheetNet(sh) - (a0 ? lineAmt(a0) : 0); const goal = Math.floor(base / unit) * unit;
+    if(!goal || goal === sheetNet(sh)) return; out.push({ sh, unit, goal, base, prevTot: tot }); });
+  return out;
+}
+const cleanSite = s => !s.hold && !s.noBill && s.inKagami && !isDone(s) && !warnOf(s) && !linesOf(s).some(l => !l.nb && (isNewL(l) || isChgL(l))) && !(capOf(s) && sheetNet(s) > capOf(s));
+async function doAuto(){
+  calcSg(); const rp = prevRoundPlan(), cl = sheetsOf().filter(cleanSite), P = prevMap();
+  const sgN = SG.size;
+  const html = '<div class="xbd-auto"><p class="sub">先月（' + esc(S.prev ? (S.prev.label || '') : 'なし') + '）を参考に、決まっている所を一気にやるよ。外したいものは ✓ をはずしてね</p>' +
+    '<label class="' + (sgN ? '' : 'off') + '"><input type="checkbox" data-au="sg"' + (sgN ? ' checked' : ' disabled') + '><b>先月どおりの仕分け</b><span>' + (sgN ? sgN + ' 件（移す・複製・出さない）' : (P ? 'ちがう所はなかった' : '先月の仕分けの記録がまだ無い（今月から貯まる）')) + '</span></label>' +
+    (rp.length ? rp.map((r, i) => '<label><input type="checkbox" data-au="rd' + i + '" checked><b>先月と同じきりよく：' + esc(r.sh.name) + '</b><span>' + yen(r.base) + ' → <em>' + yen(r.goal) + '</em>（値引き ' + yen(r.base - r.goal) + '・先月 ' + yen(r.prevTot) + '）</span></label>').join('') : '<label class="off"><input type="checkbox" disabled><b>先月と同じきりよく</b><span>先月きりよくした現場はなかった</span></label>') +
+    '<label class="' + (cl.length ? '' : 'off') + '"><input type="checkbox" data-au="cl"' + (cl.length ? ' checked' : ' disabled') + '><b>まとめて完了</b><span>' + (cl.length ? cl.length + ' 現場（注意なし・先月とちがう行なし）：' + cl.slice(0, 6).map(s => esc(s.name)).join('・') + (cl.length > 6 ? ' ほか' : '') : 'まとめて完了できる現場はなかった') + '</span></label>' +
+    '<p class="sub">終わったら「先月とちがう行だけ」にして、見る所だけ残すよ</p></div>';
+  const on = new Set(['sg', 'cl'].concat(rp.map((r, i) => 'rd' + i)));
+  const onC = ev => { const t = ev.target; if(!t || !t.dataset || !t.dataset.au) return; if(t.checked) on.add(t.dataset.au); else on.delete(t.dataset.au); };
+  document.addEventListener('change', onC, true);
+  let v; try{ v = await askDialog('おまかせ（先月どおり）', html, [{ t: 'これでやる', v: 'ok', primary: true, k: 'Enter' }, { t: 'やめる', v: null, ghost: true, k: 'Esc' }]); }
+  finally{ document.removeEventListener('change', onC, true); }
+  if(v !== 'ok') return;
+  grp(8000); const done = [];
+  if(on.has('sg') && sgN){ const n = applySg([...SG.keys()], true); if(n) done.push('仕分け ' + n + ' 件'); }
+  rp.forEach((r, i) => { if(!on.has('rd' + i)) return; const sh = r.sh, a0 = linesOf(sh).find(l => l.manual && l.xRound), d = r.goal - (sheetNet(sh) - (a0 ? lineAmt(a0) : 0));
+    if(a0){ a0.bu = d; a0.ba = d; a0.name = '調整値引き'; } else { const tl = linesOf(sh); const at = tl.length ? S.lines.indexOf(tl[tl.length - 1]) + 1 : S.lines.length; S.lines.splice(at, 0, { id: uid(), sheet: sh.id, manual: true, xRound: true, name: '調整値引き', qty: 1, unit: '式', kb: '一式', lu: 0, su: 0, bu: d, la: 0, sa: 0, ba: d, days: 0, sdays: 0, den: '', kanri: '' }); }
+    done.push(sh.name + ' ' + yen(r.goal)); });
+  refreshMain();
+  if(on.has('cl')){ const cl2 = sheetsOf().filter(cleanSite); cl2.forEach(s => { try{ seenToggle(s, true); }catch(e){} }); if(cl2.length) done.push(cl2.length + ' 現場を完了'); try{ save(); }catch(e){} }
+  DIFF = true; render();
+  const left = sheetsOf().filter(s => !s.hold && !s.noBill && s.inKagami && !isDone(s));
+  toast('おまかせ済み：' + (done.join('・') || 'することはなかった') + '。のこり ' + left.length + ' 現場（ちがう行だけ出してる）', 6000);
+  if(left.length){ const i = sheetsOf().indexOf(left[0]); if(i >= 0) focusCol(i, true); }
 }
 
 /* ---------- 操作 ---------- */
@@ -23426,6 +23509,9 @@ function onClick(ev){
     if(a === 'guide') return guideToggle();
     if(a === 'paper') return paperToggle();
     if(a === 'menu') return doMenu();
+    if(a === 'auto') return doAuto();
+    if(a === 'diff') return diffToggle();
+    if(a === 'price') return doPrice();
     if(a === 'guideed') return guideEdit();
     if(a === 'carryx'){ carryMode = false; B.sel.clear(); return render(); }
     if(a === 'carryok'){ const c = cardX(); c.carryOk = c.carryOk || {}; c.carryOk[b.dataset.ck] = 1; cSave(); return render(); }
@@ -23439,6 +23525,7 @@ function onClick(ev){
   }
   const gd = t.closest('[data-gd]'); if(gd){ const c = cardX(), lb = labelOf(); c.guideDone = c.guideDone || {}; const m = c.guideDone[lb] = c.guideDone[lb] || {}; m[gd.dataset.gd] = !m[gd.dataset.gd]; cSave(); return render(); }
   if(carryMode && col){ ev.stopPropagation(); return carryDrop(col); }
+  const pz = t.closest('[data-pz]'); if(pz){ ev.stopPropagation(); return pzApply(pz.dataset.pz); }
   const sg = t.closest('[data-sg]'); if(sg){ ev.stopPropagation(); sg.classList.add('go'); applySg([sg.dataset.sg]); return render(); }
   const c = t.closest('.xbd-c[data-l]'); if(c){ toggle(c.dataset.l, ev.shiftKey); c.classList.add('pop'); render(); }
 }
@@ -23478,6 +23565,9 @@ window.addEventListener('keydown', ev => {
   if(K === 'O'){ stop(); return doFinish(); }
   if(K === 'J'){ stop(); return guideToggle(); }
   if(K === 'Q'){ stop(); return doCmd(); }
+  if(K === 'K'){ stop(); return doAuto(); }
+  if(K === 'H'){ stop(); return diffToggle(); }
+  if(K === 'Y'){ stop(); return doPrice(); }
   if(K === 'W'){ stop(); return paperToggle(); }
   if(K === 'Z'){ stop(); return doTime(); }
   if(K === 'X'){ stop(); return doFix(); }
@@ -23607,6 +23697,11 @@ const css = document.createElement('style'); css.textContent = [
   '.xbd-sys tr.dn td{color:#9AA;text-decoration:line-through}.xbd-sys em.ok{font-style:normal;color:#1E8F55;font-weight:800}.xbd-sys em.ng{font-style:normal;color:#C98512;font-weight:800}.xbd-sys ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}',
   '.xbd-sug{position:fixed;right:18px;bottom:22px;z-index:60;background:linear-gradient(135deg,#0E2F3A,#0B5563);color:#fff;border-radius:14px;padding:12px 40px 12px 16px;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:12.5px;display:flex;flex-direction:column;gap:6px;animation:xbdIn .35s cubic-bezier(.2,.8,.2,1)}.xbd-sug b{font-size:14px}.xbd-sug button{border:0;background:#19A7B5;color:#fff;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer}.xbd-sug kbd{margin-left:6px;opacity:.8}.xbd-sug i{position:absolute;right:12px;top:8px;cursor:pointer;font-style:normal;opacity:.7}',
   '@media (max-width:760px){.xbd-pp{position:fixed;inset:60px 8px 70px;width:auto;z-index:4;margin:0}#xbdSort{display:none}}',
+  '.xbd-sum .au{background:linear-gradient(135deg,#FFD37A,#E0A020)!important;color:#3A2600!important;border:0!important}',
+  '.xbd-c .s i.nw{background:#E5484D;color:#fff}.xbd-c .s i.ch{background:#5B8DEF;color:#fff}.xbd-e.ok{border-color:#B9E5CB;color:#1E8F55;background:#F3FBF6}',
+  '.xbd-sg.pz{border-color:#B07800;background:#FFF3D6;color:#6E4A00}',
+  '.xbd-auto .sub{font-size:12px;color:#667;margin:0 0 10px}.xbd-auto label{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:10px;margin-bottom:6px;background:#F5F8F9;cursor:pointer;transition:background .15s}.xbd-auto label:hover{background:#EAF4F6}.xbd-auto label.off{opacity:.55}',
+  '.xbd-auto label b{display:block;font-size:13px}.xbd-auto label span{display:block;font-size:12px;color:#556;margin-top:2px}.xbd-auto em{font-style:normal;font-weight:800;color:#0B6E7A}.xbd-auto input{margin-top:3px}',
   '.xbd-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:60vh;overflow:auto}.xbd-pk .btn{text-align:left;justify-content:flex-start}',
   '.xbd-rd .cs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.xbd-rd .cs .btn{flex-direction:column;align-items:flex-start}.xbd-rd .cs small{font-size:10px;opacity:.7}.xbd-rd label{display:flex;gap:8px;align-items:center}.xbd-rd input{width:150px;font-size:16px}',
   '@media (max-width:760px){.xbd-keys{display:none}.xbd-col{flex-basis:86vw}.xbd-sum span:not(.dn){display:none}.xbd-t span{display:none}.xbd-h{padding-top:14px}.xbd-cols{scroll-snap-type:x mandatory}#xBoard kbd{display:none}.xbd-bar{flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:6px}.xbd-bar .n{flex:0 0 auto;font-size:11.5px}.xbd-bar .n b{font-size:14px}.xbd-bar button{flex:0 0 auto;padding:8px 11px;font-size:13px}.xbd-bar .hint{font-size:11px}}',
