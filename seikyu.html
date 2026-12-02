@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-01 23:50-->
+<!--BUILD:2026-12-02 09:40-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-01 23:50';
+const BUILD = '2026-12-02 09:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21869,6 +21869,12 @@ function shell(){
   document.body.appendChild(W);
   W.addEventListener('click', ev => {
     if(ev.target === W){ close(); return; }
+    const pgEl = ev.target.closest('.xrq-p');
+    if(pgEl){ /* ページをタップ → 大きく／もとに（スマホで字が小さいとき） */
+      const Bd = W.querySelector('.xrq-b'), r = pgEl.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height, i = pgEl.dataset.i;
+      cur.zoom = cur.zoom > 1.05 ? 1 : 2.2;
+      draw(); setTimeout(() => { const n = Bd.querySelector('.xrq-p[data-i="' + i + '"]'); if(!n) return; Bd.scrollLeft = Math.max(0, n.offsetLeft + n.offsetWidth * fx - Bd.clientWidth / 2); Bd.scrollTop = Math.max(0, n.offsetTop + n.offsetHeight * fy - Bd.clientHeight / 2); }, 30);
+      return; }
     const b = ev.target.closest('[data-rq]'); if(!b) return; ev.stopPropagation();
     const k = b.dataset.rq;
     if(k === 'x') close();
@@ -21907,7 +21913,7 @@ async function draw(top){
   let note = '';
   if(!pages.length){ pages = Array.from({ length: cur.doc.numPages }, (_, i) => i + 1); note = '<div class="xrq-msg">本物にこの現場（' + esc(cur.code) + '）のページが見つからなかったので、全部のページを出している</div>'; }
   const w = Math.min(Bd.clientWidth - 24, 1400) * cur.zoom;
-  Bd.innerHTML = note + pages.map(i => '<div class="xrq-p" data-i="' + i + '" style="width:' + w + 'px;height:' + (w * 0.707) + 'px"><span class="xrq-pn">' + i + ' / ' + cur.doc.numPages + '</span></div>').join('');
+  Bd.innerHTML = note + pages.map(i => '<div class="xrq-p" data-i="' + i + '" style="width:' + w + 'px;height:' + (w * 0.707) + 'px"><span class="xrq-pn">' + i + ' / ' + cur.doc.numPages + (cur.zoom > 1.05 ? '　タップでもとの大きさ' : '　タップで大きく') + '</span></div>').join('');
   if(top) Bd.scrollTop = 0;
   let k = 0;
   for(const d of Bd.querySelectorAll('.xrq-p')){
@@ -21947,6 +21953,10 @@ function deco(){
     let c = b.querySelector('.xrqb'); if(!has || !code){ if(c) c.remove(); return; }
     if(!c){ const t = b.querySelector('.b') || b; t.insertAdjacentHTML('beforeend', chip(code)); }
   });
+  /* スマホ：上の ‹ 現場名 › の帯にも（2026-12-02「iPhoneで本物pdfみれない？」） */
+  document.querySelectorAll('.xmsite').forEach(h => { let c = h.querySelector('.xms-rq');
+    if(!has){ if(c) c.remove(); return; }
+    if(!c){ const nx = h.querySelector('[data-ms="1"]'); if(nx) nx.insertAdjacentHTML('beforebegin', '<span class="xrqb xms-rq" role="button" tabindex="0" data-rqc="" title="この現場の本物の請求書PDFを見る">本物</span>'); } });
   /* 現場の画面の上 */
   const pv = document.getElementById('btnSitePv');
   if(pv){ let h = document.getElementById('xRqSite'); const code = codeOf(S.cur);
@@ -21975,7 +21985,7 @@ document.addEventListener('click', ev => {
   if(t.matches('[data-rqs]')){ sideReal(true); return; }
   if(t.matches('[data-rqo]')){ sideReal(false); return; }
   if(t.id === 'xRqSite'){ if(pvOpen()) sideReal(true); else open(codeOf(S.cur)); return; }
-  const code = t.dataset.rqc;
+  const code = t.dataset.rqc || codeOf(S.cur);
   if(t.closest('#xPvToc')){ const a = t.closest('a[data-tg]'); if(a) a.click(); setTimeout(() => sideReal(true), 120); return; }
   open(code);
 }, true);
@@ -22012,13 +22022,14 @@ css.textContent =
   '.xrq-h button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-size:13px;cursor:pointer;display:inline-flex;gap:5px;align-items:center}.xrq-h button:hover{background:rgba(255,255,255,.22)}' +
   '.xrq-h kbd{font-size:10px;opacity:.75;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 4px}' +
   '.xrq-b{flex:1;overflow:auto;padding:16px 12px 30px;-webkit-overflow-scrolling:touch}' +
-  '.xrq-p{position:relative;margin:22px auto 14px;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.45);border-radius:2px}.xrq-p canvas{display:block;animation:xrqIn .35s ease-out both}' +
+  '.xrq-p{position:relative;margin:22px auto 14px;cursor:zoom-in;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.45);border-radius:2px}.xrq-p canvas{display:block;animation:xrqIn .35s ease-out both}' +
   '@keyframes xrqIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}' +
   '.xrq-pn{position:absolute;left:0;top:-18px;font-size:11px;color:#cfd8da}' +
   '.xrq-msg{background:#fff8e6;color:#5a4a1a;border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.7;max-width:640px;margin:10px auto}' +
   '.xrq-spin{display:inline-block;width:14px;height:14px;border:2px solid #E3B23C;border-top-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:xrqSp .8s linear infinite}@keyframes xrqSp{to{transform:rotate(360deg)}}' +
   '#xRealSide{animation:xrqSide .28s ease-out}@keyframes xrqSide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}' +
-  '@media (max-width:760px){#xRq .xrq-c{width:100vw;height:94vh}.xrq-h kbd{display:none}}' +
+  '.xmsite .xms-rq{margin:0;align-self:center;flex:0 0 auto;flex-direction:column;gap:2px;padding:7px 9px;border-radius:12px;font-size:11px;line-height:1}.xmsite .xms-rq::before{width:11px;height:13px}' +
+  '@media (max-width:760px){#xRq .xrq-c{width:100vw;height:94vh;border-radius:16px 16px 0 0}.xrq-h{padding:6px 8px 8px}.xrq-h kbd{display:none}.xrq-h [data-rq="-"],.xrq-h [data-rq="+"]{display:none}.xrq-b{padding:12px 6px 30px}.xrq-t{max-width:42vw}}' +
   '@media print{#xRq,.xrqb,#xRqSite{display:none!important}}';
 document.head.appendChild(css);
 })();
