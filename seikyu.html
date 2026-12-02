@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 10:25-->
+<!--BUILD:2026-12-02 10:45-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 10:25';
+const BUILD = '2026-12-02 10:45';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21866,7 +21866,8 @@ function shell(){
   W.innerHTML = '<div class="xrq-c" role="dialog" aria-label="本物の請求書"><div class="xrq-grip"></div><div class="xrq-h"><b>本物</b><span class="xrq-t"></span><span class="sp"></span>' +
     '<button type="button" data-rq="prev" title="前の現場">‹<kbd>←</kbd></button><button type="button" data-rq="next" title="次の現場">›<kbd>→</kbd></button>' +
     '<button type="button" data-rq="pdf1" class="xrq-dl" title="この現場の本物だけをPDFでもらう">この現場PDF</button><button type="button" data-rq="pdfa" class="xrq-dl" title="本物まるごと（全部の現場）をPDFでもらう">全体PDF</button>' +
-    '<button type="button" data-rq="-" title="小さく">−</button><button type="button" data-rq="+" title="大きく">＋</button><button type="button" data-rq="x" title="閉じる">閉じる<kbd>Esc</kbd></button></div><div class="xrq-b"></div></div>';
+    '<button type="button" data-rq="-" title="小さく">−</button><button type="button" data-rq="+" title="大きく">＋</button><button type="button" data-rq="x" title="閉じる">閉じる<kbd>Esc</kbd></button></div><div class="xrq-b"></div>' +
+    '<div class="xrq-f"><button type="button" data-rq="pdf1" class="xrq-dl">この現場をPDF</button><button type="button" data-rq="pdfa" class="xrq-dl">全体をPDF</button><button type="button" data-rq="x" class="xrq-fx">閉じる</button></div></div>';
   document.body.appendChild(W);
   W.addEventListener('click', ev => {
     if(ev.target === W){ close(); return; }
@@ -22079,7 +22080,12 @@ css.textContent =
   '.xrq-spin{display:inline-block;width:14px;height:14px;border:2px solid #E3B23C;border-top-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-2px;animation:xrqSp .8s linear infinite}@keyframes xrqSp{to{transform:rotate(360deg)}}' +
   '#xRealSide{animation:xrqSide .28s ease-out}@keyframes xrqSide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}' +
   '.xmsite .xms-rq{margin:0;align-self:center;flex:0 0 auto;flex-direction:column;gap:2px;padding:7px 9px;border-radius:12px;font-size:11px;line-height:1}.xmsite .xms-rq::before{width:11px;height:13px}' +
-  '@media (max-width:760px){#xRq .xrq-c{width:100vw;height:94vh;border-radius:16px 16px 0 0}.xrq-h{padding:6px 8px 8px}.xrq-h kbd{display:none}.xrq-h [data-rq="-"],.xrq-h [data-rq="+"]{display:none}.xrq-b{padding:12px 6px 30px}.xrq-t{max-width:42vw}}' +
+  '.xrq-f{display:none}' +
+  /* 2026-12-02「どこでpdf取得できるの？？」：スマホは上の帯が画面の外に出ていたので、高さを見える範囲にして、PDFのボタンを下にも大きく出す */
+  '@media (max-width:760px){#xRq .xrq-c{width:100vw;height:calc(100dvh - env(safe-area-inset-top) - 10px);max-height:calc(100vh - 20px);border-radius:16px 16px 0 0}.xrq-h .xrq-dl{display:none}' +
+  '.xrq-f{display:flex;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#1f282b;border-top:1px solid rgba(227,178,60,.45);animation:xrqIn .35s ease-out both}' +
+  '.xrq-f button{flex:1;min-height:48px;border-radius:12px;font-size:15px;font-weight:800;border:1px solid #E3B23C;cursor:pointer}.xrq-f .xrq-dl{background:linear-gradient(180deg,#F7DFA2,#E3B23C);color:#2a2108}.xrq-f .xrq-dl.busy{opacity:.6;animation:xrqPop .8s ease-in-out infinite}.xrq-f .xrq-fx{flex:0 0 auto;padding:0 16px;background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}' +
+  '}@media (max-width:760px){.xrq-h{padding:6px 8px 8px}.xrq-h kbd{display:none}.xrq-h [data-rq="-"],.xrq-h [data-rq="+"]{display:none}.xrq-b{padding:12px 6px 30px}.xrq-t{max-width:42vw}}' +
   '@media print{#xRq,.xrqb,#xRqSite{display:none!important}}';
 document.head.appendChild(css);
 })();
