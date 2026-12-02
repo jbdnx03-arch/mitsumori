@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 09:55-->
+<!--BUILD:2026-12-02 10:25-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 09:55';
+const BUILD = '2026-12-02 10:25';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21999,6 +21999,25 @@ function deco(){
   if(toc && has) toc.querySelectorAll('a[data-tg]').forEach(a => { if(a.querySelector('.xrqb')) return; const code = codeOf(a.dataset.tg); if(code) a.insertAdjacentHTML('beforeend', chip(code, ' t')); });
 }
 X.realDeco = deco;
+/* 2026-12-02「見てる現場のとこをpdf取ろうと思ってもずれる（ふじみのを取ろうとしたのに蓮田）」：
+   右の欄の「この現場PDF」は、左の請求書ではなく 右の欄でいま見えている本物のページの現場にする。ボタンにも現場名を出す */
+function sideCode(){
+  const B = document.getElementById('xrsBody'); if(!B) return '';
+  const ps = B.querySelectorAll('.xrs-p'); if(!ps.length){ try{ return X.realCodeNow ? String(X.realCodeNow() || '') : ''; }catch(e){ return ''; } }
+  const r = B.getBoundingClientRect(); let best = null, bv = -1;
+  ps.forEach(p => { const q = p.getBoundingClientRect(); const v = Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top); if(v > bv){ bv = v; best = p; } });
+  return best && bv > 0 ? String(best.dataset.site || '') : '';
+}
+X.realSideCode = sideCode;
+function sideLabel(){
+  const b = document.querySelector('#xRealSide [data-rqp="1"]'); if(!b) return;
+  const c = sideCode(), nm = c ? nameOf(c) : '';
+  const t = nm ? 'PDF：' + (nm.length > 12 ? nm.slice(0, 12) + '…' : nm) : 'この現場PDF';
+  if(b.textContent !== t){ b.textContent = t; b.title = (nm || 'この現場') + ' の本物だけをPDFでもらう（右の欄でいま見えているページの現場）'; b.classList.remove('xrq-pop'); void b.offsetWidth; b.classList.add('xrq-pop'); }
+}
+let slq = 0;
+document.addEventListener('scroll', ev => { if(!ev.target || ev.target.id !== 'xrsBody') return; clearTimeout(slq); slq = setTimeout(sideLabel, 120); }, true);
+setInterval(() => { const M = document.getElementById('sitePv'); if(M && !M.hidden && M.classList.contains('xside')) sideLabel(); }, 1500);
 let dq = 0; const mo = new MutationObserver(() => { clearTimeout(dq); dq = setTimeout(deco, 40); });
 const startMo = () => { if(document.body){ mo.observe(document.body, { childList: true, subtree: true }); deco(); } else setTimeout(startMo, 200); };
 startMo();
@@ -22012,7 +22031,7 @@ document.addEventListener('click', ev => {
   t.classList.remove('xrq-pop'); void t.offsetWidth; t.classList.add('xrq-pop');
   if(t.matches('[data-rqs]')){ sideReal(true); return; }
   if(t.matches('[data-rqo]')){ sideReal(false); return; }
-  if(t.matches('[data-rqp]')){ let c0 = ''; try{ c0 = X.realCodeNow ? String(X.realCodeNow() || '') : ''; }catch(e){} givePdf(t.dataset.rqp === 'a' ? null : (c0 || codeOf(S.cur)), t); return; }
+  if(t.matches('[data-rqp]')){ givePdf(t.dataset.rqp === 'a' ? null : (sideCode() || codeOf(S.cur)), t); return; }
   if(t.id === 'xRqSite'){ if(pvOpen()) sideReal(true); else open(codeOf(S.cur)); return; }
   const code = t.dataset.rqc || codeOf(S.cur);
   if(t.closest('#xPvToc')){ const a = t.closest('a[data-tg]'); if(a) a.click(); setTimeout(() => sideReal(true), 120); return; }
