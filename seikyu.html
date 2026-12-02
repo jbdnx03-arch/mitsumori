@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD:2026-12-02 11:05-->
+<!--BUILD:2026-12-02 14:30-->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3079,7 +3079,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-02 11:05';
+const BUILD = '2026-12-02 14:30';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22138,6 +22138,119 @@ css.textContent =
   '#xPrDock button.pop{animation:xpdPop .35s ease-out}@keyframes xpdPop{40%{transform:scale(1.1)}}' +
   '@media (max-width:760px){#xPrDock button{min-height:46px;padding:0 14px;font-size:14px}#xPrDock kbd{display:none}}' +
   '@media print{#xPrDock{display:none!important}}';
+document.head.appendChild(css);
+})();
+</script>
+<script>
+/* ==================================================================
+   2026-12-02「鉄板24枚のうち4枚を11/30で引取りにしたい。もちろん引取運賃も入れて43,000円。元々ある項目から引き取るボタン作って」
+   一部を引き取る（返却）：行の「引取」ボタン（PC：行の右のボタン／スマホ：行を押したシート）
+     ① 元の行：数量を 引き取る数 だけ減らす（24 → 20）・継続のまま
+     ② その下に 同じ行を複製：数量＝引き取る数（4）・返却日＝引取日（11/30）・終了＝引取日・日数を計算し直す
+     ③ その下に 返却運賃の行：「返却運賃(品名)」・配送・金額（税抜）・返却日（システムの書き方と同じ）
+   ぜんぶ引き取るとき（数＝今の数量）は、元の行に返却日を入れるだけ（複製しない）
+   ================================================================== */
+(function(){
+const X = window.seikyuExt = window.seikyuExt || {};
+const isRent = l => l && !l.head && (l.kb === '日極' || l.kb === '月極') && num(l.qty) > 0;
+const md = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); return m ? (+m[2]) + '/' + (+m[3]) : String(d || ''); };
+const short = n => String(n || '').replace(/[【\[（(][^】\]）)]*(保証|日)[^】\]）)]*[】\]）)]/g, '').replace(/[\s　]+/g, '').trim();
+function toIso(v, base){
+  v = String(v || '').normalize('NFKC').trim(); if(!v) return '';
+  let m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(v); if(m) return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+  m = /^(\d{1,2})[\/\.月-](\d{1,2})日?$/.exec(v) || /^(\d{1,2})(\d{2})$/.exec(v);
+  if(!m) return '';
+  const y = String(base || S.meta.seikyuDate || new Date().toISOString()).slice(0, 4);
+  return y + '-' + String(m[1]).padStart(2, '0') + '-' + String(m[2]).padStart(2, '0');
+}
+async function partialReturn(id){
+  const l = S.lines.find(x => x.id === id); if(!l) return;
+  if(!isRent(l)){ toast('引取は 日極・月極 のレンタルの行でできます', 2600); return; }
+  const q0 = num(l.qty), endDef = l.end || S.meta.seikyuDate || '';
+  const fname = '返却運賃(' + short(l.name) + ')';
+  const lastAmt = (X.LS && X.LS.get('prLastAmt', '')) || '';
+  const html = '<div class="xpr">' +
+    '<div class="xpr-it"><b>' + esc(l.name) + '</b><small>いま ' + q0 + (l.unit || '') + '・' + esc(l.kb) + '・' + md(l.start) + '〜' + md(l.end) + (l.den ? '・伝票 ' + esc(l.den) : '') + '</small></div>' +
+    '<label><span>引き取る数</span><div class="xpr-r"><input id="xprN" inputmode="numeric" autocomplete="off" placeholder="例：4"><em>' + esc(l.unit || '') + '</em><small id="xprNs"></small></div></label>' +
+    '<label><span>引取日（返却日）</span><div class="xpr-r"><input id="xprD" inputmode="numeric" autocomplete="off" value="' + esc(md(endDef)) + '" placeholder="11/30"></div></label>' +
+    '<label><span>返却運賃（税抜）</span><div class="xpr-r"><input id="xprA" inputmode="numeric" autocomplete="off" value="' + esc(lastAmt) + '" placeholder="例：43000（なしなら空）"><small id="xprAs"></small></div></label>' +
+    '<label><span>運賃の品名</span><div class="xpr-r"><input id="xprF" autocomplete="off" value="' + esc(fname) + '"></div></label>' +
+    '<p class="xpr-how" id="xprHow"></p></div>';
+  let V = {};
+  const rd = () => { const g = i => { const e = document.getElementById(i); return e ? e.value : ''; }; V = { n: g('xprN'), d: g('xprD'), a: g('xprA'), f: g('xprF') }; return V; };
+  const paint = () => { rd(); const n = num(String(V.n).normalize('NFKC')), a = num(String(V.a).normalize('NFKC').replace(/[,円]/g, ''));
+    const ns = document.getElementById('xprNs'), as = document.getElementById('xprAs'), hw = document.getElementById('xprHow'); if(!hw) return;
+    if(ns) ns.textContent = n > 0 && n < q0 ? '→ 残り ' + (q0 - n) + (l.unit || '') + '（継続）' : n === q0 ? '→ ぜんぶ引取' : '';
+    if(as) as.textContent = a > 0 ? '税込 ' + yen(Math.floor(a * 1.1)) : '';
+    const d = toIso(V.d, l.end);
+    hw.innerHTML = n > 0 && n <= q0 && d ? (n < q0 ? '① 元の行 ' + q0 + ' → <b>' + (q0 - n) + '</b>（継続）<br>② 複製 <b>' + n + '</b>' + esc(l.unit || '') + '・<b>' + md(d) + ' 返却</b><br>' : '① 元の行に <b>' + md(d) + ' 返却</b><br>') + (a > 0 ? (n < q0 ? '③' : '②') + ' ' + esc(V.f || fname) + '　<b>' + yen(a) + '</b>（税込 ' + yen(Math.floor(a * 1.1)) + '）' : '運賃の行は足さない') : '引き取る数と引取日を入れて';
+  };
+  const onIn = ev => { if(ev.target && /^xpr/.test(ev.target.id || '')) paint(); };
+  const onClk = ev => { if(ev.target.closest && ev.target.closest('.dlg [data-i]')) rd(); };
+  document.addEventListener('input', onIn, true); document.addEventListener('click', onClk, true);
+  setTimeout(() => { paint(); const n = document.getElementById('xprN'); if(n) n.focus(); }, 60);
+  const kd = ev => { if(ev.key === 'Enter' && ev.target && /^xpr/.test(ev.target.id || '')){ ev.preventDefault(); rd(); const b = document.querySelector('.dlg .btn.primary'); if(b) b.click(); } };
+  document.addEventListener('keydown', kd, true);
+  let v;
+  try{ v = await askDialog('一部を引き取る（返却）', html, [{ t: '引き取る', v: 'ok', primary: true }, { t: 'やめる', v: null, ghost: true }]); }
+  finally{ document.removeEventListener('input', onIn, true); document.removeEventListener('click', onClk, true); document.removeEventListener('keydown', kd, true); }
+  if(v !== 'ok') return;
+  const n = num(String(V.n).normalize('NFKC')), d = toIso(V.d, l.end), a = Math.floor(num(String(V.a).normalize('NFKC').replace(/[,円]/g, '')));
+  if(!(n > 0) || n > q0){ toast('引き取る数は 1〜' + q0 + ' で入れて', 3000); return; }
+  if(!d){ toast('引取日が読めなかった（11/30 のように入れて）', 3000); return; }
+  if(l.start && d < l.start){ toast('引取日が今回の期間（' + md(l.start) + '〜）より前になっている', 3500); return; }
+  if(typeof undoMark === 'function') try{ undoMark(); }catch(e){}
+  const at = S.lines.indexOf(l); let ins = at + 1; const made = [];
+  const back = r => { r.retd = d; r.end = d; r.cont = ''; r.days = 0; r.kdays = 0; if(typeof daysFromPeriod === 'function') daysFromPeriod(r); if(!num(r.days)){ const k = Math.round((Date.parse(d) - Date.parse(r.start)) / 864e5) + 1; if(k > 0) r.days = r.kb === '月極' ? Math.min(k, 30) : k; } r.kdays = r.days; calcLine(r); };
+  if(n < q0){
+    l.qty = q0 - n; calcLine(l); l.edited = true;
+    l.carried = n + (l.unit || '') + ' を ' + md(d) + ' に引取（下の行に分けた）';
+    const c = Object.assign({}, l, { id: uid(), dup: true, manual: !l.sys, qty: n, carried: '', edited: true, ret0: '', prFrom: l.id });
+    if(c.sys) delete c.sys; if(c.key){ c.prKey = c.key; delete c.key; }   /* 複製はCSVと照らさない（システムの金額にも数えない） */
+    c.manual = true;
+    back(c); S.lines.splice(ins++, 0, c); made.push(c.id);
+  } else {
+    back(l); l.edited = true; l.carried = md(d) + ' にぜんぶ引取';
+  }
+  if(a > 0){
+    const f = { id: uid(), sheet: l.sheet, manual: true, name: (V.f || fname).trim() || fname, den: '', kanri: 'W', kashi: '', start: '', end: '', retd: d, cont: '', qty: 1, unit: '', kdays: 0, kyu: 0, days: 0, sdays: 0, kb: '配送', lu: 0, la: 0, su: 0, sa: 0, bu: a, ba: a, prFrom: l.id };
+    calcLine(f); S.lines.splice(ins++, 0, f); made.push(f.id);
+    try{ X.LS && X.LS.set('prLastAmt', String(a)); }catch(e){}
+  }
+  save(); if(typeof undoMark === 'function') try{ undoMark(); }catch(e){}
+  drawSites();
+  setTimeout(() => { [l.id].concat(made).forEach((x, i) => setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + x + '"]'); if(tr){ tr.classList.remove('xpr-new'); void tr.offsetWidth; tr.classList.add('xpr-new'); if(i === 0) tr.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }, i * 160)); }, 60);
+  toast((n < q0 ? short(l.name) + ' ' + q0 + '→' + (q0 - n) + '、' + n + (l.unit || '') + ' を ' + md(d) + ' 返却に分けた' : short(l.name) + ' を ' + md(d) + ' 返却にした') + (a > 0 ? '・返却運賃 ' + yen(a) + '（税込 ' + yen(Math.floor(a * 1.1)) + '）を足した' : '') + '（↶でもどせる）', 6000);
+}
+X.partialReturn = partialReturn;
+/* ボタンを付ける：PCは行の右のボタン、スマホは行のシート */
+function deco(){
+  /* 行の「返却 [継続▾]」のとなりに「引取」 */
+  document.querySelectorAll('#siteBody select.xret[data-xret]').forEach(sel => {
+    const per = sel.parentElement; if(!per || per.querySelector('[data-xpr]')) return; const l = S.lines.find(x => x.id === sel.dataset.xret); if(!isRent(l)) return;
+    per.insertAdjacentHTML('beforeend', '<button type="button" data-xpr="' + l.id + '" class="xpr-b" title="一部（またはぜんぶ）を引き取る：数量を分けて返却日を入れ、返却運賃も足す">引取</button>');
+  });
+  document.querySelectorAll('.xsheet .xls-acts').forEach(a => {
+    if(a.querySelector('[data-xpr]')) return; const ph = a.closest('.xls') && a.closest('.xls').querySelector('[data-ph]'); const id = ph && ph.dataset.ph; const l = id && S.lines.find(x => x.id === id); if(!isRent(l)) return;
+    a.insertAdjacentHTML('afterbegin', '<button type="button" class="btn xpr-b2" data-xpr="' + l.id + '">一部を引き取る</button>');
+  });
+}
+let dq = 0; new MutationObserver(() => { clearTimeout(dq); dq = setTimeout(deco, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-xpr]'); if(!b) return; ev.preventDefault(); ev.stopImmediatePropagation();
+  b.classList.remove('xpr-pop'); void b.offsetWidth; b.classList.add('xpr-pop');
+  const id = b.dataset.xpr; if(b.closest('.xsheet') && X.closeSheet) X.closeSheet(); setTimeout(() => partialReturn(id), b.closest('.xsheet') ? 260 : 0); }, true);
+const css = document.createElement('style');
+css.textContent =
+  '#siteBody .xpr-b{margin-left:4px;padding:1px 7px;border:1px solid rgba(227,178,60,.7);border-radius:999px;font-size:10.5px;font-weight:800;line-height:16px;color:#7a5410;background:linear-gradient(180deg,#FFF6DF,#F7E2AA);cursor:pointer;vertical-align:middle;transition:transform .15s,box-shadow .15s}#siteBody .xpr-b:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(227,178,60,.45)}' +
+  '.xls-acts .xpr-b2{background:linear-gradient(180deg,#FFF3D6,#F7DFA2);color:#7a5410;border-color:#E3B23C;font-weight:800}' +
+  '.xpr-pop{animation:xprPop .35s ease-out}@keyframes xprPop{40%{transform:scale(1.15)}}' +
+  '.xpr{display:grid;gap:10px;min-width:min(420px,80vw)}.xpr-it{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--soft)}.xpr-it small{color:var(--ink3);font-size:12px}' +
+  '.xpr label{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}.xpr label>span{font-size:13px;font-weight:700;color:var(--ink2)}' +
+  '.xpr-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.xpr-r input{flex:1;min-width:7em;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}.xpr-r small{color:#8a5a00;font-weight:700;font-size:12px}.xpr-r em{font-style:normal;color:var(--ink3)}' +
+  '.xpr-how{margin:2px 0 0;padding:10px 12px;border-radius:10px;background:rgba(227,178,60,.12);border:1px dashed rgba(227,178,60,.6);font-size:13px;line-height:1.8;animation:xprIn .3s ease-out}@keyframes xprIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}' +
+  '#siteBody tr.xpr-new td{animation:xprRow 1.6s ease-out}@keyframes xprRow{0%{background:rgba(227,178,60,.55)}100%{background:transparent}}' +
+  '@media (max-width:760px){.xpr label{grid-template-columns:1fr}}' +
+  '@media print{.xpr-b{display:none!important}}';
 document.head.appendChild(css);
 })();
 </script>
