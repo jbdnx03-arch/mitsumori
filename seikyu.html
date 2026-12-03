@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 16:20 -->
+<!--BUILD: 2026-12-03 16:35 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -727,7 +727,7 @@ const XR = (function(){
     const add = (x, y, t, op) => h.push(sysText(x, y, t, op));
     const comma = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const KG = kind === 'k1' || kind === 'k2';
-    const NTXC = [[382.5, 146.0, 20.7, 11.4], [405.4, 145.7, 66.0, 13.7]];   /* 「(10%)」と「消費税額 (10%)」の場所（用紙の上の見出し。帯の色でぬる）。2026-12-03 赤ペン「消費税額 → （非課税）」 */
+    const NTXC = [[383.9, 146.0, 20.4, 11.4], [405.4, 145.7, 66.0, 13.7]];   /* 「(10%)」と「消費税額 (10%)」の場所（用紙の上の見出し。帯の色でぬる）。2026-12-03 赤ペン「消費税額 → （非課税）」 */
     const NTXL = [437.6, 150.6];   /* （非課税）の字の まん中・上 */
   /* 2026-11-05 本物の品名・現場名：長いと字が小さくなる（半角で36字まで 9.96pt・40字まで 9.0pt・それより長いと 8.04pt） */
   const cols = t => Array.from(String(t || '')).reduce((a, ch) => a + (isHalf(ch) ? 1 : 2), 0);
@@ -3143,7 +3143,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 16:20';
+const BUILD = '2026-12-03 16:35';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
