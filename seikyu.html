@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 19:21 -->
+<!--BUILD: 2026-12-03 19:22 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3178,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 19:21';
+const BUILD = '2026-12-03 19:22';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -23444,13 +23444,17 @@ async function doSysList(){
 async function doMail(){
   const c = cardX(); c.mail = c.mail || {};
   const sei = String(c.mail.sei || '').trim(), to = String(c.mail.to || '').trim(), mo = moNum();
-  const subj = c.mail.subj || ('【㈱ワークス】' + mo + '月分 御請求書送付の件');
-  const body = c.mail.body || ('{苗字}さま\n\nいつも大変お世話になっております。\n㈱ワークスの阿久津と申します。\n\n' + '{月}月分の御請求書をお送りいたします。\n添付をご確認ください。\n\n今後ともどうぞよろしくお願いいたします。');
+  /* 2026-12-03 PV2：件名・本文の月が今回の月とちがっていたら直して知らせる（沼田の件：先月の件名のままにしない） */
+  let fixMsg = ''; const fixMo = t => String(t || '').replace(/(\d{1,2})(月(?:分|度))/g, (m0, n, rest) => { if(+n !== +mo){ fixMsg = n + '月 → ' + mo + '月'; return mo + rest; } return m0; });
+  const subj = fixMo(c.mail.subj) || ('【㈱ワークス】' + mo + '月分 御請求書送付の件');
+  const body = fixMo(c.mail.body) || ('{苗字}さま\n\nいつも大変お世話になっております。\n㈱ワークスの阿久津と申します。\n\n' + '{月}月分の御請求書をお送りいたします。\n添付をご確認ください。\n\n今後ともどうぞよろしくお願いいたします。');
   const V = { sei, to, subj, body }; const cap = ev => { const t = ev.target; if(!t || !/^xbdM/.test(t.id || '')) return; V[t.id.slice(4).toLowerCase()] = t.value; const p = document.getElementById('xbdMpv'); if(p) p.textContent = fill(V.body); };
   const fill = b => String(b || '').replace(/\{苗字\}/g, V.sei || '（苗字）').replace(/\{月\}/g, mo);
   document.addEventListener('input', cap, true);
   let v;
   try{ v = await askDialog('メールで出す：' + S.meta.custName, '<div class="xbd-mail">' +
+      (fixMsg ? '<div class="xcsvwarn"><b>件名・本文の月を直した</b>　前の文面が ' + esc(fixMsg) + ' のままだったので、今回の月にした。</div>' : '') +
+      '<div class="xcsvhd" style="margin-bottom:8px">添付する請求書：<b>' + esc(S.meta.custName) + '</b>　' + jdate(S.meta.seikyuDate) + '締め　税込 <b>' + yen(totals().gross) + '</b>（税抜 ' + yen(totals().net) + '）' + (S.real ? '<br><small class="muted">本物（システム）のPDF：' + esc(S.real.file || S.real.name || '') + (S.inputs && S.inputs.real && S.inputs.real.at ? '・入れたのは ' + new Date(S.inputs.real.at).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '') + '</small>' : '') + '</div>' +
       '<label><span>宛先</span><input id="xbdMto" value="' + esc(to) + '" placeholder="メールアドレス"></label>' +
       '<label><span>相手の苗字</span><input id="xbdMsei" value="' + esc(sei) + '" placeholder="例：渡邊"></label>' +
       '<label><span>件名</span><input id="xbdMsubj" value="' + esc(subj) + '"></label>' +
@@ -23459,7 +23463,8 @@ async function doMail(){
       '<p class="sub">① PDFを作る（ダウンロード）→ ② Gmail が開くので PDF を添付して、文面を確かめてから送ってね</p></div>',
       [{ t: '① PDFを作る', v: 'pdf', k: 'D' }, { t: '② Gmailで開く', v: 'gm', primary: true, k: 'G' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
   finally{ document.removeEventListener('input', cap, true); }
-  c.mail = { to: V.to.trim(), sei: V.sei.trim(), subj: V.subj, body: V.body }; cSave();
+  const toTok = t => String(t || '').replace(new RegExp('(^|[^0-9])' + mo + '(月(?:分|度))', 'g'), '$1{月}$2');
+  c.mail = { to: V.to.trim(), sei: V.sei.trim(), subj: toTok(V.subj), body: toTok(V.body) }; cSave();
   if(v === 'pdf'){ close(); setTimeout(() => { try{ window.doPrint(null, { pdf: true }); }catch(e){ console.warn(e); } }, 240); toast('PDFを作ってる。できたら仕分けボードから「メールで出す」→ ② Gmailで開く', 5000); return; }
   if(v === 'gm'){
     const u = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(c.mail.to) + '&bcc=' + encodeURIComponent('f.akutsu@works-rental.co.jp') + '&su=' + encodeURIComponent(fill(V.subj)) + '&body=' + encodeURIComponent(fill(V.body));
@@ -24136,6 +24141,30 @@ setTimeout(async () => { try{
   c.onclick = () => askDialog('この端末の字体', '<p>この端末の Chrome では <b>ＭＳ ゴシック</b> が使えません。PDF・印刷の字が本物の請求書と少しちがいます。</p><p class="muted">Mac：Excel に入っているＭＳ ゴシック（msgothic.ttc）を入れて、Mac を再起動すると使えるようになります。椿に「字体入れて」と言えば入れます。</p>', [{ t: 'わかった', v: null, primary: true }]);
   document.body.appendChild(c);
 }catch(e){} }, 3000);
+
+/* 2026-12-03 PV6：前の請求期間の終わりぎりぎり（5日以内）に貸した手入力の行で、基本料を自動で0にした行があれば、作業を開いたときに1回だけ聞く（月末納入・請求は今月から のことがある） */
+(function(){
+  let busy = false;
+  async function ask(){
+    if(busy || !S.built || !S.meta || !S.meta.seikyuDate || (typeof RO === 'function' && RO())) return;
+    S.ext = S.ext || {}; if(S.ext.pv6Asked) return;
+    const ps = periodStartOf(S.meta.seikyuDate); if(!ps) return;
+    const lim = new Date(Date.parse(ps) - 5 * 864e5).toISOString().slice(0, 10);
+    const ls = S.lines.filter(l => l.noBase && !l.baseOk && l.noBaseWas && l.kashi && String(l.kashi).slice(0, 10) >= lim && String(l.kashi).slice(0, 10) < ps);
+    if(!ls.length) return;
+    busy = true; S.ext.pv6Asked = true;
+    try{
+      window.__pv6 = ls.map(() => true);
+      const v = await askDialog('月末に納入した品の基本料', '<p>前の月の終わりに貸した手入力の行です。基本料は<b>前月に請求済み</b>として0にしてあります。<br>月末ギリギリ納入で<b>請求は今月から</b>の品は、チェックを入れたまま「入れる」を押してね。</p><ul style="list-style:none;padding:0;margin:8px 0">' +
+        ls.map((l, i) => '<li style="margin:4px 0"><label><input type="checkbox" data-pv6="' + i + '" checked> <b>' + esc(l.name) + '</b>　貸出 ' + md(l.kashi) + '　基本料 ' + yen(l.noBaseWas) + '（税込 ' + yen(l.noBaseWas + tax(l.noBaseWas)) + '）× ' + (num(l.qty) || 1) + '　<small class="muted">' + esc((sheetById(l.sheet) || {}).name || '') + '</small></label></li>').join('') + '</ul>',
+        [{ t: 'チェックした品に基本料を入れる', v: 'ok', primary: true, k: 'Y' }, { t: '入れない（前月に請求済み）', v: null, k: 'N' }]);
+      if(v === 'ok'){ let n = 0; ls.forEach((l, i) => { if(window.__pv6[i] === false) return; if(window.seikyuExt && seikyuExt.siteLocked && seikyuExt.siteLocked(l.sheet)) return; l.baseOk = true; delete l.noBase; l.bu = l.noBaseWas; calcLine(l); n++; }); save(); drawSites(); if(n) toast(n + ' 行に基本料を入れた', 3000); }
+      else save();
+    }finally{ busy = false; }
+  }
+  document.addEventListener('change', ev => { const t = ev.target; if(t && t.dataset && t.dataset.pv6 != null && window.__pv6) window.__pv6[+t.dataset.pv6] = t.checked; }, true);
+  const _ds = drawSites; drawSites = function(){ const r = _ds.apply(this, arguments); setTimeout(ask, 900); return r; };
+})();
 </script><!--WQCALC--><script>/* ===== WQCALC 全アプリ共通（2026-12-01）：入力欄で計算 =====
    どの入力欄でも「45,000×3=」「1200*1.1＝」「(30+15)×2=」のように最後に = を打つと、うしろに答えが入る（3桁区切り）。
    メモアプリと同じ動き。数字だけの欄（type=number）は対象外 */
