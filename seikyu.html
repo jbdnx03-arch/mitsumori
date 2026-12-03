@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 19:46 -->
+<!--BUILD: 2026-12-03 19:49 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3178,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 19:46';
+const BUILD = '2026-12-03 19:49';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21399,7 +21399,8 @@ window.WQ_MOTION = { sheets: false, swipe: false };
     var d = el.dataset || {}, k = el.getAttribute('data-mx') || (el.id ? el.id.replace(/\d+/g, '#') : '') || d.f || d.k || d.nf || d.g || d.tf || d.tx || d.co || el.name || el.getAttribute('aria-label') || el.placeholder || '';
     if(!k){ var lb = el.closest && el.closest('label'); if(!lb && el.parentElement) lb = el.parentElement.querySelector('label'); if(lb) k = (lb.textContent || '').trim().slice(0, 20); }
     k = String(k).trim().slice(0, 40);
-    return (el.__mxk = k ? APP + ':' + k : '');
+    /* 2026-12-03 PV11：得意先・現場の欄は、どのアプリで覚えた言葉も同じ候補に（共有） */
+    var g = mxGroup(k); return (el.__mxk = k ? (g || APP + ':' + k) : '');
   }
   function good(v){ v = String(v || '').trim(); return v.length >= 2 && v.length <= 80 && !/^[\d\s,.\-+\/:：~〜()（）円%％年月日時分]+$/.test(v) && !/@.+\./.test(v); }
   function learn(el, extra){
@@ -21415,7 +21416,9 @@ window.WQ_MOTION = { sheets: false, swipe: false };
     lsSet(o);
   }
   function forget(f, v){ var o = db(); delete o[f + '\u0001' + v]; lsSet(o); }
-  function listFor(f){ var o = db(), a = []; for(var k in o){ var e = o[k]; if(e && e.f === f && e.v) a.push(e); } a.sort(function(x, y){ return (y.n || 0) - (x.n || 0) || (y.t || 0) - (x.t || 0); }); return a; }
+  var MXG = [{ g: 'shared:現場', re: /^(genba|f-genba|map-genba|shSiteNm|現場名?|作業所|工事名称?)$/i }, { g: 'shared:得意先', re: /^(cust|f-cust|map-cust|repair-cust|shCust|得意先名?|販売先ユーザー名|販売先|宛名)$/i }];
+  function mxGroup(k){ k = String(k || '').trim(); for(var i = 0; i < MXG.length; i++) if(MXG[i].re.test(k)) return MXG[i].g; return ''; }
+  function listFor(f){ var o = db(), a = [], seen = {}; for(var k in o){ var e = o[k]; if(!e || !e.v) continue; var hit = e.f === f || (f.indexOf('shared:') === 0 && mxGroup(String(e.f || '').split(':').slice(1).join(':')) === f); if(hit){ var z = String(e.v); if(seen[z]){ seen[z].n = (seen[z].n || 0) + (e.n || 0); continue; } seen[z] = e; a.push(e); } } a.sort(function(x, y){ return (y.n || 0) - (x.n || 0) || (y.t || 0) - (x.t || 0); }); return a; }
   function query(el){
     var v = el.value || '';
     if(el.tagName !== 'TEXTAREA') return { q: v.trim(), st: 0, en: v.length };
