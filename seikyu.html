@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 13:30 -->
+<!--BUILD: 2026-12-03 13:50 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3141,7 +3141,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 13:30';
+const BUILD = '2026-12-03 13:50';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8221,6 +8221,7 @@ document.head.appendChild(st);
    請求ナビ Web：「PDFで保存」を、システムから印刷したのと同じくっきりさに（2026-10-30）
    前は紙を写真のように写した画像（約240dpi）だった → 線も字も「本物のPDF（ベクター）」で書く。
    ・本物の書式（システムの請求書）の用紙：システムのPDFから値を消した用紙を、そのままベクターで貼る（sysform_pdf.js）
+     2026-12-03「選んで印刷したら鑑も御請求書になった。現場合計表はどこいった」：鑑（k1）の用紙が「御請求書」の題のままだった → 題を「現場合計表」と【この現場合計表は別紙御請求書の鑑となっています。】に直した（本物の鑑と同じ場所・大きさ）
    ・字：IPAゴシック／Noto明朝（JISの字）を、使った字だけ埋め込む（pdf-g.ttf・pdf-m.ttf）。選べる・さがせる
    ・線・塗り（指定用紙・Excelの書式）：SVGの線をそのまま線で
    ・印鑑・ロゴ：元の画像のまま
@@ -8241,7 +8242,7 @@ async function prep(){
   if(!FG) FG = await bin(['./pdf-g.ttf?z1', './fonts/pdf-g.ttf?z1', './pdf-g.ttf']);
   if(!FM) FM = await bin(['./pdf-m.ttf', './fonts/pdf-m.ttf']);
   if(!FG) throw new Error('PDF用の字（pdf-g.ttf）が読めない');
-  if(!window.SF_PDF){ for(const s of ['./sysform_pdf.js', './fonts/sysform_pdf.js']){ try{ await loadJs(s); if(window.SF_PDF) break; }catch(e){} } }
+  if(!window.SF_PDF){ for(const s of ['./sysform_pdf.js?k1t', './fonts/sysform_pdf.js']){ try{ await loadJs(s); if(window.SF_PDF) break; }catch(e){} } }
 }
 const b64 = s => { const bs = atob(s), u = new Uint8Array(bs.length); for(let i = 0; i < bs.length; i++) u[i] = bs.charCodeAt(i); return u; };
 function col(s){
