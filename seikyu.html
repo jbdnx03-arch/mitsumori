@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 17:33 -->
+<!--BUILD: 2026-12-03 17:34 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2187,7 +2187,7 @@ function onLineInput(ev){
   else if(f === 'bu' && num(t.value) && !l.baseOk && l.manual && !l.head && (l.kb === '日極' || l.kb === '月極') && l.kashi && S.meta && S.meta.seikyuDate && String(l.kashi).slice(0, 10) < periodStartOf(S.meta.seikyuDate)){
     if(ev.type !== 'change') return;
     const v0 = num(t.value);
-    askDialog('この行に基本料を入れる？', '<p>「' + esc(l.name) + '」は貸出が <b>' + md(l.kashi) + '</b>（前の請求期間）なので、ふだんは<b>基本料は前月に請求済み</b>として自動で0にしています。</p><p>今回の請求書に基本料 <b>' + yen(v0) + '</b>（税込 ' + yen(v0 + tax(v0)) + '）× 数量 を入れますか？</p>',
+    askDialog('この行に基本料を入れる？', '<p>「' + esc(l.name) + '」は貸出が <b>' + md(l.kashi) + '</b>（前の請求期間）なので、ふだんは<b>基本料は前月に請求済み</b>として自動で0にしています。</p><p>月末ギリギリに納入して<b>請求は今月から</b>（前月の請求書に載っていない）なら「入れる」。今回の請求書に基本料 <b>' + yen(v0) + '</b>（税込 ' + yen(v0 + tax(v0)) + '）× 数量 を入れます。</p><p class="muted">前月に請求済みなら「入れない」。</p>',
       [{ t: '入れる（この行だけ）', v: 'ok', primary: true, k: 'Y' }, { t: '入れない', v: null, k: 'N' }]).then(v => {
       if(v === 'ok'){ l.baseOk = true; delete l.noBase; l.bu = v0; calcLine(l); if(l.sys) l.edited = true; save(); drawSites(); toast('基本料 ' + yen(l.ba) + ' を入れた（' + l.name + '）', 3000);
         setTimeout(() => { const n = document.querySelector('tr[data-id="' + l.id + '"] [data-f="bu"]'); if(n){ n.classList.remove('xbk-fl'); void n.offsetWidth; n.classList.add('xbk-fl'); } }, 60); }
@@ -3165,7 +3165,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 17:33';
+const BUILD = '2026-12-03 17:34';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
