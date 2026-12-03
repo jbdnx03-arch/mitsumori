@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 15:55 -->
+<!--BUILD: 2026-12-03 16:20 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3143,7 +3143,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 15:55';
+const BUILD = '2026-12-03 16:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8235,12 +8235,51 @@ const SRC_FONTKIT = ['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/f
 const PT = { land: [841.89, 595.28], port: [595.28, 841.89] };
 const SEG = (() => { try{ return new Intl.Segmenter('ja', { granularity: 'grapheme' }); }catch(e){ return null; } })();
 let FG = null, FM = null;
+/* このパソコンのＭＳ ゴシックを読む（Chrome の queryLocalFonts。はじめの1回だけ「フォントの使用を許可」と出る）。TTC（ゴシック・Pゴシック・UI Gothic の束）から MS-Gothic だけを1つの字のファイルにして返す */
+async function localMsGothic(){
+  if(!window.queryLocalFonts) return null;
+  try{ const st = await navigator.permissions.query({ name: 'local-fonts' }); if(st.state === 'denied') return null; }catch(e){}
+  const fs = await window.queryLocalFonts({ postscriptNames: ['MS-Gothic', 'MSGothic'] });
+  const f = fs.find(x => /^MS-?Gothic$/i.test(x.postscriptName)) || fs[0]; if(!f) return null;
+  const buf = await (await f.blob()).arrayBuffer();
+  const dv = new DataView(buf); const tag = String.fromCharCode(dv.getUint8(0), dv.getUint8(1), dv.getUint8(2), dv.getUint8(3));
+  if(tag !== 'ttcf') return buf;
+  const n = dv.getUint32(8);
+  for(let i = 0; i < n; i++){
+    const off = dv.getUint32(12 + i * 4), nt = dv.getUint16(off + 4);
+    const tabs = []; for(let t = 0; t < nt; t++){ const r = off + 12 + t * 16; tabs.push({ tag: dv.getUint32(r), sum: dv.getUint32(r + 4), o: dv.getUint32(r + 8), len: dv.getUint32(r + 12) }); }
+    /* name テーブルで MS-Gothic（ＭＳ ゴシック）をさがす */
+    const nm = tabs.find(t => t.tag === 0x6E616D65); let ps = '';
+    if(nm){ const cnt = dv.getUint16(nm.o + 2), so = nm.o + dv.getUint16(nm.o + 4);
+      for(let k = 0; k < cnt; k++){ const r = nm.o + 6 + k * 12; if(dv.getUint16(r + 6) !== 6) continue; const pid = dv.getUint16(r), ln = dv.getUint16(r + 8), o2 = so + dv.getUint16(r + 10); let t = '';
+        for(let q = 0; q < ln; q += (pid === 3 || pid === 0) ? 2 : 1) t += String.fromCharCode((pid === 3 || pid === 0) ? dv.getUint16(o2 + q) : dv.getUint8(o2 + q)); if(t){ ps = t; break; } } }
+    if(!/^MS-?Gothic$/i.test(ps)) continue;
+    let size = 12 + nt * 16; tabs.forEach(t => { size += (t.len + 3) & ~3; });
+    const out = new ArrayBuffer(size), ov = new DataView(out), u8 = new Uint8Array(out), src = new Uint8Array(buf);
+    for(let k = 0; k < 12; k++) ov.setUint8(k, dv.getUint8(off + k));
+    let p = 12 + nt * 16;
+    tabs.forEach((t, k) => { const r = 12 + k * 16; ov.setUint32(r, t.tag); ov.setUint32(r + 4, t.sum); ov.setUint32(r + 8, p); ov.setUint32(r + 12, t.len); u8.set(src.subarray(t.o, t.o + t.len), p); p += (t.len + 3) & ~3; });
+    return out;
+  }
+  return null;
+}
+window.seikyuExt = window.seikyuExt || {}; window.seikyuExt.localMsGothic = localMsGothic;
+/* PDF・印刷のボタンを押した瞬間に1回だけ「このパソコンの字を使ってよい？」を出す（押した直後でないと Chrome が聞いてくれない） */
+window.addEventListener('click', ev => { try{
+  if(window.__fgMs || !window.queryLocalFonts || window.__lfAsked) return;
+  const b = ev.target && ev.target.closest && ev.target.closest('#btnPdf,#spvPdf,[data-xpd],#xPickPr,.dlg button'); if(!b) return;
+  if(!/PDF|ＰＤＦ|保存|印刷/.test(b.textContent || '')) return;
+  window.__lfAsked = true; window.queryLocalFonts({ postscriptNames: ['MS-Gothic'] }).catch(() => {});
+}catch(e){} }, true);
 async function loadList(list, ok){ if(ok()) return; for(const s of list){ try{ await loadJs(s); if(ok()) return; }catch(e){} } if(!ok()) throw new Error('PDFの部品が読めない'); }
 async function bin(names){ for(const n of names){ try{ const r = await fetch(n, { cache: 'force-cache' }); if(r.ok){ const b = await r.arrayBuffer(); if(b.byteLength > 1000) return b; } }catch(e){} } return null; }
 async function prep(){
   await loadList(SRC_PDFLIB, () => !!window.PDFLib);
   await loadList(SRC_FONTKIT, () => !!window.fontkit);
   /* 2026-11-05「0に線入ってる」：IPAゴシックの 0 は斜め線つき → 0 の斜め線をとった字（WQゴシックZ・IPAフォントの派生。名前を変えてある）。?z1 で古いのを使わない */
+  /* 2026-12-03「字体がやっぱり違う。漢字も数字も」：本物はＭＳ ゴシック（Microsoft の字）。Web に置くことはできないので、
+     このパソコンに入っているＭＳ ゴシック（Windows・Office）を Chrome の「ローカルの字」で読んで、くっきりPDFに使う。なければ今までの字 */
+  if(!window.__fgMs && !window.__noLocalMs){ try{ const ms = await localMsGothic(); if(ms){ FG = ms; window.__fgMs = true; } }catch(e){ console.warn(e); } }
   if(!FG) FG = await bin(['./pdf-g.ttf?z3', './fonts/pdf-g.ttf?z3', './pdf-g.ttf']);
   if(!FM) FM = await bin(['./pdf-m.ttf', './fonts/pdf-m.ttf']);
   if(!FG) throw new Error('PDF用の字（pdf-g.ttf）が読めない');
