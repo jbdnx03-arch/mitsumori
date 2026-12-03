@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 14:02 -->
+<!--BUILD: 2026-12-03 14:29 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3143,7 +3143,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 14:02';
+const BUILD = '2026-12-03 14:29';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -9554,6 +9554,14 @@ document.head.appendChild(st);
    ================================================================== */
 (function(){
 const sg = v => { const z = v > 0 ? '+' : v < 0 ? '−' : '±'; return z + yen(Math.abs(taxIn(v))) + '（税抜 ' + z + yen(Math.abs(v)) + '）'; };
+/* 2026-12-03「システムとの差だけじゃなくて システムいくら この請求書いくら みたいに両方出して」：税込・税抜を両方（税は現場ごと・非課税は0＝紙と同じ足し方） */
+const bothTot = shs => { let wn = 0, wt = 0, sn = 0, st = 0; (shs || []).forEach(sh => { const n = sheetNet(sh), y = sheetSys(sh), nt = typeof isNtx === 'function' && isNtx(sh); wn += n; wt += nt ? 0 : tax(n); sn += y; st += nt ? 0 : tax(y); }); return { wn, wg: wn + wt, sn, sg: sn + st, dn: wn - sn, dg: (wn + wt) - (sn + st) }; };
+const sgG = (g, n) => { const z = g > 0 ? '+' : g < 0 ? '−' : '±', zn = n > 0 ? '+' : n < 0 ? '−' : '±'; return z + yen(Math.abs(g)) + '（税抜 ' + zn + yen(Math.abs(n)) + '）'; };
+const bothHtml = (B, opt) => { opt = opt || {}; const ok = !B.dn && !B.dg;
+  return '<span class="xbt-i" title="システム（CSV・本物）の金額">システム <b>' + yen(B.sg) + '</b><small>（税抜 ' + yen(B.sn) + '）</small></span>' +
+    '<span class="xbt-i" title="この請求書（Web）の金額">この請求書 <b>' + yen(B.wg) + '</b><small>（税抜 ' + yen(B.wn) + '）</small></span>' +
+    '<span class="xbt-i xbt-d' + (ok ? ' ok' : B.dn < 0 ? ' neg' : '') + '">' + (ok ? 'ずれなし ✓' : '差 <b>' + sgG(B.dg, B.dn) + '</b>') + '</span>'; };
+window.seikyuExt.bothTot = bothTot; window.seikyuExt.bothHtml = bothHtml;
 function partsOf(sh){
   const out = [];
   linesOf(sh).forEach(l => {
@@ -9623,9 +9631,10 @@ function afterMark(B, sheets){
     let t = document.getElementById('spvDiff');
     if(!t){ t = document.createElement('button'); t.type = 'button'; t.id = 'spvDiff'; t.className = 'xpvdiff'; const ref = document.getElementById('spvMk') || document.getElementById('spvSk') || document.getElementById('spvSw') || document.getElementById('spvT'); ref.insertAdjacentElement('afterend', t);
       t.addEventListener('click', ev => { ev.stopPropagation(); const one = document.querySelector('#spvBody .xsysd:not(.ok)') || document.querySelector('#spvBody .xsysd'); if(one && !ev.shiftKey){ one.scrollIntoView({ block: 'center', behavior: 'smooth' }); one.classList.remove('xsd-fl'); __raf2(() => one.classList.add('xsd-fl')); } }); }
-    const d = sheets.reduce((a, sh) => a + sheetNet(sh) - sheetSys(sh), 0);
-    t.innerHTML = 'システムとのずれ <b>' + (d ? sg(d) : 'なし ✓') + '</b>'; t.classList.toggle('ok', !d);
-    t.title = 'Web の税抜 − システム（CSV）。押すと請求書の下の内わけへ';
+    const BT = bothTot(sheets), d = BT.dn || BT.dg, h = bothHtml(BT);
+    if(t.__h !== h){ const was = t.__h; t.__h = h; t.innerHTML = h; if(was){ t.classList.remove('xbt-new'); void t.offsetWidth; t.classList.add('xbt-new'); } }
+    t.classList.toggle('ok', !d);
+    t.title = 'システム（CSV・本物）とこの請求書（Web）の金額。差＝この請求書 − システム。押すと請求書の下の内わけへ';
   }
 }
 window.seikyuExt.afterMark = afterMark;
@@ -11783,8 +11792,9 @@ function bar(){
   const sh = curSh(); if(!sh){ g.innerHTML = ''; g.__h = ''; return; }
   const s1 = seenOk2(sh), s2 = doneOk(sh);
   /* 2026-11-01：その現場のシステム（CSV）との差。全現場のときは見ている請求書の現場 */
+  const X3 = window.seikyuExt, BT = X3.bothTot ? X3.bothTot(sh.kag ? S.sheets.filter(s => s.inKagami) : [sh]) : null;
   const d = netOf(sh) - sysOf(sh), dz = d ? '<b style="color:' + (d < 0 ? '#E05252' : '#E0A020') + '">' + yti(d, true) + '</b>' : '<b style="color:#2E8B57">ぴったり ✓</b>';
-  const html = '<small style="opacity:.8;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(sh.name) + '：</small><span style="font-size:12.5px;white-space:nowrap" title="この現場のシステム（CSV）との差（税込・かっこは税抜）">システム差 ' + dz + '</span>' +
+  const html = '<small style="opacity:.8;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(sh.name) + '：</small>' + (BT ? '<span class="xbt" style="font-size:12.5px;white-space:nowrap" title="システム（CSV・本物）とこの請求書（Web）の金額（税込・かっこは税抜）">' + X3.bothHtml(BT) + '</span>' : '<span style="font-size:12.5px;white-space:nowrap" title="この現場のシステム（CSV）との差（税込・かっこは税抜）">システム差 ' + dz + '</span>') +
     /* 2026-11-04「現場ごとの完了・未完了のボタンはどうした？」→ この現場の［未完了｜完了］の2つにして、作業全体の状態とはっきり分ける */
     '<span class="xshseg" title="' + (sh.kag ? '鑑' : 'この現場') + 'だけの完了／未完了（作業全体の状態は右の帯）"><button type="button" class="btn' + (!s2 ? ' on' : '') + '" data-xsh="done" data-to="0" data-sh="' + sh.id + '">未完了</button><button type="button" class="btn' + (s2 ? ' on' : '') + '" data-xsh="done" data-to="1" data-sh="' + sh.id + '">' + (s2 ? '✓ ' : '') + '完了</button></span>';
   if(g.__h !== html){ g.__h = html; g.innerHTML = html; }   /* 2026-11-06 軽く：スクロールのたびに同じ中身を描き直さない */
@@ -22022,7 +22032,7 @@ html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:4px;top:4px;width:94p
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{pointer-events:auto;transform:none}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{opacity:1}
 }
-#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
+#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}.xbt-i{display:inline-block;margin-right:8px;white-space:nowrap}.xbt-i small{opacity:.7;font-size:.9em;margin-left:1px}.xbt-i b{font-variant-numeric:tabular-nums}.xbt-d b{color:#B07A00}.xbt-d.neg b{color:#E05252}.xbt-d.ok{color:#2E8B57;font-weight:700}#xShBar .xbt-i:last-child{margin-right:0}.xpvdiff .xbt-i:last-child{margin-right:0}.xbt-new{animation:xinNew 1.2s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
 </style>
 <script>/* 現場の画面を すっきり：道具の帯に［まとめて変える］［お知らせ・担当］のたたみボタン（2026-12-01） */
 (function(){
