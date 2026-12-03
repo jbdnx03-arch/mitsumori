@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 17:53 -->
+<!--BUILD: 2026-12-03 18:08 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3165,7 +3165,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 17:53';
+const BUILD = '2026-12-03 18:08';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -24051,6 +24051,32 @@ html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx 
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(run,300); }); else setTimeout(run,300);
   setTimeout(run,1500);
   try{ new MutationObserver(function(){ run(); }).observe(R,{attributes:true,attributeFilter:['class']}); }catch(e){}
+})();
+
+/* 2026-12-03「打ち間違えたときに esc 押してもそのまま。これは直してほしい」：
+   現場の画面の欄で Esc を押すと、その欄を押したとき（入れはじめる前）の値にもどす。明細の行は金額も元どおりに計算し直す。候補の窓も同時に閉じる */
+(function(){
+  const SEL = '#siteBody input, #siteBody textarea, #shead input';
+  let snap = null;
+  document.addEventListener('focusin', ev => { const t = ev.target; if(!t || !t.matches || !t.matches(SEL) || t.type === 'checkbox') return;
+    const tr = t.closest('tr[data-id]'), l = tr && S.lines ? S.lines.find(x => x.id === tr.dataset.id) : null;
+    snap = { el: t, v: t.value, id: l ? l.id : '', l: l ? JSON.parse(JSON.stringify(l)) : null }; }, true);
+  document.addEventListener('keydown', ev => {
+    if(ev.key !== 'Escape' || ev.isComposing || ev.keyCode === 229) return;
+    const t = ev.target; if(!t || !snap || snap.el !== t) return;
+    const l = snap.id ? S.lines.find(x => x.id === snap.id) : null;
+    const lineChanged = !!(l && snap.l && JSON.stringify(l) !== JSON.stringify(snap.l));
+    if(t.value === snap.v && !lineChanged) return;
+    if(l && snap.l){ Object.keys(l).forEach(k => { if(!(k in snap.l)) delete l[k]; }); Object.assign(l, JSON.parse(JSON.stringify(snap.l))); }
+    t.value = snap.v;
+    const id = snap.id, f = t.dataset && t.dataset.f; snap = null;
+    try{ save(); }catch(e){}
+    setTimeout(() => { try{ t.blur(); }catch(e){} try{ drawSites(); }catch(e){}
+      const n = id && f ? document.querySelector('#siteBody tr[data-id="' + id + '"] [data-f="' + f + '"]') : null;
+      if(n){ n.classList.remove('xesc-fl'); void n.offsetWidth; n.classList.add('xesc-fl'); } }, 0);
+    toast('打つ前にもどした（Esc）', 1600);
+  }, true);
+  const st = document.createElement('style'); st.textContent = '#siteBody .xesc-fl{animation:xescFl .9s ease-out}@keyframes xescFl{0%{box-shadow:0 0 0 3px rgba(94,200,210,.65);background:rgba(94,200,210,.18)}100%{box-shadow:none}}'; document.head.appendChild(st);
 })();
 </script><!--WQCALC--><script>/* ===== WQCALC 全アプリ共通（2026-12-01）：入力欄で計算 =====
    どの入力欄でも「45,000×3=」「1200*1.1＝」「(30+15)×2=」のように最後に = を打つと、うしろに答えが入る（3桁区切り）。
