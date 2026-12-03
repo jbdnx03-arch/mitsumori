@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 19:43 -->
+<!--BUILD: 2026-12-03 19:46 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3178,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 19:43';
+const BUILD = '2026-12-03 19:46';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -12864,6 +12864,7 @@ async function side(force){
   if(force || loaded.key !== key || !loaded.doc && !loaded.none){
     loaded = { key, doc: null, rec: null, none: false, w: 0 };
     let rec = null; try{ rec = await pdfGet(key); }catch(e){}
+    if(!rec && X.realEnsure){ try{ B.innerHTML = '<p class="muted" style="padding:10px">本物のPDFをクラウドから持ってきています…</p>'; rec = await X.realEnsure(key); }catch(e){} }   /* 2026-12-03 この端末になければクラウドから */
     if(rec){
       B.innerHTML = '<p class="muted" style="padding:10px">本物のPDFを開いています…</p>';
       try{ const L = await window.x3.pdfjs(); const doc = await L.getDocument({ data: new Uint8Array(rec.buf.slice(0)), cMapUrl: window.x3.cmaps(), cMapPacked: true }).promise; loaded.doc = doc; loaded.rec = rec; }
@@ -12896,7 +12897,9 @@ async function drawOv(p){ try{ const pg = await loaded.doc.getPage(p.__ovIdx); c
 X.realOverlay = async () => {
   const M = document.getElementById('sitePv'); if(!M || M.hidden) return;
   if(!M.classList.contains('xside')){ const r = document.getElementById('xRealBtn'); if(r) r.click(); await new Promise(z => setTimeout(z, 900)); }
-  ovOn = !ovOn; ovBtn(); await overlayAll();
+  ovOn = !ovOn; ovBtn();
+  if(ovOn && !loaded.doc){ toast('本物のPDFを開いています…', 15000); try{ await side(true); }catch(e){} for(let i = 0; i < 40 && !loaded.doc && !loaded.none; i++) await new Promise(z => setTimeout(z, 250)); const t0 = document.getElementById('toast'); if(t0) t0.hidden = true; }
+  await overlayAll();
   if(ovOn) toast('赤い線が本物。黒い字と重なっていない所が、本物とちがう所', 4500);
 };
 X.realOverlayRedo = () => { if(ovOn) overlayAll(); };
