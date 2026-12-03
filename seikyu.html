@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 18:08 -->
+<!--BUILD: 2026-12-03 19:21 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -1256,8 +1256,21 @@ function carryTidyMsg(r){ const t = []; if(r.twin) t.push('前月の手直しで
 function noBaseFix(l){
   if(!l || l.baseOk || !l.manual || l.head || !(l.kb === '日極' || l.kb === '月極') || !(num(l.bu) || num(l.ba)) || !l.kashi || typeof S === 'undefined' || !S.meta || !S.meta.seikyuDate) return false;   /* baseOk：楓稀が「この行は基本料を入れる」と決めた行 */
   const ps = periodStartOf(S.meta.seikyuDate); if(!ps || String(l.kashi).slice(0, 10) >= ps) return false;
-  l.bu = 0; l.ba = 0; l.noBase = true; return true;
+  if(num(l.bu)) l.noBaseWas = num(l.bu); l.bu = 0; l.ba = 0; l.noBase = true; return true;
 }
+/* 2026-12-03 PV4：自動で変えたところに札（押すとその場でもどす） */
+function autoTagHtml(l){ if(!l || l.head) return ''; const t = [];
+  if(l.noBase && !l.baseOk && !num(l.bu)) t.push('<button type="button" class="xauto" data-xauto="base" title="前の期間に貸した手入力の行なので、基本料を自動で0にした（前月に請求済みのはず）。押すと基本料をもどす">自動：基本料0' + (l.noBaseWas ? '（' + yen(l.noBaseWas) + '）' : '') + '<i>もどす</i></button>');
+  if(l.autoCont && l.cont === '継続' && !l.retd) t.push('<button type="button" class="xauto" data-xauto="cont" title="終了日が締め日までなので、自動で「継続」にした。押すと返却を空にする">自動：継続<i>外す</i></button>');
+  return t.length ? '<div class="xautos">' + t.join('') + '</div>' : ''; }
+document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-xauto]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
+  const tr = b.closest('tr[data-id]'), l = tr && S.lines.find(x => x.id === tr.dataset.id); if(!l) return;
+  if(typeof RO === 'function' && RO()){ toast('読むだけの作業なので変えられない'); return; }
+  if(window.seikyuExt && seikyuExt.siteLocked && seikyuExt.siteLocked(l.sheet)){ toast('この現場は完了でロック中。直すときは上の「ロックを外す」'); return; }
+  try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
+  if(b.dataset.xauto === 'base'){ l.baseOk = true; delete l.noBase; if(l.noBaseWas) l.bu = l.noBaseWas; calcLine(l); save(); drawSites(); toast(l.noBaseWas ? '基本料 ' + yen(l.ba) + ' をもどした（' + l.name + '）' : '基本料を入れられるようにした。基本料の欄に打ってね', 3000); }
+  else { l.cont = ''; l.retd = ''; l.noCont = true; delete l.autoCont; if('ret' in l) l.ret = ''; save(); drawSites(); toast('「' + l.name + '」の継続を外した', 2500); }
+}, true);
 /* 今回の請求期間の初日（月末締めなら1日、20日締めなら前月21日） */
 function periodStartOf(sd){
   const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(sd || '')); if(!m) return '';
@@ -2106,7 +2119,7 @@ function lineRow(l, i, others){
   const inp = (f, v, w) => '<input class="e" data-f="' + f + '" value="' + esc(v) + '"' + (w ? ' style="width:' + w + 'px"' : '') + ' inputmode="' + (f === 'name' ? 'text' : 'decimal') + '"' + (f === 'start' || f === 'end' ? ' placeholder="月/日" title="10/1・1001 のように入れる。日数と金額は入れ直す"' : f === 'retd' ? ' placeholder="継続" title="返却日。空にすると「継続」"' : f === 'kashi' ? ' placeholder="月/日" title="貸出日"' : '') + '>';
   return '<tr class="' + cls + (S.bulkSel && S.bulkSel.has(i + 1) ? ' bksel' : '') + '" data-id="' + l.id + '"><td class="sub rowno" data-no="' + (i + 1) + '" title="押して選ぶ（Shift で範囲）。選んだ行を まとめて ほかの現場へ・出さない・複製・区分を変える・消す">' + (i + 1) + '</td>' +
     '<td>' + inp('name', l.name) + '<div class="sub">伝票 <input class="e den' + (l.denW != null ? ' chg' : '') + '" data-f="denW" value="' + esc(denOf(l)) + '" placeholder="（出さない）" inputmode="numeric" style="width:64px;font-size:inherit;padding:0 3px" title="紙に出す伝票番号。空にすると紙に出さない。CSVの番号（' + esc(denSys(l) || 'なし') + '）にもどすときは右の ↺">' + (l.denW != null ? '<small style="opacity:.7">（CSVは ' + esc(denSys(l) || 'なし') + '）</small><button type="button" class="xrevw" data-revw="denW" title="CSVの番号にもどす">↺</button>' : '') + '　管理 <input class="e den' + (l.kanW != null ? ' chg' : '') + '" data-f="kanW" value="' + esc(kanOf(l)) + '" placeholder="（出さない）" style="width:96px;font-size:inherit;padding:0 3px" title="紙に出す管理番号。空にすると紙に出さない。CSVの番号（' + esc(kanSys(l) || 'なし') + '）にもどすときは右の ↺">' + (l.kanW != null ? '<small style="opacity:.7">（CSVは ' + esc(kanSys(l) || 'なし') + '）</small><button type="button" class="xrevw" data-revw="kanW" title="CSVの番号にもどす">↺</button>' : '') + (l.shohin && kanSys(l) !== l.shohin ? '　<span style="opacity:.7">商品 ' + esc(l.shohin) + '</span>' : '') + '</div>' + why +
-      lineDecHtml(l) + pvHtml(l) + moSum(l) + '</td>' +
+      lineDecHtml(l) + autoTagHtml(l) + pvHtml(l) + moSum(l) + '</td>' +
     '<td class="sub" style="white-space:nowrap"><span class="per">貸出 ' + inp('kashi', md(l.kashi), 46) + '</span>' + ((l.kb === '日極' || l.kb === '月極' || l.head) ? '<br><span class="per xper">' + inp('start', md(l.start), 46) + '〜' + inp('end', md(l.end), 46) + '</span>' : '') /* 2026-12-03「区分を配送とかに変えたら日付の期間のところはなくそう」 */ + '<br><span class="per">返却 ' + inp('retd', md(l.retd), 46) + (l.cont && !l.retd ? '<small> ' + esc(l.cont) + '</small>' : '') + '</span>' + '</td>' +   /* 2026-12-01「返却日の欄がないよ」：日付のない行（手入力の運賃など）でも返却の欄を出す */
     '<td>' + kbSel + '</td>' +
     '<td class="n">' + inp('qty', l.qty || '', 46) + '<input class="e unit" data-f="unit" value="' + esc(l.unit || '') + '" list="unitList" title="単位（式・台・ケ など）"></td>' +
@@ -3165,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 18:08';
+const BUILD = '2026-12-03 19:21';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -6604,11 +6617,20 @@ drawChecks = function(){
     const head = '<div class="xcsvhd"><b>' + esc(D.meta.custName) + '</b>　<b>' + jdate(D.meta.seikyuDate) + '締め</b><br><small class="muted">' + esc(f.name) + '　' + D.lines.length + ' 行・' + Object.keys(D.sites).length + ' 現場　税抜 ' + yen(D.meta.sysNet) + '</small></div>';
     let v;
     if(w){
-      v = await askDialog('このCSVは「' + esc(D.meta.custName) + '」の ' + jdate(D.meta.seikyuDate) + '締め の分です', head +
+      /* 2026-12-03 PV3・PV15：開いている月とちがう／送付済・完了の作業に入れるときは、はっきり止めて聞く。入れる前の形は控えに残す */
+      const fin = w.status === 'sent' || w.status === 'done';
+      const monthNg = other && String(other.custCode || '').split('-')[0] === String(D.meta.custCode || '').split('-')[0] && other.seikyuDate !== D.meta.seikyuDate;
+      const warn = (monthNg ? '<div class="xcsvwarn"><b>⚠ 月がちがいます</b>　いま開いているのは <b>' + jdate(other.seikyuDate) + '締め</b>。このCSVは <b>' + jdate(D.meta.seikyuDate) + '締め</b> です。入れるファイルをまちがえていませんか？</div>' : '') +
+        (fin ? '<div class="xcsvwarn"><b>⚠ この作業は' + (w.status === 'sent' ? '送付済' : '完了') + 'です</b>　更新すると、送った請求書と中身が変わることがあります。入れる前の形は「毎日の控え」に残すので、あとでもどせます。</div>' : '');
+      v = await askDialog('このCSVは「' + esc(D.meta.custName) + '」の ' + jdate(D.meta.seikyuDate) + '締め の分です', head + warn +
         '<p>この得意先・締めの作業が保存してあります（最後に保存 ' + hm(w.savedAt) + '・税抜 ' + yen(w.net || 0) + (w.status === 'sent' ? '・<b style="color:var(--warn)">送付済</b>' : w.status === 'printed' ? '・印刷済' : '') + '）。</p>' +
         '<p><b>今の手直しを残して、このCSVで更新します。いいですか？</b><br><small>手直し・出さない・手で足した行・メモはそのまま。CSVで変わったところだけ入れかえます。</small></p>' +
         (other ? '<p class="muted">いま開いている「' + esc(other.custName) + '　' + jdate(other.seikyuDate) + '締め」は保存して、こちらに切りかえます。</p>' : (S.built && S.workId === id ? '<p class="muted">（いま開いている作業です）</p>' : '')),
-        [{ t:'はい、更新する', v:'upd', primary:true, k:'Y' }, { t:'CSVから作り直す（手直しは消える）', v:'re', k:'R' }, { t:'開くだけ（CSVは使わない）', v:'open', k:'O' }, { t:'あとで', v:null, ghost:true, k:'N' }]);
+        (fin || monthNg) ? [{ t:'開くだけ（CSVは使わない）', v:'open', primary:true, k:'O' }, { t:'それでも更新する', v:'upd', k:'Y' }, { t:'CSVから作り直す（手直しは消える）', v:'re', k:'R' }, { t:'やめる', v:null, ghost:true, k:'N' }]
+          : [{ t:'はい、更新する', v:'upd', primary:true, k:'Y' }, { t:'CSVから作り直す（手直しは消える）', v:'re', k:'R' }, { t:'開くだけ（CSVは使わない）', v:'open', k:'O' }, { t:'あとで', v:null, ghost:true, k:'N' }]);
+      if(v === 'upd' || v === 're'){ try{ const full = await loadWork(x); if(full){ const t = new Date(), hm2 = String(t.getHours()).padStart(2, '0') + String(t.getMinutes()).padStart(2, '0');
+        await new Promise(ok => { const r = indexedDB.open('seikyuNaviBk', 1); r.onupgradeneeded = () => r.result.createObjectStore('bk'); r.onsuccess = () => { const tx = r.result.transaction('bk', 'readwrite'); tx.objectStore('bk').put({ at: t.toISOString(), o: full }, id + '@' + todayIso() + '-取り込み前' + hm2); tx.oncomplete = ok; tx.onerror = ok; }; r.onerror = ok; });
+        setTimeout(() => toast('入れる前の形を「毎日の控え」に残した（もどせる）', 3500), 2500); } }catch(e){ console.warn(e); } }
     }else{
       v = await askDialog('このCSVは「' + esc(D.meta.custName) + '」の ' + jdate(D.meta.seikyuDate) + '締め の分です', head +
         '<p>この得意先・締めの作業はまだありません。</p><p><b>現場ごとに分けて、新しく作ります。いいですか？</b><br><small>前月は、' + (prevData ? '入れてある前月のファイル' : '先月のWeb版の作業（あれば）') + 'から引き継ぎます。</small></p>' +
@@ -8335,6 +8357,8 @@ async function prep(){
      このパソコンに入っているＭＳ ゴシック（Windows・Office）を Chrome の「ローカルの字」で読んで、くっきりPDFに使う。なければ今までの字 */
   if(!window.__fgMs && !window.__noLocalMs){ try{ const ms = await localMsGothic(); if(ms){ FG = ms; window.__fgMs = true; } }catch(e){ console.warn(e); } }
   if(!FG) FG = await bin(['./pdf-g.ttf?z3', './fonts/pdf-g.ttf?z3', './pdf-g.ttf']);
+  /* 2026-12-03 PV13：本物の字（ＭＳ ゴシック）で作れなかったときは知らせる */
+  if(!window.__fgMs && !window.__fontWarned){ window.__fontWarned = true; setTimeout(() => toast('この端末ではＭＳ ゴシックが使えないので、似た字でPDFを作った（本物と字が少しちがう）', 6000), 1200); }
   if(!FM) FM = await bin(['./pdf-m.ttf', './fonts/pdf-m.ttf']);
   if(!FG) throw new Error('PDF用の字（pdf-g.ttf）が読めない');
   if(!window.SF_PDF){ for(const s of ['./sysform_pdf.js?k1u', './fonts/sysform_pdf.js']){ try{ await loadJs(s); if(window.SF_PDF) break; }catch(e){} } }
@@ -15164,7 +15188,7 @@ const day = v => String(v || '').slice(0, 10);
 function autoCont(){
   const sd = day(S.meta && S.meta.seikyuDate); if(!sd) return 0; let n = 0;
   (S.lines || []).forEach(l => { if(!l.head && !rent(l) && l.manual && (day(l.start) || day(l.end) || (String(l.cont || '').trim() && !day(l.retd)))){ l.start = ''; l.end = ''; if(!day(l.retd)){ l.cont = ''; if('ret' in l) l.ret = ''; } }   /* 2026-12-03 手で足した配送・販売などの行に残っていた期間・継続は消す */
-    if(l.head || !rent(l) || !day(l.start) || !day(l.end)) return; if(day(l.retd) || String(l.cont || '').trim() || l.noCont) return; if(day(l.end) >= sd){ l.cont = '継続'; if('ret' in l) l.ret = '継続'; n++; } });
+    if(l.head || !rent(l) || !day(l.start) || !day(l.end)) return; if(day(l.retd) || String(l.cont || '').trim() || l.noCont) return; if(day(l.end) >= sd){ l.cont = '継続'; l.autoCont = true; if('ret' in l) l.ret = '継続'; n++; } });
   return n;
 }
 const _sv = save; save = function(){ try{ if(S.built) autoCont(); }catch(e){} return _sv.apply(this, arguments); };
@@ -15192,7 +15216,7 @@ document.addEventListener('change', ev => {
   if(typeof RO === 'function' && RO()){ toast('読むだけの作業なので変えられない'); return; }
   try{ if(typeof undoMark === 'function') undoMark(); }catch(e){}
   if(s.value === 'n'){ l.retd = ''; l.cont = ''; l.noCont = true; if('ret' in l) l.ret = ''; save(); drawSites(); toast('「' + l.name + '」の返却を空にした（継続も出さない）', 2500); return; }
-  if(s.value === 'c'){ l.noCont = false; l.retd = ''; l.cont = '継続'; if('ret' in l) l.ret = '継続'; save(); drawSites(); toast('「' + l.name + '」を継続にした', 2200); }
+  if(s.value === 'c'){ l.noCont = false; delete l.autoCont; l.retd = ''; l.cont = '継続'; if('ret' in l) l.ret = '継続'; save(); drawSites(); toast('「' + l.name + '」を継続にした', 2200); }
   else {
     const to = day(l.end) || day(S.meta && S.meta.seikyuDate);
     l.retd = to; l.cont = ''; if('ret' in l) l.ret = to; save(); drawSites();
@@ -22092,7 +22116,7 @@ html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:4px;top:4px;width:94p
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{pointer-events:auto;transform:none}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{opacity:1}
 }
-#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}/* 2026-12-03「右の金額が欠ける」「基本料のとこ切れてる」：表を横にはみ出さずに入るように、単価の欄を少し細く・金額の列は折り返さない */#siteBody table.ln input.e[data-f="lu"],#siteBody table.ln input.e[data-f="su"],#siteBody table.ln input.e[data-f="bu"]{width:66px!important}#siteBody table.ln input.e[data-f="days"],#siteBody table.ln input.e[data-f="sdays"]{width:36px!important}#siteBody table.ln td.xamt{min-width:76px;white-space:nowrap}#siteBody table.ln thead th{font-size:11px;padding-left:4px!important;padding-right:4px!important;letter-spacing:-.02em}#siteBody table.ln tbody td.n{padding-left:3px!important;padding-right:3px!important}#siteBody table.ln input.e[data-f="start"],#siteBody table.ln input.e[data-f="end"],#siteBody table.ln input.e[data-f="kashi"],#siteBody table.ln input.e[data-f="retd"]{width:42px!important}#siteBody table.ln input.e[data-f="qty"]{width:40px!important}#siteBody table.ln td:nth-child(2){max-width:170px}#siteBody table.ln td:nth-child(2) input.e[data-f="name"]{width:100%;min-width:0;box-sizing:border-box}#siteBody input.xbk-fl{animation:xbkFl 1.4s ease-out}.xsb-bk{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(94,200,210,.10);box-shadow:inset 0 0 0 1px rgba(94,200,210,.35);font-size:12.5px}.xsb-bk>b{flex-basis:100%;font-size:12.5px}.xsb-bk label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.xsb-bk input.bkd{width:76px}.xsb-bk kbd{font:600 10px ui-monospace,monospace;opacity:.7;margin-left:4px}.xsb-bk.xin{animation:xsbBkIn .28s cubic-bezier(.2,.8,.2,1)}#siteBody tr.xbk-fl>td{animation:xbkFl 1.4s ease-out}@keyframes xbkFl{0%{background:rgba(255,200,60,.45)}100%{background:transparent}}@keyframes xsbBkIn{0%{opacity:0;transform:translateY(-6px) scale(.98)}100%{opacity:1;transform:none}}#xPvToc a.xren .t{animation:xRenFl 1.6s ease-out}@keyframes xRenFl{0%{background:rgba(255,200,60,.6);border-radius:4px}100%{background:transparent}}.xbt-i{display:inline-block;margin-right:8px;white-space:nowrap}.xbt-i small{opacity:.7;font-size:.9em;margin-left:1px}.xbt-i b{font-variant-numeric:tabular-nums}.xbt-d b{color:#B07A00}.xbt-d.neg b{color:#E05252}.xbt-d.ok{color:#2E8B57;font-weight:700}#xShBar .xbt-i:last-child{margin-right:0}.xpvdiff .xbt-i:last-child{margin-right:0}.xbt-new{animation:xinNew 1.2s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
+#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}#xEnvChip{position:fixed;left:10px;bottom:34px;z-index:50;border:0;border-radius:999px;padding:3px 10px;font:700 11px/1.5 system-ui,sans-serif;background:#FFF1CC;color:#7A4F00;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;animation:xsbBkIn .4s ease-out}@media print{#xEnvChip{display:none}}.xautos{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.xauto{border:0;border-radius:999px;padding:1px 8px;font:700 10.5px/1.6 system-ui,sans-serif;background:rgba(120,90,220,.12);color:#5B3FB8;cursor:pointer;animation:xsbBkIn .3s ease-out}.xauto i{font-style:normal;margin-left:6px;text-decoration:underline}.xauto:hover{background:rgba(120,90,220,.22)}.xcsvwarn{margin:10px 0;padding:10px 12px;border-radius:10px;background:#FFF4D6;color:#5A4500;border:1px solid #E8C25A;font-size:13px;line-height:1.55;animation:xsbBkIn .3s ease-out}.xcsvwarn b:first-child{color:#B05A00}/* 2026-12-03「右の金額が欠ける」「基本料のとこ切れてる」：表を横にはみ出さずに入るように、単価の欄を少し細く・金額の列は折り返さない */#siteBody table.ln input.e[data-f="lu"],#siteBody table.ln input.e[data-f="su"],#siteBody table.ln input.e[data-f="bu"]{width:66px!important}#siteBody table.ln input.e[data-f="days"],#siteBody table.ln input.e[data-f="sdays"]{width:36px!important}#siteBody table.ln td.xamt{min-width:76px;white-space:nowrap}#siteBody table.ln thead th{font-size:11px;padding-left:4px!important;padding-right:4px!important;letter-spacing:-.02em}#siteBody table.ln tbody td.n{padding-left:3px!important;padding-right:3px!important}#siteBody table.ln input.e[data-f="start"],#siteBody table.ln input.e[data-f="end"],#siteBody table.ln input.e[data-f="kashi"],#siteBody table.ln input.e[data-f="retd"]{width:42px!important}#siteBody table.ln input.e[data-f="qty"]{width:40px!important}#siteBody table.ln td:nth-child(2){max-width:170px}#siteBody table.ln td:nth-child(2) input.e[data-f="name"]{width:100%;min-width:0;box-sizing:border-box}#siteBody input.xbk-fl{animation:xbkFl 1.4s ease-out}.xsb-bk{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(94,200,210,.10);box-shadow:inset 0 0 0 1px rgba(94,200,210,.35);font-size:12.5px}.xsb-bk>b{flex-basis:100%;font-size:12.5px}.xsb-bk label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.xsb-bk input.bkd{width:76px}.xsb-bk kbd{font:600 10px ui-monospace,monospace;opacity:.7;margin-left:4px}.xsb-bk.xin{animation:xsbBkIn .28s cubic-bezier(.2,.8,.2,1)}#siteBody tr.xbk-fl>td{animation:xbkFl 1.4s ease-out}@keyframes xbkFl{0%{background:rgba(255,200,60,.45)}100%{background:transparent}}@keyframes xsbBkIn{0%{opacity:0;transform:translateY(-6px) scale(.98)}100%{opacity:1;transform:none}}#xPvToc a.xren .t{animation:xRenFl 1.6s ease-out}@keyframes xRenFl{0%{background:rgba(255,200,60,.6);border-radius:4px}100%{background:transparent}}.xbt-i{display:inline-block;margin-right:8px;white-space:nowrap}.xbt-i small{opacity:.7;font-size:.9em;margin-left:1px}.xbt-i b{font-variant-numeric:tabular-nums}.xbt-d b{color:#B07A00}.xbt-d.neg b{color:#E05252}.xbt-d.ok{color:#2E8B57;font-weight:700}#xShBar .xbt-i:last-child{margin-right:0}.xpvdiff .xbt-i:last-child{margin-right:0}.xbt-new{animation:xinNew 1.2s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
 </style>
 <script>/* 現場の画面を すっきり：道具の帯に［まとめて変える］［お知らせ・担当］のたたみボタン（2026-12-01） */
 (function(){
@@ -23296,6 +23320,12 @@ async function doFinish(){
   ks.forEach(s => { const a = linesOf(s).filter(l => l.manual && /調整/.test(l.name || '')); if(a.length) add('i', '調整の行 ' + a.map(l => yen(lineAmt(l))).join('・') + '：' + s.name, s); });
   ks.forEach(s => { const n = linesOf(s).filter(l => l.nb && !l.head).length; if(n) add('i', '出さない行 ' + n + ' 行：' + s.name, s); });
   ks.forEach(s => { if(!s.prev) return; const p = num(s.prev.total), n = sheetNet(s); if(p && Math.abs(n - p) / p >= 0.4 && Math.abs(n - p) >= 50000) add('i', '前月と大きくちがう：' + s.name + '（' + yen(p) + ' → ' + yen(n) + '）', s); });
+  /* 2026-12-03 PV8：現場名を直したのに呼び名（目次の名前）が前のまま */
+  ks.forEach(s => { const o = String(s.csvSite || ''), n = String(s.siteName || ''), nm = String(s.name || ''); if(!o || !n || o === n || !nm) return; if(o.indexOf(nm) === 0 && n.indexOf(nm) !== 0) add('w', '呼び名が現場名と合っていない：「' + nm + '」（現場名は「' + n + '」）', s); });
+  /* 2026-12-03 PV14：手で足した行と同じ品がCSVにも入っている（二重請求かも） */
+  { const zn = x => String(x || '').normalize('NFKC').replace(/[\s　]/g, '').replace(/【[^】]*】/g, ''); const ov = (a, b) => !a.start || !b.start || !a.end || !b.end || (a.start <= b.end && b.start <= a.end);
+    ks.forEach(s => { const ls = linesOf(s).filter(l => !l.head && !l.nb), man = ls.filter(l => l.manual && lineAmt(l)), sys = ls.filter(l => l.sys && !l.manual);
+      man.forEach(m => { const hit = sys.find(x => zn(x.name) === zn(m.name) && x.kb === m.kb && ov(x, m)); if(hit) add('w', '二重請求かも：「' + m.name + '」が手入力とCSVの両方にある（' + yen(lineAmt(m)) + '・' + yen(lineAmt(hit)) + '）：' + s.name, s); }); }); }
   if(SG.size) add('i', '先月どおりにしていないおすすめが ' + SG.size + ' 件', null);
   paperCheck().forEach(t => add('w', '紙：' + t, null));
   const net = ks.reduce((a, s) => a + sheetNet(s), 0), nw = rows.filter(r => r.lv === 'w').length;
@@ -23304,14 +23334,32 @@ async function doFinish(){
   let goSh = null; const onC = ev => { const li = ev.target.closest && ev.target.closest('[data-fin]'); if(!li) return; goSh = li.dataset.fin; const b = document.querySelector('.dlg .dlg-f .btn.ghost'); if(b) b.click(); };
   document.addEventListener('click', onC, true);
   let v; try{ v = await askDialog(nw ? '仕上げチェック：あと ' + nw + ' 件' : '仕上げチェック：OK ✓', html, [
-    { t: nw ? 'このまま印刷（鑑＋全現場）' : '印刷（鑑＋全現場）', v: 'pr', primary: !nw, k: 'P' }, { t: '送付状もいっしょに印刷', v: 'cv', k: 'C' }, { t: 'プレビュー・PDF', v: 'pv', k: 'V' }, { t: 'メールで出す', v: 'ml', k: 'E' }, { t: 'システムに入れる一覧', v: 'sy', k: 'I' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
+    { t: nw ? 'このまま印刷（鑑＋全現場）' : '印刷（鑑＋全現場）', v: 'pr', primary: !nw, k: 'P' }, { t: '送付状もいっしょに印刷', v: 'cv', k: 'C' }, { t: 'プレビュー・PDF', v: 'pv', k: 'V' }, { t: 'メールで出す', v: 'ml', k: 'E' }, { t: 'システムに入れる一覧', v: 'sy', k: 'I' }, { t: '📌 今月の手直しをクセメモに残す', v: 'ku', k: 'K' }, { t: '閉じる', v: null, ghost: true, k: 'Esc' }]); }
   finally{ document.removeEventListener('click', onC, true); }
   if(goSh){ const i = sheetsOf().findIndex(s => s.id === goSh); if(i >= 0){ focusCol(i, true); const c = document.querySelector('#xSortBoard .xbd-col[data-i="' + i + '"]'); if(c){ c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } } return; }
+  if(v === 'ku') return kuseFromMonth();
   if(v === 'pv') return doPrint();
   if(v === 'ml') return doMail();
   if(v === 'sy') return doSysList();
   if(v === 'pr' || v === 'cv'){ const h = (v === 'cv' && X.coverHtml ? X.coverHtml() : '') + paperHtml(); close(); setTimeout(() => { try{ doPrintAll(h); }catch(e){ console.warn(e); } }, 240); }
 }
+/* 2026-12-03 PV9：今月の手直し（出さない・基本料を入れた・名前を変えた・調整）を、得意先の「請求のクセ」メモに残す → 来月開いたら上に出る */
+async function kuseFromMonth(){
+  const C = X.card ? X.card() : null; if(!C){ toast('得意先の作業を開いてから'); return; }
+  const m = (String(S.meta.seikyuDate || '').slice(5, 7).replace(/^0/, '') || '?') + '月', out = [], uniq = a => [...new Set(a)];
+  const nb = uniq(S.lines.filter(l => l.nb && l.sys && !l.head).map(l => (l.name || '').trim() + '（' + ((sheetById(l.sheet) || {}).name || '') + '）')); if(nb.length) out.push('出さない：' + nb.slice(0, 8).join('・') + (nb.length > 8 ? ' ほか' + (nb.length - 8) : ''));
+  const bo = uniq(S.lines.filter(l => l.baseOk).map(l => l.name)); if(bo.length) out.push('月末納入で基本料を今月に入れた：' + bo.join('・'));
+  const rn = S.sheets.filter(s => s.csvSite && s.siteName && s.csvSite !== s.siteName).map(s => s.csvSite + ' → ' + s.siteName); if(rn.length) out.push('現場名を変えた：' + rn.join('・'));
+  const ad = S.lines.filter(l => l.manual && /調整|値引/.test(l.name || '') && !l.nb).map(l => ((sheetById(l.sheet) || {}).name || '') + ' ' + yen(lineAmt(l))); if(ad.length) out.push('調整・値引：' + ad.join('・'));
+  if(!out.length){ toast('残すような手直しはなかった'); return; }
+  const txt = '【' + m + '締め】\n・' + out.join('\n・');
+  const v = await askDialog('クセメモに残す', '<p>来月この得意先を開いたとき、上に出ます。直してから残してね。</p><textarea id="xKuseNew" rows="7" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.5;padding:8px;border-radius:10px">' + esc(txt) + '</textarea>', [{ t: '残す', v: 'ok', primary: true, k: 'Y' }, { t: 'やめる', v: null, ghost: true, k: 'N' }]);
+  if(v !== 'ok') return; const ta = document.getElementById('xKuseNew'); const add = (window.__xKuseVal != null ? window.__xKuseVal : (ta ? ta.value : txt)).trim(); window.__xKuseVal = null; if(!add) return;
+  C.kuse = (String(C.kuse || '').trim() ? String(C.kuse).trim() + '\n\n' : '') + add; C.kuseAt = new Date().toISOString();
+  try{ localStorage.setItem('seikyuNaviWeb.cust.' + S.meta.custCode, JSON.stringify(C)); }catch(e){} try{ save(); }catch(e){}
+  toast('📌 クセメモに残した（来月開いたら上に出る）', 3500);
+}
+document.addEventListener('input', ev => { if(ev.target && ev.target.id === 'xKuseNew') window.__xKuseVal = ev.target.value; }, true);
 function doPrintAll(h){ if(typeof window.doPrint === 'function') window.doPrint(h); else if(window.X2 && X2.printRaw) X2.printRaw(h, '請求書'); }
 
 /* =====================================================================
@@ -24078,6 +24126,16 @@ html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx 
   }, true);
   const st = document.createElement('style'); st.textContent = '#siteBody .xesc-fl{animation:xescFl .9s ease-out}@keyframes xescFl{0%{box-shadow:0 0 0 3px rgba(94,200,210,.65);background:rgba(94,200,210,.18)}100%{box-shadow:none}}'; document.head.appendChild(st);
 })();
+
+/* 2026-12-03 PV7：開いたときの環境チェック。この端末にＭＳ ゴシックが無いときは左下に小さく出す（メインPCと家のMacで同じにするため） */
+setTimeout(async () => { try{
+  let ok = false; try{ const f = new FontFace('xMsChk', "local('MS Gothic'), local('MS-Gothic'), local('ＭＳ ゴシック')"); await f.load(); ok = true; }catch(e){}
+  window.__msLocalOk = ok; if(ok) return;
+  const c = document.createElement('button'); c.type = 'button'; c.id = 'xEnvChip'; c.textContent = '⚠ この端末：ＭＳ ゴシックなし';
+  c.title = 'この端末ではＭＳ ゴシックが使えないので、PDF・印刷の字が本物と少しちがいます。Mac は Excel の字を入れて再起動すると使えます';
+  c.onclick = () => askDialog('この端末の字体', '<p>この端末の Chrome では <b>ＭＳ ゴシック</b> が使えません。PDF・印刷の字が本物の請求書と少しちがいます。</p><p class="muted">Mac：Excel に入っているＭＳ ゴシック（msgothic.ttc）を入れて、Mac を再起動すると使えるようになります。椿に「字体入れて」と言えば入れます。</p>', [{ t: 'わかった', v: null, primary: true }]);
+  document.body.appendChild(c);
+}catch(e){} }, 3000);
 </script><!--WQCALC--><script>/* ===== WQCALC 全アプリ共通（2026-12-01）：入力欄で計算 =====
    どの入力欄でも「45,000×3=」「1200*1.1＝」「(30+15)×2=」のように最後に = を打つと、うしろに答えが入る（3桁区切り）。
    メモアプリと同じ動き。数字だけの欄（type=number）は対象外 */
