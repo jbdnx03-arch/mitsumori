@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 19:49 -->
+<!--BUILD: 2026-12-03 22:20 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3178,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 19:49';
+const BUILD = '2026-12-03 22:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -24255,6 +24255,158 @@ document.addEventListener('input', function(e){
   const st = document.createElement('style');
   st.textContent = '.xntx-l input:checked+*,.xntx-l:has(input:checked){color:#B5532A;font-weight:700}.xntx-l:has(input:checked){animation:xntxIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes xntxIn{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}';
   document.head.appendChild(st);
+})();
+</script>
+<style id="xappleCss">
+/* ==================================================================
+   2026-12-03 大大大リニューアル「Apple風」（html.xapple）
+   ・色：白とグレー＋青ひとつ　・すりガラスの帯　・大きめの余白とやわらかい角
+   ・よく使うボタンだけ出し、残りはしまって ⌘K（さがす）に全部入れる
+   ・⌘K「前の見た目にもどす」で切りかえ。紙・PDFの字と中身には一切さわらない
+   ================================================================== */
+html.xapple:not([data-theme="dark"]){
+  --bg:#F5F5F7;--surface:#FFFFFF;--ink:#1D1D1F;--ink2:#424245;--ink3:#86868B;--line:rgba(0,0,0,.09);
+  --brand:#0071E3;--brand2:#0066CC;--soft:#EAF3FF;--acc:#0071E3;--acc2:#2997FF;--acc-soft:#EAF3FF;
+  --c-load:#0071E3;--c-sites:#0071E3;--c-check:#FF9F0A;--c-paper:#5E5CE6;
+  --ok:#248A3D;--okbg:#E8F6EC;--warn:#B25000;--warnbg:#FFF4E5;--ng:#D70015;--ngbg:#FFEBEE;
+  --grad-top:linear-gradient(#FFFFFF,#FFFFFF);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);--shadow2:0 2px 8px rgba(0,0,0,.06),0 20px 48px rgba(0,0,0,.10);--r:18px;
+  --xa-glass:rgba(255,255,255,.72);--xa-fill:rgba(0,0,0,.05);--xa-fill2:rgba(0,0,0,.08);
+}
+@media (prefers-color-scheme:dark){html.xapple:not([data-theme="light"]){
+  --bg:#000;--surface:#1C1C1E;--ink:#F5F5F7;--ink2:#D1D1D6;--ink3:#8E8E93;--line:rgba(255,255,255,.12);
+  --brand:#0A84FF;--brand2:#409CFF;--soft:#0A2540;--acc:#0A84FF;--acc2:#409CFF;--acc-soft:#0A2540;
+  --grad-top:linear-gradient(#1C1C1E,#1C1C1E);--xa-glass:rgba(28,28,30,.72);--xa-fill:rgba(255,255,255,.08);--xa-fill2:rgba(255,255,255,.14);
+}}
+html.xapple[data-theme="dark"]{
+  --bg:#000;--surface:#1C1C1E;--ink:#F5F5F7;--ink2:#D1D1D6;--ink3:#8E8E93;--line:rgba(255,255,255,.12);
+  --brand:#0A84FF;--brand2:#409CFF;--soft:#0A2540;--acc:#0A84FF;--acc2:#409CFF;--acc-soft:#0A2540;
+  --grad-top:linear-gradient(#1C1C1E,#1C1C1E);--xa-glass:rgba(28,28,30,.72);--xa-fill:rgba(255,255,255,.08);--xa-fill2:rgba(255,255,255,.14);
+}
+/* 字：画面は Apple の字（紙は前のまま） */
+html.xapple body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased}
+html.xapple #siteBody table.ln{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}
+html.xapple #siteBody table.ln .btn,html.xapple .btn.sm,html.xapple .btn.xs{padding:3px 9px!important;min-height:0}
+html.xapple .xp{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif;letter-spacing:0}
+/* ボタン：まるいピル、枠なし。主ボタンだけ青 */
+html.xapple .btn,html.xapple .hktop,html.xapple .pvtop{border:0!important;background:var(--xa-fill)!important;color:var(--ink)!important;border-radius:980px!important;padding:6px 14px!important;min-height:32px;font-weight:500!important;box-shadow:none!important;transition:background .18s ease,transform .12s ease,opacity .18s}
+html.xapple .btn:hover,html.xapple .hktop:hover,html.xapple .pvtop:hover{background:var(--xa-fill2)!important}
+html.xapple .btn:active,html.xapple .hktop:active,html.xapple .pvtop:active{transform:scale(.96)}
+html.xapple .btn.primary,html.xapple .pvtop.xbd-open,html.xapple #btnTopPv{background:var(--brand)!important;color:#fff!important}
+html.xapple .btn.primary:hover,html.xapple #btnTopPv:hover{background:var(--brand2)!important}
+html.xapple .btn.on:not(.primary){background:var(--soft)!important;color:var(--brand)!important}
+html.xapple .btn[disabled]{opacity:.35}
+html.xapple .lux-sheen::after,html.xapple .lux-sheen::before{display:none!important}
+html.xapple kbd{font:500 10px/1 -apple-system,ui-monospace,monospace!important;opacity:.45;background:none!important;border:0!important;padding:0 0 0 4px!important;box-shadow:none!important}
+/* 入力欄：うすいグレーの面、枠なし、押すと青い輪 */
+html.xapple input.e,html.xapple input[type="text"],html.xapple input:not([type]),html.xapple select,html.xapple textarea{border-color:transparent!important;background:var(--xa-fill)!important;border-radius:8px!important;transition:box-shadow .15s,background .15s}
+html.xapple input.e:focus,html.xapple input[type="text"]:focus,html.xapple input:not([type]):focus,html.xapple select:focus,html.xapple textarea:focus{outline:0!important;background:var(--surface)!important;box-shadow:0 0 0 3px rgba(0,113,227,.28)!important}
+/* カード・面 */
+html.xapple .card,html.xapple .xc-kpi>*,html.xapple .sitecard,html.xapple .xcard,html.xapple .pane{border:0!important;border-radius:var(--r)!important;box-shadow:var(--shadow)!important}
+/* すりガラスの帯（プレビューの上・作業の上） */
+html.xapple .spv-bar,html.xapple .tabs{background:var(--xa-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+html.xapple .spv-bar{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px!important;padding:10px 16px!important}
+html.xapple #spvT{font-size:15px;font-weight:600;letter-spacing:-.01em;order:1}
+html.xapple #spvClose{order:0}
+html.xapple #spvSw{order:2}
+html.xapple #spvMk{order:3}
+html.xapple #spvDiff{order:4;border:0!important;background:var(--xa-fill)!important;border-radius:980px!important;padding:5px 12px!important}
+html.xapple #spvDiff.ok{background:var(--okbg)!important}
+html.xapple .spv-bar .sp{order:5;flex:1}
+html.xapple #spvPrev,html.xapple #spvNext{order:6}
+html.xapple #xShBar{order:7}
+html.xapple #xRealBtn{order:8}
+html.xapple #xPvSideBtn{order:9}
+html.xapple #xapMore{order:10}
+/* セグメント（この現場｜全現場・未完了｜完了） */
+html.xapple .seg2,html.xapple .xdoneseg{background:var(--xa-fill)!important;border-radius:980px!important;padding:2px!important;border:0!important;display:inline-flex;gap:0}
+html.xapple .seg2 .btn,html.xapple .xdoneseg .btn{background:transparent!important;min-height:28px;padding:4px 12px!important}
+html.xapple .seg2 .btn.on,html.xapple .xdoneseg .btn.on{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
+/* しまったボタン（⌘K で全部呼べる） */
+html.xapple [data-xap-h]{display:none!important}
+/* ⋯（ほか・⌘K） */
+.xap-more{font-weight:700!important;letter-spacing:.08em}
+/* 下の印刷のドック：白いすりガラス */
+html.xapple .xpdock,html.xapple #xpDock,html.xapple .xdock{background:var(--xa-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line)!important;box-shadow:var(--shadow2)!important}
+html.xapple #xPrDock{background:var(--xa-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(24px)!important;backdrop-filter:saturate(180%) blur(24px)!important;box-shadow:0 12px 40px rgba(0,0,0,.18),0 0 0 1px var(--line)!important}
+html.xapple #xPrDock button{border:0!important;background:var(--xa-fill)!important;color:var(--ink)!important;font-weight:600!important;min-height:40px}
+html.xapple #xPrDock button.g{background:var(--brand)!important;color:#fff!important}
+html.xapple #xPrDock button kbd{opacity:.5}
+html.xapple #sitePv .spv-bar{background:rgba(255,255,255,.94)!important}
+html.xapple[data-theme="dark"] #sitePv .spv-bar{background:rgba(28,28,30,.94)!important}
+html.xapple #sitePv{background:rgba(0,0,0,.28)!important}
+html.xapple #sitePv .spv-bar{background:var(--surface)!important}
+html.xapple .xbd-h{background:var(--xa-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);color:var(--ink)!important;border-bottom:1px solid var(--line)}
+html.xapple .xbd-h *{color:inherit}
+html.xapple .xbd-h b,html.xapple .xbd-h strong{color:var(--ink)!important}
+html.xapple .xbd-h kbd{background:none!important}
+html.xapple .xbd-h input,html.xapple .xbd-h select{color:var(--ink)!important}
+html.xapple .xbd-hd{color:var(--ink3)!important}
+html.xapple .xbd-keys{color:var(--ink3);background:var(--bg)!important}
+html.xapple #xbdH button,html.xapple #xbdH select,html.xapple #xbdH .xbd-q{color:var(--ink)!important;background:var(--xa-fill)!important;border:0!important;border-radius:980px!important;box-shadow:none!important}
+html.xapple #xbdH input{color:var(--ink)!important;background:transparent!important}
+html.xapple #xbdH input::placeholder{color:var(--ink3)!important}
+html.xapple #xbdH button.pr{background:var(--brand)!important;color:#fff!important}
+html.xapple #xbdH button.au{background:var(--soft)!important;color:var(--brand)!important}
+html.xapple #xbdH button:hover{filter:brightness(.96)}
+html.xapple #xbdH .xbd-grab{background:var(--xa-fill2)!important}
+/* 左の列 */
+html.xapple .rail,html.xapple #rail,html.xapple nav.side{background:var(--surface)!important;border-right:1px solid var(--line)!important;box-shadow:none!important}
+/* コマンド（⌘K）：Spotlight 風 */
+html.xapple .xcmd-b{border-radius:18px!important;border:1px solid var(--line)!important;background:var(--xa-glass)!important;-webkit-backdrop-filter:saturate(180%) blur(28px);backdrop-filter:saturate(180%) blur(28px);box-shadow:0 24px 80px rgba(0,0,0,.25)!important;animation:xaPop .22s cubic-bezier(.2,.9,.3,1.2)}
+html.xapple .xcmd-q{font-size:20px!important;background:transparent!important;box-shadow:none!important}
+html.xapple .xcmd-i.on{background:var(--brand)!important;color:#fff!important;border-radius:10px}
+html.xapple .xcmd-i.on small,html.xapple .xcmd-i.on .xcmd-tag{color:rgba(255,255,255,.8)!important}
+html.xapple #btnCmd{min-width:220px;justify-content:flex-start;text-align:left;color:var(--ink3)!important;font-weight:400!important}
+/* ダイアログ */
+html.xapple .dlg{border-radius:20px!important;border:0!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important;animation:xaPop .24s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes xaPop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+/* 明細の表：線を細く、行の間を少しゆったり */
+
+html.xapple #siteBody table.ln thead th{background:transparent!important;color:var(--ink3)!important;font-weight:500!important;border-bottom:1px solid var(--line)!important}
+html.xapple #siteBody table.ln tbody td{border-color:var(--line)!important}
+html.xapple #siteBody table.ln tbody tr:hover>td{background:rgba(0,113,227,.04)}
+/* 動き：ふわっと */
+html.xapple .spv-bar>*,html.xapple .xbar>*{transition:opacity .2s,transform .2s}
+@media (prefers-reduced-motion:reduce){html.xapple *{animation:none!important;transition:none!important}}
+@media print{html.xapple [data-xap-h]{display:none!important}}
+</style>
+<script>/* 2026-12-03 Apple風：しまうボタンの印・⋯ボタン・⌘K に全部入れる・切りかえ */
+(function(){
+  const KEY = 'seikyu.apple', H = document.documentElement;
+  const on = () => { try{ return localStorage.getItem(KEY) !== '0'; }catch(e){ return true; } };
+  H.classList.toggle('xapple', on());
+  /* しまうもの（キーと ⌘K で呼べる） */
+  const HIDE = ['#spvHint', '#spvBulk', '#spvSel', '#xPvUndo', '#xPvAdd', '#xStBar', '#xHkBtn', '#xPvIn', '#xPvMg', '#xRealAllPdf', '#spvPdf', '#xPickPr', '#spvPrint', '[data-x="pvdock"]', '.xurg', '#xPvZoom',
+    '#btnCloseWork', '#btnUndo', '#btnRedo', '#btnHikae',
+    '[data-x="selmode"]', '[data-x="dockview"]', '[data-xtg="bk"]', '[data-xtg="nt"]', '[data-x3u="q"]', '.xmore-wrap', '#xcLeg', '#addHead', '[data-xrealall]'];
+  function mark(){
+    if(!on()) return;
+    HIDE.forEach(sel => { try{ document.querySelectorAll(sel).forEach(el => { if(!el.hasAttribute('data-xap-h')) el.setAttribute('data-xap-h', ''); }); }catch(e){} });
+    const bar = document.querySelector('#sitePv .spv-bar');
+    if(bar && !document.getElementById('xapMore')){ const b = document.createElement('button'); b.type = 'button'; b.id = 'xapMore'; b.className = 'btn xap-more'; b.title = 'ほかの操作をぜんぶ（⌘K でも開く）'; b.innerHTML = '⋯ <kbd>⌘K</kbd>'; b.addEventListener('click', ev => { ev.stopPropagation(); const c = document.getElementById('btnCmd'); if(c) c.click(); }); bar.appendChild(b); }
+    const xb = document.querySelector('#shead .xbar, .xbar');
+    if(xb && !xb.querySelector('.xap-more')){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm xap-more'; b.title = 'この現場のほかの操作（⌘K）'; b.textContent = '⋯'; b.addEventListener('click', ev => { ev.stopPropagation(); const c = document.getElementById('btnCmd'); if(c) c.click(); }); xb.appendChild(b); }
+    const c = document.getElementById('btnCmd'); if(c && !c.__xap){ c.__xap = 1; c.dataset.xapOld = c.innerHTML; }
+    if(c) c.innerHTML = on() ? '🔍 さがす・なんでも <kbd>⌘K</kbd>' : (c.dataset.xapOld || c.innerHTML);
+  }
+  let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(mark, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener('DOMContentLoaded', mark); setTimeout(mark, 500);
+  /* ⌘K：しまったボタンを名前で呼べる */
+  const X = window.seikyuExt = window.seikyuExt || {};
+  (X.cmdExtra = X.cmdExtra || []).push(add => {
+    add(on() ? '前の見た目にもどす（Apple風をやめる）' : 'Apple風の見た目にする', '', () => { try{ localStorage.setItem(KEY, on() ? '0' : '1'); }catch(e){} H.classList.toggle('xapple', on()); document.querySelectorAll('[data-xap-h]').forEach(el => el.removeAttribute('data-xap-h')); mark(); toast(on() ? 'Apple風の見た目にした' : '前の見た目にもどした', 2000); }, '見た目');
+    if(!on()) return;
+    const seen = new Set();
+    document.querySelectorAll('[data-xap-h]').forEach(el => {
+      const bs = el.matches('button') ? [el] : [...el.querySelectorAll('button')];
+      const pre = el.id === 'xStBar' ? '作業全体を：' : '';
+      bs.forEach(b => { const cl = b.cloneNode(true); cl.querySelectorAll('kbd').forEach(k => k.remove()); const tx = (cl.textContent || '').replace(/\s+/g, ' ').trim(); if(!tx || seen.has(pre + tx) || b.disabled) return; seen.add(pre + tx);
+        add(pre + tx.replace(/^[↶↷＋☑✓⫼⚙▾ ]+/, ''), b.title ? b.title.slice(0, 40) : '', () => b.click(), 'しまったボタン'); });
+    });
+    add('紙を大きく', '', () => { const z = document.querySelector('#xPvZoom [data-z="0.25"]'); if(z) z.click(); }, 'プレビュー'); add('紙を小さく', '', () => { const z = document.querySelector('#xPvZoom [data-z="-0.25"]'); if(z) z.click(); }, 'プレビュー');
+  });
+  X.apple = { on, mark };
 })();
 </script>
 </body></html>
