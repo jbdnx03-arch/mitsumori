@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 12:55 -->
+<!--BUILD: 2026-12-03 13:15 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -1584,7 +1584,10 @@ function build(){
   }
   const same = !!(P && P.label && D.meta.seikyuDate && P.label === D.meta.seikyuDate);   /* 前月ではなく、同じ締めのExcelを入れたとき */
   S.sameMonth = same;
-  const sheetOfCode = code => S.sheets.find(s => s.code === String(code)) || mk(shortName(D.sites[code] ? D.sites[code].name : code), code, D.sites[code] ? D.sites[code].name : '', '');
+  /* 2026-12-03「なんで本社なのに現場になってるの？」：CSVの現場名が空の現場（得意先の本社あて・一生興業の現場コード1）は、
+     本物の鑑では「本社」と出ている。空の名前から呼び名を作ると「現場」になっていた → 空なら「本社」（明細の宛名は本物どおり現場名なし） */
+  const nmOfCode = code => D.sites[code] ? (String(D.sites[code].name || '').trim() ? shortName(D.sites[code].name) : '本社') : shortName(code);
+  const sheetOfCode = code => S.sheets.find(s => s.code === String(code)) || mk(nmOfCode(code), code, D.sites[code] ? D.sites[code].name : '', '');
   /* 行を置く */
   const usedE = new Set(), usedP = new Set();
   D.lines.forEach(l => {
@@ -3136,7 +3139,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 12:55';
+const BUILD = '2026-12-03 13:15';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -9390,16 +9393,23 @@ openWork = function(o){ const r = _open.apply(this, arguments); S.real = (o && o
   /* 一度だけ：本物の順にして手で足した行の場所がずれた作業を、前月の場所にもどす（2026-10-31 関東建設興業 親綱・緊張器） */
   if(S.pmOrd < 3 && S.built){ const all = !!S.real; S.pmOrd = 3; let n = 0; const nm = []; try{ S.sheets.forEach(sh => { const k = restorePrevOrder(sh, all ? null : aboveOwner); if(k){ n += k; nm.push(sh.name); } }); }catch(e){ console.warn(e); } if(n){ setTimeout(() => { save(); drawSites(); toast('手で足した行（親綱・緊張器など）を前月と同じ場所にもどした：' + nm.slice(0, 4).join('・') + (nm.length > 4 ? ' ほか' : '') + '（↶でもどせる）', 9000); }, 1200); } }
   if(S.real && !S.inputs.real) S.inputs.real = { at: S.real.at || '', name: S.real.file || S.real.name || '' }; { const pr = takePendingFor(S.meta); if(pr){ S.real = pr; S.inputs = S.inputs || {}; S.inputs.real = { at: pr.at, name: pr.file || pr.name }; setTimeout(() => { save(); drawSites(); realReport(true); }, 900); } } if(pendingReal && S.meta && (!pendingReal.cust || String(S.meta.custCode).split('-')[0] === String(pendingReal.cust))){ S.real = pendingReal; pendingReal = null; save(); setTimeout(() => realReport(true), 900); } return r; };
+/* 2026-12-03 前に作った作業：CSVの現場名が空で「現場」になっていた現場を「本社」に（一度だけ） */
+{ const _ow2 = openWork; openWork = function(o){ const r = _ow2.apply(this, arguments);
+  try{ if(S.built && !S.honshaFix){ S.honshaFix = 1; let n = 0; S.sheets.forEach(sh => { if(!String(sh.siteName || '').trim() && !String(sh.csvSite || '').trim() && /^現場\d*$/.test(String(sh.name || '')) && !S.sheets.some(x => x !== sh && x.name === '本社')){ sh.name = '本社'; n++; } });
+    if(n) setTimeout(() => { try{ save(); drawSites(); toast('現場名が空の現場（本社あて）を「現場」→「本社」にした（本物の鑑と同じ）', 5000); }catch(e){} }, 200); } }catch(e){ console.warn(e); }
+  return r; }; }
 const _snap = snapshot;
 /* 2026-11-08「三貴 4円違う」：税込は 現場ごとに消費税を切り捨てて足す（本物・CSVと同じ）。合計に10%をかけると端数の分ずれる。
    システムの金額は、本物の請求書PDFを入れたら本物の鑑の数字（現場ごとの御買上計＋その消費税）、なければCSVの 当月御買上額＋消費税額 */
 const XG = window.seikyuExt = window.seikyuExt || {};
 XG.siteGross = n => taxIn(num(n));
-XG.realGross = () => { try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + taxIn(num(r.total)), 0); }catch(e){ return null; } };
+/* 2026-12-03 非課税の現場（本物の鑑でも消費税の欄が空）は、システムの税込にも消費税をかけない（一生興業で「システムとの差 −5,403」と出ていた） */
+const ntxCode = code => { try{ return S.sheets.some(sh => String(sh.code) === String(code) && isNtx(sh)); }catch(e){ return false; } };
+XG.realGross = () => { try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + (ntxCode(r.code) ? num(r.total) : taxIn(num(r.total))), 0); }catch(e){ return null; } };
 XG.realNet = () => { try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + num(r.total), 0); }catch(e){ return null; } };
 XG.sysGross = () => { const rg = XG.realGross(); if(rg != null) return rg; const m = S.meta || {};
   if(m.sysTax !== '' && m.sysTax != null && (num(m.sysTax) || !num(m.sysNet))) return num(m.sysNet) + num(m.sysTax);
-  return S.sheets.reduce((a, sh) => a + taxIn(sheetSys(sh)), 0); };
+  return S.sheets.reduce((a, sh) => a + (isNtx(sh) ? sheetSys(sh) : taxIn(sheetSys(sh))), 0); };
 XG.sysNetNow = () => { const rn = XG.realNet(); if(rn != null) return rn; const m = S.meta || {}; return m.sysNet != null && m.sysNet !== '' ? num(m.sysNet) : S.lines.reduce((a, l) => a + sysAmt(l), 0); };
 XG.gTxt = (g, n, sign) => { const z = v => sign ? (v > 0 ? '+' : v < 0 ? '−' : '') : (v < 0 ? '−' : ''); return z(g) + yen(Math.abs(g)) + '（税抜 ' + z(n) + yen(Math.abs(n)) + '）'; };
 XG.diffTxt = T => XG.gTxt(T.gross - XG.sysGross(), T.net - XG.sysNetNow(), true);
