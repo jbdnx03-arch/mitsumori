@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 11:20 -->
+<!--BUILD: 2026-12-03 12:10 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -727,6 +727,7 @@ const XR = (function(){
     const add = (x, y, t, op) => h.push(sysText(x, y, t, op));
     const comma = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const KG = kind === 'k1' || kind === 'k2';
+    const NTXC = [[382.5, 146.0, 20.7, 11.4], [450.8, 146.0, 21.0, 11.4]];   /* 「(10%)」の場所（用紙の上の見出し。帯の色でぬる） */
   /* 2026-11-05 本物の品名・現場名：長いと字が小さくなる（半角で36字まで 9.96pt・40字まで 9.0pt・それより長いと 8.04pt） */
   const cols = t => Array.from(String(t || '')).reduce((a, ch) => a + (isHalf(ch) ? 1 : 2), 0);
   const nameOp = (t, R) => { const c = cols(t); return c <= 36 ? [R + 6.0, { sz: 9.96, w: 191, fit: 1 }] : c <= 40 ? [R + 5.88, { sz: 9.0, w: 191, fit: 1 }] : [R + 5.76, { sz: 8.04, w: 191, fit: 1 }]; };
@@ -743,7 +744,9 @@ const XR = (function(){
       add(395.0, 97.0, v.seikyu, { sz: 9.96 });
       add(395.0, 118.0, v.pay, { sz: 9.96 });
       const S = v.sum || {};
-      [[78.6, 'prev'], [157.1, 'nyu'], [232.2, 'neb'], [311.6, 'kuri'], [400.1, 'net'], [471.6, 'tax'], [546.4, 'gross'], [621.4, 'bill']].forEach(([x, k]) => { if(S[k]) add(x, 166.0, comma(S[k]), { sz: 12, al: 'r' }); });
+      [[78.6, 'prev'], [157.1, 'nyu'], [232.2, 'neb'], [311.6, 'kuri'], [400.1, 'net'], [471.6, 'tax'], [546.4, 'gross'], [621.4, 'bill']].forEach(([x, k]) => { if(v.ntx && k === 'tax') return; if(S[k]) add(x, 166.0, comma(S[k]), { sz: 12, al: 'r' }); });
+      /* 2026-12-03 非課税の請求書：上の「(10%)」2つを白でかくす（くっきりPDFでも消えるように SVG の白い四角） */
+      if(v.ntx) NTXC.forEach(([x, y, w, hh]) => h.push('<svg class="xntx" viewBox="0 0 ' + w + ' ' + hh + '" style="position:absolute;left:' + x + 'pt;top:' + y + 'pt;width:' + w + 'pt;height:' + hh + 'pt;overflow:visible"><rect x="0" y="0" width="' + w + '" height="' + hh + '" fill="#E0FFFF"/></svg>'));
     }else{
       add(3.5, 37.0, v.custName, { sz: 8.04 });
       add(183.3, 37.0, '御中', { sz: 8.04 }); if(v.custNo) add(205.76, 37.0, v.custNo, { sz: 8.04 });   /* 本物は 御中 と 得意先番号 が別の欄 */
@@ -1299,6 +1302,17 @@ const kanSys = l => l.kanri && l.kanri !== 'W' ? l.kanri : (l.shohin || '');
 const kanOf = l => l.kanW != null ? l.kanW : kanSys(l);   /* 空（''）は紙に出さない */   /* kanW：紙に出す管理番号を手で変えた */
 const sheetSys = sh => linesOf(sh).reduce((a, l) => a + sysAmt(l), 0);
 const tax = n => Math.floor(n * 0.1);
+/* 2026-12-03「販売 ＊非課税対象 を外した鑑と、それだけの鑑に分けて。非課税のほうは消費税10%・消費税のマスを空欄に。システム化して」
+   ・現場名（CSVの現場名・画面の現場名）に「非課税」が入っている現場は、自動で「非課税の現場」（消費税 0）
+   ・現場の画面のチェック「非課税（消費税なし・別の鑑）」で手でも入れる／外せる（sh.ntx：true／false。未設定なら名前で決める）
+   ・鑑に非課税の現場と普通の現場が両方あると、請求書を2つに分ける：①普通の現場だけの鑑＋明細 ②非課税の現場だけの鑑＋明細
+   ・②は 鑑・明細の上の「(10%)」と消費税の欄を空欄。PDFは ①…御中.pdf と ②…御中_非課税.pdf の2本 */
+let NTX_PART = null;
+const isNtx = sh => !!sh && (sh.ntx === true || (sh.ntx !== false && /非課税/.test(String(sh.csvSite || '') + ' ' + String(sh.siteName || '') + ' ' + String(sh.name || ''))));
+const shTax = sh => isNtx(sh) ? 0 : tax(sheetNet(sh));
+const partOk = sh => !NTX_PART || (NTX_PART === 'ntx') === isNtx(sh);
+function ntxParts(){ try{ const ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))); const a = ks.some(isNtx), b = ks.some(s => !isNtx(s)); return a && b ? ['main', 'ntx'] : null; }catch(e){ return null; } }
+function inPart(part, fn){ const keep = NTX_PART; NTX_PART = part; try{ return fn(); } finally { NTX_PART = keep; } }
 /* 2026-11-01「CSV通りに一回押して戻らなくて、そのボタンがなくなった」：日付・伝票・管理番号ももどす／CSVとちがう欄が残っていればボタンを出しつづける */
 const SYSF = ['name', 'qty', 'unit', 'lu', 'su', 'bu', 'la', 'sa', 'ba', 'kb', 'days', 'sdays', 'kashi', 'start', 'end', 'retd', 'cont', 'den', 'kanri'];
 function sysDiffAny(l){ if(!l || !l.sys) return false; if(l.denW != null || l.kanW != null) return true;
@@ -1310,7 +1324,7 @@ const yti = (n, sign) => { const g = taxIn(n), s = sign && g > 0 ? '+' : ''; ret
 const ytiH = (n, sign) => { const g = taxIn(n), s = sign && g > 0 ? '+' : ''; return s + yen(g) + '<small class="xti">（税抜 ' + (sign && num(n) > 0 ? '+' : '') + yen(num(n)) + '）</small>'; };
 function totals(){
   const ks = S.sheets.filter(s => s.inKagami);
-  const net = ks.reduce((a, s) => a + sheetNet(s), 0), tx = ks.reduce((a, s) => a + tax(sheetNet(s)), 0);
+  const net = ks.reduce((a, s) => a + sheetNet(s), 0), tx = ks.reduce((a, s) => a + shTax(s), 0);
   const sys = S.lines.reduce((a, l) => a + sysAmt(l), 0);
   return { net, tax: tx, gross: net + tx, sys, diff: net - (S.meta ? S.meta.sysNet : sys), allNet: S.sheets.reduce((a, s) => a + sheetNet(s), 0) };
 }
@@ -1641,7 +1655,7 @@ function snapshot(){
   return { id: S.workId, v: 1, meta: S.meta, sheets: S.sheets.map(s => Object.assign({}, s, { prev: s.prev ? { name: s.prev.name, total: s.prev.total, fur: s.prev.fur, kouji: s.prev.kouji } : null })),
     lines: S.lines, trash: S.trash || [], prevPack: S.prevPack || null, relinkVer: S.relinkVer || 0, tidyVer: S.tidyVer || 0, yfVer: S.yfVer || 0, ovVer: S.ovVer || 0, seq: S.seq, opt: S.opt, cur: S.cur, prevLabel: S.prev ? S.prev.label : '', sameMonth: !!S.sameMonth,
     savedAt: new Date().toISOString(), custCode: S.meta.custCode, custName: S.meta.custName, seikyuDate: S.meta.seikyuDate, net, sysNet: S.meta.sysNet != null && S.meta.sysNet !== '' ? num(S.meta.sysNet) : S.lines.reduce((a, l) => a + sysAmt(l), 0), nLines: S.lines.length, sites: S.sheets.length,
-    tax: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + tax(sheetNet(s)), 0), status: S.status || 'draft', printedAt: S.printedAt || '',
+    tax: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + shTax(s), 0), status: S.status || 'draft', printedAt: S.printedAt || '',
     siteNames: S.sheets.filter(s => s.inKagami).map(s => s.name + (s.siteName && s.siteName !== s.name ? '（' + s.siteName + '）' : '')).join('／').slice(0, 600) };
 }
 const WK = (function(){
@@ -2043,8 +2057,9 @@ function drawSite(){
     (S.meta.custCode === '3057' ? '<label class="fld">三貴担当者名<input id="shSkTan" value="' + esc((sh.skv && sh.skv.AD21) || '') + '" placeholder="例：山田"></label>' : '') +
     '<label class="fld">この現場の税抜を<input id="shTarget" inputmode="numeric" placeholder="' + yen(net) + '"></label>' +
     '<label class="fld"><span><input type="checkbox" id="shKg"' + (sh.inKagami ? ' checked' : '') + '> 鑑に出す</span></label>' +
+    '<label class="fld xntx-l" title="消費税のかからない現場（自賠責・重量税・印紙など）。鑑を別にして、消費税の欄を空欄にする。現場名に「非課税」が入っていれば自動"><span><input type="checkbox" id="shNtx"' + (isNtx(sh) ? ' checked' : '') + '> 非課税（別の鑑）</span></label>' +
     '<button class="btn primary" id="btnSitePv" type="button" title="この現場の請求書を、印刷と同じ形で見る">プレビュー<kbd>V</kbd></button></div>' +
-    '<div class="tot"><span class="muted">今回 税込</span><b>' + yen(net + tax(net)) + '</b><span class="muted">（税抜 ' + yen(net) + '・消費税 ' + yen(tax(net)) + '）</span><span class="muted">システム（CSV）</span><span>' + yti(sys) + '</span><span class="muted">差</span><span>' + (net - sys ? yti(net - sys, true) : '0') + '</span></div>' +
+    '<div class="tot"><span class="muted">今回 税込</span><b>' + yen(net + shTax(sh)) + '</b><span class="muted">（税抜 ' + yen(net) + '・消費税 ' + (isNtx(sh) ? 'なし（非課税）' : yen(tax(net))) + '）</span><span class="muted">システム（CSV）</span><span>' + yti(sys) + '</span><span class="muted">差</span><span>' + (net - sys ? yti(net - sys, true) : '0') + '</span></div>' +
     prevBox + trashBox(sh) +
     '<div class="bulk" id="bulkBar"><b>まとめて変える<kbd>M</kbd></b>' +
       '<label>行 <input id="bkRows" placeholder="例 4-24（空なら全部）" value="' + esc(S.bulkRows || '') + '" style="width:150px" title="4-24・1,3,5-8 のように。左の番号を押しても選べる（Shift で範囲）"></label>' +
@@ -2222,6 +2237,7 @@ function onSiteChange(ev){
   if(t.id === 'shKouji'){ sh.kouji = normKouji(t.value); t.value = sh.kouji; if(sh.skv && sh.skv.F23 != null){ if(sh.kouji) sh.skv.F23 = sh.kouji; else delete sh.skv.F23; } save(); drawSites(); return; }
   if(t.id === 'shSkTan'){ const v = t.value.trim(); sh.skv = sh.skv || {}; if(v) sh.skv.AD21 = v; else delete sh.skv.AD21; save(); drawSites(); return; }
   if(t.id === 'shKg'){ sh.inKagami = t.checked; save(); drawSites(); return; }
+  if(t.id === 'shNtx'){ sh.ntx = t.checked; save(); drawSites(); toast(t.checked ? 'この現場を非課税にした：消費税なし・鑑を別にする（PDFは …_非課税 で別の1本）' : '非課税をはずした：消費税10%・ふつうの鑑にもどした', 3500); return; }
   if(t.id === 'shTarget'){ const v = num(t.value); if(!v){ t.value = ''; return; } const net = sheetNet(sh), d = v - net; if(!d){ toast('もうその金額です'); return; }
     S.lines.push({ id: uid(), sheet: sh.id, manual: true, name: d < 0 ? '調整値引き' : '調整', qty: 1, unit: '式', kb: '一式', lu: 0, su: 0, bu: d, la: 0, sa: 0, ba: d, days: 0, sdays: 0, den: '', kanri: '' });
     save(); drawSites(); toast('「' + (d < 0 ? '調整値引き' : '調整') + ' ' + yen(d) + '」の行を足して ' + yen(v) + ' にした'); return; }
@@ -2450,27 +2466,29 @@ function setSite(sh, v){ unifySite(sh); v = String(v || '').trim(); if(!sh.csvSi
 function kgNm(sh){ return sameSite(sh); }
 (function(){ const _sv = save; save = function(){ try{ if(S.built) (S.sheets || []).forEach(unifySite); }catch(e){} return _sv.apply(this, arguments); }; })();
 function kgCd(sh){ return (sh.kgCode != null && sh.kgCode !== '') ? sh.kgCode : sh.code; }
+function kgTotals(ks){ const net = ks.reduce((a, s) => a + sheetNet(s), 0), tx = ks.reduce((a, s) => a + shTax(s), 0); return { net, tax: tx, gross: net + tx }; }
 function paperKagamiSys(){
-  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = totals();
-  const rows = ks.map(sh => { const n = sheetNet(sh), x = tax(n); return { sid: sh.id, name: kgNm(sh), code: kgCd(sh), net: n, tax: x, gross: n + x }; });
+  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && partOk(s) && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = NTX_PART ? kgTotals(ks) : totals();
+  const ntx = ks.length > 0 && ks.every(isNtx);
+  const rows = ks.map(sh => { const n = sheetNet(sh), x = shTax(sh); return { sid: sh.id, name: kgNm(sh), code: kgCd(sh), net: n, tax: x, gross: n + x }; });
   const pages = chunk(rows, 15, 22);
   const custNo = m.custCode ? m.custCode + '-' + (m.custBr || '0') : '';
   const sum = { net: T.net, tax: T.tax, gross: T.net + T.tax, bill: T.net + T.tax };
   if(S.opt.zan){ sum.prev = m.prevBill; sum.nyu = m.nyukin; sum.neb = m.nebiki; sum.kuri = m.kurikoshi; sum.bill = num(m.kurikoshi) + T.net + T.tax; }
   return pages.map((pg, pi) => {
     const pn = (pi + 1) + ' / ' + pages.length;
-    if(pi === 0) return XR.sysPage('k1', { kgSid: ks[0] && ks[0].id, zip: m.zip, addr1: m.addr, nameBlock: (m.kgCust || m.custName) + '　　御中', custNo, siteNo: '', seikyu: jdate(m.seikyuDate), pay: jdate(m.payDate), sum, rows: pg }, { hanko: hankoStamps(), id: '鑑', pn });
-    return XR.sysPage('k2', { custName: m.custName, custNo, rows: pg }, { id: '鑑', pn });
+    if(pi === 0) return XR.sysPage('k1', { kgSid: ks[0] && ks[0].id, zip: m.zip, addr1: m.addr, nameBlock: (m.kgCust || m.custName) + '　　御中', custNo, siteNo: '', seikyu: jdate(m.seikyuDate), pay: jdate(m.payDate), sum, rows: pg, ntx }, { hanko: hankoStamps(), id: NTX_PART === 'ntx' ? '鑑（非課税）' : '鑑', pn });
+    return XR.sysPage('k2', { custName: m.custName, custNo, rows: pg, ntx }, { id: NTX_PART === 'ntx' ? '鑑（非課税）' : '鑑', pn });
   }).join('');
 }
 function paperKagamiXl(){
-  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = totals();
+  const m = S.meta, ks = S.sheets.filter(s => s.inKagami && partOk(s) && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s))), T = NTX_PART ? kgTotals(ks) : totals();
   const pages = chunk(ks, 15, 22);
   return pages.map((pg, pi) => {
     let v, r0;
     if(pi === 0){ v = sumVals(headVals(m, '', ''), T.net, T.tax, m, S.opt.zan); r0 = 26; }
     else { v = { C60: m.custName, O60: m.custCode, T60: '', AG60: '' }; r0 = 65; }
-    pg.forEach((sh, i) => { const r = r0 + i * 2, n = sheetNet(sh), x = tax(n); v['C' + r] = kgNm(sh); v['O' + r] = kgCd(sh); v['AJ' + (r + 1)] = n; v['AL' + (r + 1)] = x; v['AM' + (r + 1)] = n + x; });
+    pg.forEach((sh, i) => { const r = r0 + i * 2, n = sheetNet(sh), x = shTax(sh); v['C' + r] = kgNm(sh); v['O' + r] = kgCd(sh); v['AJ' + (r + 1)] = n; v['AL' + (r + 1)] = x; v['AM' + (r + 1)] = n + x; });
     return XR.page(pi === 0 ? XT.kagami1 : XT.kagami2, v, { hanko: pi === 0 && hankoStamps(), id: '鑑', pn: (pi + 1) + '/' + pages.length, sys: S.opt.style !== 'excel' });
   }).join('');
 }
@@ -2501,7 +2519,7 @@ function sysRow(l){
     days: num(l.days), sdays: num(l.sdays), kb: l.kb || '', lu: num(l.lu), la: num(l.la), su: num(l.su), sa: num(l.sa), bu: num(l.bu), ba: num(l.ba) };
 }
 function paperSheetSys(sh){
-  const m = S.meta, n = sheetNet(sh), tx = tax(n), nm = sh.siteName || sh.name;
+  const m = S.meta, n = sheetNet(sh), tx = shTax(sh), nm = sh.siteName || sh.name;
   const rows = withSubs(billOf(sh)).map(l => l.sub ? { total: l.amt, label: l.name } : sysRow(l));
   if(S.opt.sysTotal !== false) rows.push({ total: n });
   const pages = chunk(rows, 15, 22);
@@ -2509,7 +2527,7 @@ function paperSheetSys(sh){
   return pages.map((pg, pi) => {
     const pn = (pi + 1) + ' / ' + pages.length;
     if(pi === 0) return XR.sysPage('p1', { zip: zipOf(sh), addr1: addrOf(sh), nameBlock: custOf(sh) + '\n' + onchuLine(nm), custNo, siteNo: sh.code, seikyu: jdate(m.seikyuDate), pay: jdate(m.payDate),
-      sum: { net: n, tax: tx, gross: n + tx, bill: n + tx }, rows: pg }, { hanko: hankoStamps(), id: sh.name, pn });
+      sum: { net: n, tax: tx, gross: n + tx, bill: n + tx }, rows: pg, ntx: isNtx(sh) }, { hanko: hankoStamps(), id: sh.name, pn });
     return XR.sysPage('p2', { custName: custOf(sh), custNo, siteName: nm, siteNo: sh.code, rows: pg }, { id: sh.name, pn });
   }).join('');
 }
@@ -2518,7 +2536,7 @@ function paperSheetXl(sh){
   const pages = chunk(ls, 15, 22);
   return pages.map((pg, pi) => {
     let v, r0;
-    if(pi === 0){ v = sumVals(headVals(m, nm, sh.code), n, tax(n), m, false); if(sh.custName){ v.E10 = sh.custName; v.F7 = sh.custZip || ''; v.E8 = sh.custAddr || ''; } r0 = 26; }
+    if(pi === 0){ v = sumVals(headVals(m, nm, sh.code), n, shTax(sh), m, false); if(sh.custName){ v.E10 = sh.custName; v.F7 = sh.custZip || ''; v.E8 = sh.custAddr || ''; } r0 = 26; }
     else { v = { C59: custOf(sh), O59: m.custCode, T59: nm, AG59: sh.code }; r0 = 64; }
     pg.forEach((l, i) => lineVals(v, l, r0 + i * 2));
     return XR.page(pi === 0 ? XT.site1 : XT.site2, v, { hanko: pi === 0 && hankoStamps(), id: sh.name, pn: (pi + 1) + '/' + pages.length });
@@ -2573,7 +2591,9 @@ function fitPages(box){
 function fitPv(){ fitPages($('#pv')); }
 window.addEventListener('resize', () => { if(S.tab === 'paper') fitPv(); const B = $('#spvBody'); if(B && !$('#sitePv').hidden) fitPages(B); });
 function paperHtml(){
-  const o = S.opt, sk = S.meta.custCode === '3057', ks = S.sheets.filter(s => s.inKagami && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s)));
+  const parts = NTX_PART ? null : ntxParts();
+  if(parts) return parts.map(pt => inPart(pt, () => paperHtml())).join('');
+  const o = S.opt, sk = S.meta.custCode === '3057', ks = S.sheets.filter(s => s.inKagami && partOk(s) && !(window.seikyuExt && seikyuExt.ykHide && seikyuExt.ykHide(s)));
   let h = '';
   if(sk && o.skCover) h += paperSkCover();
   if(o.kagami) h += paperKagami();
@@ -2601,8 +2621,17 @@ function doPrint(html, opt){
   if(S.built && (!S.status || S.status === 'draft')){ S.status = 'printed'; S.printedAt = new Date().toISOString(); save(); }
   $('#print').innerHTML = typeof html === 'string' ? html : paperHtml(); $('#print').style.display = 'block'; XR.fitShrink($('#print')); XR.sysFit($('#print')); $('#print').style.display = '';
   { const ps = $('#print').querySelectorAll('.xp, .pp'); ps.forEach(x => x.classList.remove('xlastp')); if(ps.length) ps[ps.length - 1].classList.add('xlastp'); }   /* 最後の紙は改ページしない（白紙が出ない） */
-  const t = document.title; document.title = opt && opt.site ? pdfSiteName(opt.site) : pdfBase();
-  if(opt && opt.pdf){ const nm = document.title; document.title = t; if(!opt.site && window.seikyuExt && window.seikyuExt.yoursPdf) return window.seikyuExt.yoursPdf($('#print'), nm); makePdf($('#print'), nm); return; }
+  const t = document.title; document.title = opt && opt.site ? pdfSiteName(opt.site) : pdfBase() + ((opt && opt.nameSuf) || '');
+  if(opt && opt.pdf){ const nm = document.title; document.title = t;
+    /* 2026-12-03 非課税の現場があるとき「ぜんぶPDF」は ①ふつうの分 ②…御中_非課税 の2本 */
+    if(!opt.site && !opt.nameSuf && S.built && ntxParts()) return (async () => {
+      for(const [pt, suf] of [['main', ''], ['ntx', '_非課税']]){
+        $('#print').innerHTML = inPart(pt, () => paperHtml()); $('#print').style.display = 'block'; XR.fitShrink($('#print')); XR.sysFit($('#print')); $('#print').style.display = '';
+        await makePdf($('#print'), pdfBase() + suf); await new Promise(r => setTimeout(r, 300));
+      }
+      toast('非課税の現場があるので、PDFを2本にした（ふつうの分／…_非課税）', 4500);
+    })();
+    if(!opt.site && window.seikyuExt && window.seikyuExt.yoursPdf) return window.seikyuExt.yoursPdf($('#print'), nm); makePdf($('#print'), nm); return; }
   wqFontsReady($('#print')).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100));
 }
 
@@ -3107,7 +3136,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 11:20';
+const BUILD = '2026-12-03 12:10';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -10142,7 +10171,7 @@ if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalo
 const tb = document.createElement('div'); tb.id = 'xTot'; tb.hidden = true; document.body.appendChild(tb);
 function paintTot(){
   if(!mob() || !S.built || S.tab === 'load'){ tb.hidden = true; return; }
-  let net = 0, sys = 0, gN = 0, gS = 0; try{ S.sheets.forEach(s => { if(s.inKagami){ net += sheetNet(s); gN += taxIn(sheetNet(s)); } }); sys = X.sysNetNow(); gS = X.sysGross(); }catch(e){}
+  let net = 0, sys = 0, gN = 0, gS = 0; try{ S.sheets.forEach(s => { if(s.inKagami){ net += sheetNet(s); gN += sheetNet(s) + shTax(s); } }); sys = X.sysNetNow(); gS = X.sysGross(); }catch(e){}
   /* 2026-10-31：上のタブの数字を読んでいたので、描きなおす前だと 0 ✓ と出ていた（チェックは 236 なのに）→ その場で数える */
   let w = ''; try{ const c = checks().filter(x => x.lv !== 'sales' && !chkDone(x)); const ng = c.filter(x => x.never).length; w = c.length ? String(c.length) + (ng ? '・ダメ' + ng : '') : ''; }catch(e){ const cnt = document.querySelector('.tabs button[data-tab="check"] .cnt'); w = cnt ? cnt.textContent : ''; }
   const d = net - sys;
@@ -15317,7 +15346,7 @@ function light(tr, l){
   /* 上の合計 */
   const net = sheetNet(sh); let sys = 0; try{ sys = sheetSys(sh); }catch(e){}
   const tot = document.querySelector('#shead .tot');
-  if(tot) tot.innerHTML = '<span class="muted">今回 税込</span><b>' + yen(net + tax(net)) + '</b><span class="muted">（税抜 ' + yen(net) + '・消費税 ' + yen(tax(net)) + '）</span><span class="muted">システム（CSV）</span><span>' + yti(sys) + '</span><span class="muted">差</span><span>' + (net - sys ? yti(net - sys, true) : '0') + '</span>';
+  if(tot) tot.innerHTML = '<span class="muted">今回 税込</span><b>' + yen(net + shTax(sh)) + '</b><span class="muted">（税抜 ' + yen(net) + '・消費税 ' + (isNtx(sh) ? 'なし（非課税）' : yen(tax(net))) + '）</span><span class="muted">システム（CSV）</span><span>' + yti(sys) + '</span><span class="muted">差</span><span>' + (net - sys ? yti(net - sys, true) : '0') + '</span>';
   /* 一覧のこの現場 */
   const card = document.querySelector('#siteList .site[data-id="' + sh.id + '"]');
   if(card){ const t2 = card.querySelector('.t span:last-child'); if(t2) t2.innerHTML = ytiH(net);
@@ -15734,7 +15763,7 @@ function audit(){
     ls.forEach(l => { if(l.manual || !/^(日極|月極|販売|配送|修理|燃料)$/.test(l.kb || '')) return; try{ const t = Object.assign({}, l); calcLine(t); if(Math.abs(lineAmt(t) - lineAmt(l)) > 1) manual++; }catch(e){} });
   });
   const T = totals(); if(T.net !== sum) bad.push('鑑の税抜 ' + yen(T.net) + ' ≠ 現場の合計 ' + yen(sum));
-  const tx = ks.reduce((a, s) => a + tax(sheetNet(s)), 0); if(tx !== T.tax) bad.push('消費税の合計がずれている（' + yen(T.tax) + '／計算 ' + yen(tx) + '）');
+  const tx = ks.reduce((a, s) => a + shTax(s), 0); if(tx !== T.tax) bad.push('消費税の合計がずれている（' + yen(T.tax) + '／計算 ' + yen(tx) + '）');
   if(T.gross !== T.net + T.tax) bad.push('税込が 税抜＋消費税 になっていない');
   const inv = String((S.opt && S.opt.inv) || 'T6030001067872');
   const invOk = /^T\d{13}$/.test(inv);
@@ -23887,4 +23916,13 @@ document.addEventListener('input', function(e){
 }, true);
 })();
 </script><!--/WQCALC-->
+
+<script>
+/* 2026-12-03 非課税（別の鑑）のチェックの見た目 */
+(function(){
+  const st = document.createElement('style');
+  st.textContent = '.xntx-l input:checked+*,.xntx-l:has(input:checked){color:#B5532A;font-weight:700}.xntx-l:has(input:checked){animation:xntxIn .35s cubic-bezier(.2,.8,.2,1)}@keyframes xntxIn{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}';
+  document.head.appendChild(st);
+})();
+</script>
 </body></html>
