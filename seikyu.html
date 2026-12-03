@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 22:20 -->
+<!--BUILD: 2026-12-03 22:53 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3178,7 +3178,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 22:20';
+const BUILD = '2026-12-03 22:53';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -16666,12 +16666,15 @@ var DEF = [
   { key:'kashi-menu', label:'貸出状況', href:'./index.html?go=kashi-menu' },
   { key:'fax-menu', label:'FAX・送付状', href:'./index.html?go=fax-menu' },
   { key:'miMeshitsu', label:'滅失・中古販売申請書', href:'./meshitsu.html' },
-  { key:'miSharyo', label:'車両管理報告書', href:'./sharyo.html' }
+  { key:'miSharyo', label:'車両管理報告書', href:'./sharyo.html' },
+  { key:'miMeishi', label:'名刺', href:'./meishi.html' },
+  { key:'miMemo', label:'メモ', href:'./memo.html' },
+  { key:'miGolf', label:'ゴルフ', href:'./golf/index.html' }
 ];
-var APPOF = { 'seikyu.html':'seikyu', 'sharyo.html':'sharyo', 'meshitsu.html':'meshitsu', 'zoto.html':'zoto', 'rental.html':'rental' };
+var APPOF = { 'meishi.html':'meishi', 'memo.html':'memo', 'seikyu.html':'seikyu', 'sharyo.html':'sharyo', 'meshitsu.html':'meshitsu', 'zoto.html':'zoto', 'rental.html':'rental' };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[m]; }); }
 function items(){
-  try{ var a = JSON.parse(localStorage.getItem(KEY) || 'null'); if(Array.isArray(a) && a.length) return a; }catch(e){}
+  try{ var a = JSON.parse(localStorage.getItem(KEY) || 'null'); if(Array.isArray(a) && a.length){ if(!localStorage.getItem('wq.nav.add1203')){ ['miMeishi','miMemo','miGolf'].forEach(function(k){ if(!a.some(function(x){ return x && x.key === k; })){ var d = DEF.filter(function(x){ return x.key === k; })[0]; if(d) a.push(d); } }); localStorage.setItem(KEY, JSON.stringify(a)); localStorage.setItem('wq.nav.add1203', '1'); } return a; } }catch(e){}
   return DEF;
 }
 function appOf(href){ var m = String(href || '').match(/([a-z]+\.html)/); return m ? (APPOF[m[1]] || '') : ''; }
@@ -16775,7 +16778,10 @@ var UPAPPS = [
   { a:'meshitsu', t:'滅失・中古販売申請書', f:'meshitsu.html' },
   { a:'sharyo', t:'車両管理報告書', f:'sharyo.html' },
   { a:'zoto', t:'お中元・お歳暮', f:'zoto.html' },
-  { a:'rental', t:'レンタル機購入申請書', f:'rental.html' }
+  { a:'rental', t:'レンタル機購入申請書', f:'rental.html' },
+  { a:'meishi', t:'名刺', f:'meishi.html' },
+  { a:'memo', t:'メモ', f:'memo.html' },
+  { a:'golf', t:'ゴルフ', f:'golf/index.html' }
 ];
 var KV = 'wq.ver';
 function verMine(){ try{ var o = JSON.parse(localStorage.getItem(KV) || '{}'); return o && typeof o === 'object' ? o : {}; }catch(e){ return {}; } }
@@ -19196,7 +19202,10 @@ var BUILTIN = [
   ['meshitsu', '滅失・中古販売申請書', './meshitsu.html', '#FF3B30', '<path d="M3 2h7l3 3v9H3z"/><path d="M10 2v3h3M5.5 8.5l5 3M10.5 8.5l-5 3"/>'],
   ['sharyo', '車両管理報告書', './sharyo.html', '#A2845E', '<path d="M1.5 10.5V7.8l1.8-3.3h7.4l2.3 3.3h1.5v2.7z"/><circle cx="4.5" cy="11" r="1.5"/><circle cx="11.2" cy="11" r="1.5"/>'],
   ['zoto', 'お中元・お歳暮', './zoto.html', '#FF2D55', '<rect x="2" y="6" width="12" height="8" rx="1"/><path d="M1.5 4h13v2h-13zM8 4v10"/>'],
-  ['rental', 'レンタル機購入申請書', './rental.html', '#AF52DE', '<path d="M2 12.5h12M3.5 12.5V8l3-2h4l2 3v3.5"/><path d="M6.5 6V3.5h3L11 6"/>']
+  ['rental', 'レンタル機購入申請書', './rental.html', '#AF52DE', '<path d="M2 12.5h12M3.5 12.5V8l3-2h4l2 3v3.5"/><path d="M6.5 6V3.5h3L11 6"/>'],
+  ['meishi', '名刺', './meishi.html', '#00C7BE', '<rect x="1.8" y="3.5" width="12.4" height="9" rx="1.5"/><circle cx="5.5" cy="7.3" r="1.4"/><path d="M3.6 10.6c.5-1.1 1.2-1.6 1.9-1.6s1.4.5 1.9 1.6M9 6.5h3.5M9 9h3.5"/>'],
+  ['memo', 'メモ', './memo.html', '#FFB800', '<rect x="3" y="2" width="10" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/>'],
+  ['golf', 'ゴルフ', './golf/index.html', '#30D158', '<path d="M5.5 13.5V2.3l6 2.4-6 2.4"/><path d="M2.5 14h8"/>']
 ];
 var BI = {}; BUILTIN.forEach(function(a){ BI[a[0]] = { k:a[0], t:a[1], h:a[2], c:a[3], i:a[4] }; });
 /* web見積の機能（ログインしてメニューを開くと、その端末の最新の名前に入れかわる） */
@@ -19217,7 +19226,7 @@ function full(o){
   if(!t || !h) return null;
   return { k:o.k, t:short(t), full:t, h:h, c:PAL[hash(o.k) % PAL.length] };
 }
-function load(){ var a = ls(KEY); if(Array.isArray(a)) return a.filter(function(o){ return full(o); }); return BUILTIN.map(function(b){ return { k:b[0] }; }); }
+function load(){ var a = ls(KEY); if(Array.isArray(a)){ if(!ls('wq.apps.add1203')){ ['meishi','memo','golf'].forEach(function(k){ if(!a.some(function(o){ return o && o.k === k; })) a.push({ k:k }); }); ls(KEY, a); ls('wq.apps.add1203', 1); } return a.filter(function(o){ return full(o); }); } return BUILTIN.map(function(b){ return { k:b[0] }; }); }
 function save(a){ ls(KEY, a.map(function(o){ return BI[o.k] ? { k:o.k } : { k:o.k, t:o.t, h:o.h }; })); fire(); }
 var mounts = [];
 function fire(){ mounts.forEach(function(m){ if(m.el.isConnected) m.draw(); }); }
