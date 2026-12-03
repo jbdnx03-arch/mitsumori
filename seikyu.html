@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 14:32 -->
+<!--BUILD: 2026-12-03 16:23 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2237,7 +2237,7 @@ function onSiteChange(ev){
   const sh = sheetById(S.cur);
   if(t.id === 'shName'){ const v = t.value.trim(); if(v && !S.sheets.some(s => s !== sh && s.name === v)) sh.name = v; else if(v){ toast('同じ呼び名があります'); t.value = sh.name; } save(); drawSites(); return; }
   /* 2026-12-01「右の方で現場名変えても反応しない」：請求書に出る現場名（御中の前）を直せるように。空にするとCSVの名前 */
-  if(t.id === 'shSiteNm'){ const v = String(t.value || '').trim(); if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName; t.value = sh.siteName; save(); drawSites(); toast('請求書の現場名を「' + sh.siteName + '」にした', 3000); return; }
+  if(t.id === 'shSiteNm'){ const v = String(t.value || '').trim(), nm0 = sh.name; setSite(sh, v); t.value = sh.siteName; save(); drawSites(); toast('請求書の現場名を「' + sh.siteName + '」にした' + (sh.name !== nm0 ? '（呼び名も「' + sh.name + '」に）' : ''), 3000); return; }
   if(t.id === 'shCust'){ const v = t.value.trim(); if(!v || rnN(v) === rnN(S.meta.custName)){ delete sh.custName; delete sh.custZip; delete sh.custAddr; } else if(v !== sh.custName){ sh.custName = v; sh.custZip = ''; sh.custAddr = ''; } save(); drawSites(); toast(sh.custName ? 'この現場の宛名を「' + sh.custName + '」にした（住所の欄は空）' : '宛名をCSVの「' + S.meta.custName + '」にもどした'); return; }
   if(t.id === 'shKouji'){ sh.kouji = normKouji(t.value); t.value = sh.kouji; if(sh.skv && sh.skv.F23 != null){ if(sh.kouji) sh.skv.F23 = sh.kouji; else delete sh.skv.F23; } save(); drawSites(); return; }
   if(t.id === 'shSkTan'){ const v = t.value.trim(); sh.skv = sh.skv || {}; if(v) sh.skv.AD21 = v; else delete sh.skv.AD21; save(); drawSites(); return; }
@@ -2467,7 +2467,16 @@ function unifySite(sh){ if(!sh) return sh; const k = sh.skv || {};
   if(pick){ if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = pick; }
   delete sh.kgName; delete sh.coverName; if(sh.skv){ delete sh.skv.F21; delete sh.skv.A6; } return sh; }
 function sameSite(sh){ unifySite(sh); return sh.siteName || sh.name; }
-function setSite(sh, v){ unifySite(sh); v = String(v || '').trim(); if(!sh.csvSite) sh.csvSite = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName; }
+/* 2026-12-03「三貴 鑑で八丁堀北Aを八丁堀Aに変えたのに 目次（呼び名）が変わらなかった」：現場名を直したら、呼び名（目次・一覧の短い名前）も同じところを直す */
+function nickAfter(nm, o, n){ nm = String(nm || ''); o = String(o || ''); n = String(n || ''); if(!nm || !o || !n || o === n) return nm;
+  let p = 0; while(p < o.length && p < n.length && o[p] === n[p]) p++;
+  let q = 0; while(q < o.length - p && q < n.length - p && o[o.length - 1 - q] === n[n.length - 1 - q]) q++;
+  const oM = o.slice(p, o.length - q), nM = n.slice(p, n.length - q);
+  if(o.indexOf(nm) === 0){ if(p >= nm.length) return nm; return n.slice(0, Math.max(1, nm.length + nM.length - oM.length)); }
+  if(oM && nm.indexOf(oM) >= 0) return nm.replace(oM, nM);
+  return nm; }
+function setSite(sh, v){ unifySite(sh); v = String(v || '').trim(); if(!sh.csvSite) sh.csvSite = sh.siteName; const old = sh.siteName; sh.siteName = v || sh.csvSite || sh.siteName;
+  try{ const nn = nickAfter(sh.name, old, sh.siteName).trim(); if(nn && nn !== sh.name && !S.sheets.some(s => s !== sh && s.name === nn)){ sh.name = nn; window.__xRen = { id: sh.id, at: Date.now() }; } }catch(e){} }
 function kgNm(sh){ return sameSite(sh); }
 (function(){ const _sv = save; save = function(){ try{ if(S.built) (S.sheets || []).forEach(unifySite); }catch(e){} return _sv.apply(this, arguments); }; })();
 function kgCd(sh){ return (sh.kgCode != null && sh.kgCode !== '') ? sh.kgCode : sh.code; }
@@ -3143,7 +3152,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 14:32';
+const BUILD = '2026-12-03 16:23';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -4650,6 +4659,7 @@ $('#siteBody').addEventListener('click', async ev => {
 ['input','keydown','click'].forEach(t => $('#siteBody').addEventListener(t, ev => {
   if(!$('#siteBody').classList.contains('locked')) return;
   const el = ev.target; if(el.closest('[data-x]') || el.closest('#btnSitePv') || el.closest('td.xcalc')) return;
+  if(el.matches && el.matches('#shName,#shSiteNm,#shCust,#shKouji,#shSkTan')) return;   /* 2026-12-03 名前・工番は金額に関係ないので、ロック中でも直せる */
   if(el.matches('input,select,textarea') || el.closest('button,[data-act],[data-addprev],[data-untrash],.rowno')){ if(t === 'keydown' && /^Arrow|Tab/.test(ev.key)) return; ev.preventDefault(); ev.stopPropagation(); if(t !== 'keydown' || ev.key.length === 1) toast('送付済のためロック中。直すなら上の「ロックを外す」'); el.blur && el.blur(); }
 }, true));
 function lockBanner(){}
@@ -14441,8 +14451,10 @@ save = function(){
       if(ids.length){
         const st = JSON.parse(undoLast); const bad = ids.filter(id => sig(st.lines || [], id) !== sig(S.lines, id) && (st.lines || []).some(l => l.sheet === id));
         if(bad.length){
-          const pm = new Map(S.sheets.map(s => [s.id, s.prev]));
-          S.lines = st.lines; S.trash = st.trash || []; S.sheets = st.sheets.map(s => { s.prev = pm.get(s.id) || null; return s; });
+          const pm = new Map(S.sheets.map(s => [s.id, s.prev])), cm = new Map(S.sheets.map(s => [s.id, s]));
+          /* 2026-12-03 現場名・呼び名・工番などの名前は金額に関係ないので、ロックでもどすときも今の名前のまま */
+          const NMK = ['name', 'siteName', 'csvSite', 'kouji', 'kgCode', 'custName', 'custZip', 'custAddr', 'coverAtt', 'coverNote', 'skv'];
+          S.lines = st.lines; S.trash = st.trash || []; S.sheets = st.sheets.map(s => { s.prev = pm.get(s.id) || null; const c = cm.get(s.id); if(c) NMK.forEach(k => { if(k in c) s[k] = c[k]; else delete s[k]; }); return s; });
           setTimeout(() => { try{ drawSites(); }catch(e){} toast('「' + bad.map(id => (sheetById(id) || {}).name).join('・') + '」は完了でロック中なので変えなかった。直すときは現場の「ロックを外す」', 5000); }, 0);
           return _save.apply(this, arguments);
         }
@@ -14481,7 +14493,7 @@ function paint(){
   const on = done(S.cur); B.classList.toggle('xsitelock', on);
   if(!on) return;
   const d = document.createElement('div'); d.className = 'xlockbar';
-  d.innerHTML = '<b>🔒 完了でロック中</b><span>この現場の行・金額は変えられない（工番・担当者・メモは書ける）</span><button type="button" class="btn sm" data-xunlock="' + S.cur + '">ロックを外す（未完了にもどす）</button>';
+  d.innerHTML = '<b>🔒 完了でロック中</b><span>この現場の行・金額は変えられない（現場名・呼び名・工番・担当者・メモは書ける）</span><button type="button" class="btn sm" data-xunlock="' + S.cur + '">ロックを外す（未完了にもどす）</button>';
   H.prepend(d);
 }
 document.addEventListener('click', ev => { const b = ev.target.closest && ev.target.closest('[data-xunlock]'); if(!b) return; ev.stopPropagation(); ev.preventDefault();
@@ -14588,7 +14600,7 @@ function build(){
   else S.sheets.filter(s => s.inKagami).forEach(sh => items.push({ id: sh.id, t: sh.name, net: sheetNet(sh), ok: done(sh.id), on: sh.id === S.cur }));
   const nDone = items.filter(i => i.ok).length, nS = items.filter(i => !i.kag).length;
   toc.innerHTML = '<button type="button" class="xtoc-x" data-tocx title="目次をひらく／とじる">☰ 目次</button><div class="xtoc-h">目次<small>完了 ' + nDone + ' / ' + nS + '</small></div><ol>' +
-    items.map((it, i) => '<li><a href="#" data-tg="' + it.id + '" class="' + (it.on ? 'on ' : '') + (it.kag ? 'kag' : '') + '"><span class="n">' + (it.kag ? (it.lb || '鑑') : items.slice(0, i).filter(z => !z.kag).length + 1) + '</span><span class="t">' + esc(it.t) + '</span>' + (it.ok ? '<span class="ok" title="完了">✓</span>' : '') + (it.net != null ? '<small>' + yen(it.net) + '</small>' : '') + '</a></li>').join('') + '</ol>';
+    items.map((it, i) => '<li><a href="#" data-tg="' + it.id + '" class="' + (it.on ? 'on ' : '') + (it.kag ? 'kag' : '') + (window.__xRen && window.__xRen.id === it.id && Date.now() - window.__xRen.at < 4000 ? ' xren' : '') + '"><span class="n">' + (it.kag ? (it.lb || '鑑') : items.slice(0, i).filter(z => !z.kag).length + 1) + '</span><span class="t">' + esc(it.t) + '</span>' + (it.ok ? '<span class="ok" title="完了">✓</span>' : '') + (it.net != null ? '<small>' + yen(it.net) + '</small>' : '') + '</a></li>').join('') + '</ol>';
   toc.hidden = false; toc.__first = first; toc.__all = all;
   { const bar = M.querySelector('.spv-bar'); if(bar) toc.style.top = (bar.offsetHeight + 10) + 'px'; }
   if(!B.__xtoc){ B.__xtoc = 1; B.addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(mark, 80); }, { passive: true }); }
@@ -22034,7 +22046,7 @@ html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:4px;top:4px;width:94p
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{pointer-events:auto;transform:none}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{opacity:1}
 }
-#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}.xbt-i{display:inline-block;margin-right:8px;white-space:nowrap}.xbt-i small{opacity:.7;font-size:.9em;margin-left:1px}.xbt-i b{font-variant-numeric:tabular-nums}.xbt-d b{color:#B07A00}.xbt-d.neg b{color:#E05252}.xbt-d.ok{color:#2E8B57;font-weight:700}#xShBar .xbt-i:last-child{margin-right:0}.xpvdiff .xbt-i:last-child{margin-right:0}.xbt-new{animation:xinNew 1.2s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
+#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}#xPvToc a.xren .t{animation:xRenFl 1.6s ease-out}@keyframes xRenFl{0%{background:rgba(255,200,60,.6);border-radius:4px}100%{background:transparent}}.xbt-i{display:inline-block;margin-right:8px;white-space:nowrap}.xbt-i small{opacity:.7;font-size:.9em;margin-left:1px}.xbt-i b{font-variant-numeric:tabular-nums}.xbt-d b{color:#B07A00}.xbt-d.neg b{color:#E05252}.xbt-d.ok{color:#2E8B57;font-weight:700}#xShBar .xbt-i:last-child{margin-right:0}.xpvdiff .xbt-i:last-child{margin-right:0}.xbt-new{animation:xinNew 1.2s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
 </style>
 <script>/* 現場の画面を すっきり：道具の帯に［まとめて変える］［お知らせ・担当］のたたみボタン（2026-12-01） */
 (function(){
