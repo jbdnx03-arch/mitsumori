@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 12:10 -->
+<!--BUILD: 2026-12-03 12:55 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2624,14 +2624,14 @@ function doPrint(html, opt){
   const t = document.title; document.title = opt && opt.site ? pdfSiteName(opt.site) : pdfBase() + ((opt && opt.nameSuf) || '');
   if(opt && opt.pdf){ const nm = document.title; document.title = t;
     /* 2026-12-03 非課税の現場があるとき「ぜんぶPDF」は ①ふつうの分 ②…御中_非課税 の2本 */
-    if(!opt.site && !opt.nameSuf && S.built && ntxParts()) return (async () => {
+    if(!opt.site && !opt.nameSuf && !opt.noSplit && S.built && ntxParts()) return (async () => {
       for(const [pt, suf] of [['main', ''], ['ntx', '_非課税']]){
         $('#print').innerHTML = inPart(pt, () => paperHtml()); $('#print').style.display = 'block'; XR.fitShrink($('#print')); XR.sysFit($('#print')); $('#print').style.display = '';
         await makePdf($('#print'), pdfBase() + suf); await new Promise(r => setTimeout(r, 300));
       }
       toast('非課税の現場があるので、PDFを2本にした（ふつうの分／…_非課税）', 4500);
     })();
-    if(!opt.site && window.seikyuExt && window.seikyuExt.yoursPdf) return window.seikyuExt.yoursPdf($('#print'), nm); makePdf($('#print'), nm); return; }
+    if(!opt.site && !opt.noSplit && window.seikyuExt && window.seikyuExt.yoursPdf) return window.seikyuExt.yoursPdf($('#print'), nm); return makePdf($('#print'), nm); }
   wqFontsReady($('#print')).then(() => setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 100));
 }
 
@@ -3136,7 +3136,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 12:10';
+const BUILD = '2026-12-03 12:55';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -12031,27 +12031,49 @@ window.addEventListener('click', ev => { const b = ev.target && ev.target.closes
 
 /* 2026-11-01「プレビューで保存も印刷も一部だけってことあるから選択できるようにして」 */
 (function(){
-const groupOf = pg => { const n = String(pg || ''); if(!n || n === '鑑' || /^表紙|^cover/i.test(n)) return '__k'; const sh = S.sheets.find(s => s.name === n) || S.sheets.find(s => 'y' + s.name === n || 's' + s.name === n || n.indexOf(s.name) === 1); return sh ? sh.id : '__k'; };
+const groupOf = pg => { const n = String(pg || ''); if(n === '鑑（非課税）') return '__kn'; if(!n || n === '鑑' || /^表紙|^cover/i.test(n)) return '__k'; const sh = S.sheets.find(s => s.name === n) || S.sheets.find(s => 'y' + s.name === n || 's' + s.name === n || n.indexOf(s.name) === 1); return sh ? sh.id : '__k'; };
 function partHtml(sel){
   const box = document.createElement('div'); box.innerHTML = paperHtml();
   box.querySelectorAll('.xp').forEach(p => { if(!sel.has(groupOf(p.dataset.pg))) p.remove(); });
   return box.innerHTML;
 }
-async function pick(){
+async function pick(mode){
   if(!S.built){ toast('作業を開いてから'); return; }
   const box = document.createElement('div'); box.innerHTML = paperHtml();
   const cnt = {}; box.querySelectorAll('.xp').forEach(p => { const g = groupOf(p.dataset.pg); cnt[g] = (cnt[g] || 0) + 1; });
   const items = [];
-  if(cnt.__k) items.push({ id: '__k', t: '鑑（表紙）', n: cnt.__k });
-  S.sheets.forEach(sh => { if(cnt[sh.id]) items.push({ id: sh.id, t: sh.name, n: cnt[sh.id], net: sheetNet(sh) }); });
-  const list = '<div class="ckh"><a href="#" data-xpa="1">ぜんぶ</a>　<a href="#" data-xpa="0">ぜんぶ外す</a></div><ul class="ckl">' + items.map(x => '<li><label><input type="checkbox" data-ck="' + esc(x.id) + '" checked><span><b>' + esc(x.t) + '</b>　' + x.n + '枚' + (x.net != null ? '　税込 ' + yti(x.net) : '') + '</span></label></li>').join('') + '</ul>';
-  const p = askDialog('印刷・PDFにする請求書をえらぶ', '<b>チェックした請求書だけ</b>印刷・PDFにする。' + list,
-    [{ t:'PDFで保存', v:'pdf', primary:true }, { t:'印刷', v:'print' }, { t:'やめる', v:null, ghost:true }]);
+  /* 2026-12-03「鑑が勝手に2枚一緒にされてる」：非課税の現場があるときは 鑑（ふつう）と 鑑（非課税）を別に選ぶ。非課税の現場のすぐ前に 鑑（非課税） */
+  const two = !!cnt.__kn;
+  if(cnt.__k) items.push({ id: '__k', t: two ? '鑑（ふつう）' : '鑑（表紙）', n: cnt.__k });
+  S.sheets.forEach(sh => { if(cnt[sh.id] && !(two && isNtx(sh))) items.push({ id: sh.id, t: sh.name, n: cnt[sh.id], net: sheetNet(sh), tx: shTax(sh) }); });
+  if(two){ items.push({ id: '__kn', t: '鑑（非課税）', n: cnt.__kn, ntx: 1 }); S.sheets.forEach(sh => { if(cnt[sh.id] && isNtx(sh)) items.push({ id: sh.id, t: sh.name, n: cnt[sh.id], net: sheetNet(sh), tx: 0, ntx: 1 }); }); }
+  const list = '<div class="ckh"><a href="#" data-xpa="1">ぜんぶ</a>　<a href="#" data-xpa="0">ぜんぶ外す</a></div><ul class="ckl">' + items.map(x => '<li><label><input type="checkbox" data-ck="' + esc(x.id) + '" checked><span><b>' + esc(x.t) + '</b>' + (x.ntx ? ' <small class="xpk-ntx">非課税</small>' : '') + '　' + x.n + '枚' + (x.net != null ? '　税込 ' + yen(x.net + (x.tx || 0)) + '（税抜 ' + yen(x.net) + '）' : '') + '</span></label></li>').join('') + '</ul>';
+  const p = askDialog('印刷・PDFにする請求書をえらぶ', '<b>チェックした請求書だけ</b>印刷・PDFにする。' + (two ? '<br><small>非課税の分（鑑（非課税）と非課税の現場）は、PDFでは …_非課税 の別の1本になる</small>' : '') + list,
+    mode === 'print' ? [{ t:'印刷', v:'print', primary:true, k:'Enter' }, { t:'PDFで保存', v:'pdf' }, { t:'やめる', v:null, ghost:true, k:'N' }]
+      : mode === 'pdf' ? [{ t:'PDFで保存', v:'pdf', primary:true, k:'Enter' }, { t:'印刷', v:'print' }, { t:'やめる', v:null, ghost:true, k:'N' }]
+      : [{ t:'PDFで保存', v:'pdf', primary:true }, { t:'印刷', v:'print' }, { t:'やめる', v:null, ghost:true }]);
   setTimeout(() => document.querySelectorAll('[data-xpa]').forEach(a => a.addEventListener('click', ev => { ev.preventDefault(); document.querySelectorAll('.dlg input[data-ck]').forEach(c => { c.checked = a.dataset.xpa === '1'; c.dispatchEvent(new Event('change', { bubbles: true })); }); })), 0);
   const v = await p; if(!v) return;
   const sel = new Set(askDialog.checked || []); if(!sel.size){ toast('1つもえらんでいない'); return; }
   const html = partHtml(sel), one = [...sel].filter(x => x !== '__k'), sh1 = one.length === 1 && !sel.has('__k') ? sheetById(one[0]) : null;
-  if(v === 'print'){ doPrint(html, sh1 ? { site: sh1.siteName || sh1.name } : undefined); return; }
+  if(v === 'print'){ doPrint(html, sh1 ? { site: sh1.siteName || sh1.name } : { noSplit: true }); return; }
+  /* 非課税の分も選んだときは PDF を2本（ふつうの分／…_非課税） */
+  if(two){
+    const nset = new Set(['__kn'].concat(S.sheets.filter(isNtx).map(sh => sh.id)));
+    const cl = t => String(t || '').replace(/[\\/:*?"<>|\s]/g, '');
+    const a = new Set([...sel].filter(x => !nset.has(x))), b = new Set([...sel].filter(x => nset.has(x)));
+    const nmOf = (set, suf, kid) => { const full = items.filter(x => (suf ? nset.has(x.id) : !nset.has(x.id))).every(x => set.has(x.id)); if(full) return pdfBase() + suf;
+      return pdfBase() + suf + '_' + (set.has(kid) ? ['鑑'] : []).concat(S.sheets.filter(sh => set.has(sh.id)).map(sh => cl(sh.name))).join('・'); };
+    if(b.size){
+      for(const [set, suf, kid] of [[a, '', '__k'], [b, '_非課税', '__kn']]){
+        if(!set.size) continue;
+        const P = document.getElementById('print'); P.innerHTML = partHtml(set); P.style.display = 'block'; try{ XR.fitShrink(P); XR.sysFit(P); }catch(e){} P.style.display = '';
+        await makePdf(P, nmOf(set, suf, kid)); await new Promise(r => setTimeout(r, 300));
+      }
+      if(a.size) toast('PDFを2本にした（ふつうの分／非課税の分）', 4000);
+      return;
+    }
+  }
   const P = document.getElementById('print'); P.innerHTML = html; P.style.display = 'block'; try{ XR.fitShrink(P); XR.sysFit(P); }catch(e){} P.style.display = '';
   /* 2026-11-05「選んでPDF保存するとき 御中_ のあと、選んだ現場名を全部」：_一部 ではなく、選んだ現場の名前をならべる（長すぎるときは ほか○現場） */
   let nm;
@@ -22277,10 +22299,13 @@ let D = null;
 function make(){
   if(D) return D;
   D = document.createElement('div'); D.id = 'xPrDock'; D.hidden = true;
-  D.innerHTML = '<button type="button" data-xpd="p"><span class="i">🖨</span><span class="t">印刷</span><kbd>P</kbd></button><button type="button" data-xpd="f" class="g"><span class="i">PDF</span><span class="t">くっきり文字PDF</span></button>';
+  D.innerHTML = '<button type="button" data-xpd="p"><span class="i">🖨</span><span class="t">印刷</span><kbd>P</kbd></button><button type="button" data-xpd="f" class="g"><span class="i">PDF</span><span class="t">くっきり文字PDF</span></button>' +
+    '<button type="button" data-xpd="sp" class="s" title="鑑・現場を選んで印刷（Shift+P）"><span class="i">☑</span><span class="t">選んで印刷</span><kbd>⇧P</kbd></button>' +
+    '<button type="button" data-xpd="sf" class="s" title="鑑・現場を選んでくっきり文字PDF（Shift+F）"><span class="i">☑</span><span class="t">選んでPDF</span><kbd>⇧F</kbd></button>';
   document.body.appendChild(D);
   D.addEventListener('click', ev => { const b = ev.target.closest('[data-xpd]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
     b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    if(b.dataset.xpd === 'sp' || b.dataset.xpd === 'sf'){ pickOut(b.dataset.xpd === 'sf'); return; }
     const t = document.getElementById(b.dataset.xpd === 'p' ? 'spvPrint' : 'spvPdf'); if(t) t.click(); });
   return D;
 }
@@ -22301,6 +22326,18 @@ function place(){
   D.style.left = ((r.left + right) / 2) + 'px'; D.style.top = (bottom - 14) + 'px';
   if(D.hidden){ D.hidden = false; requestAnimationFrame(() => D.classList.add('on')); }
 }
+/* 2026-12-03「ここに選んでpdfと印刷も加えて」：鑑・現場を選んで、印刷／くっきり文字PDF。
+   非課税の現場があるときは 鑑（ふつう）／鑑（非課税）を別に選べる。PDFは ふつうの分と非課税の分で別の1本 */
+function pickOut(pdf){ const f = window.seikyuExt && window.seikyuExt.pickPrint; if(f) f(pdf ? 'pdf' : 'print'); }
+(window.seikyuExt = window.seikyuExt || {}).pickOut = pickOut;
+window.addEventListener('keydown', ev => {
+  if(!ev.shiftKey || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  const k = (ev.key || '').toLowerCase(); if(k !== 'p' && k !== 'f') return;
+  const a = document.activeElement; if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+  if(document.querySelector('.dlg-veil:not(.ghost)')) return;
+  const M = document.getElementById('sitePv'); if(!M || M.hidden || typeof S === 'undefined' || !S.built) return;
+  ev.preventDefault(); ev.stopImmediatePropagation(); pickOut(k === 'f');
+}, true);
 setInterval(place, 400); window.addEventListener('resize', place); document.addEventListener('scroll', () => place(), true);
 const css = document.createElement('style');
 css.textContent =
@@ -22309,6 +22346,7 @@ css.textContent =
   '#xPrDock button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;white-space:nowrap;transition:transform .15s,box-shadow .15s}' +
   '#xPrDock button:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.3)}#xPrDock button:active{transform:scale(.95)}' +
   '#xPrDock button.g{background:linear-gradient(180deg,#F7DFA2,#E3B23C);color:#2a2108;border-color:#E3B23C}' +
+  '#xPrDock button.s{background:rgba(255,255,255,.06);font-weight:700}#xPrDock button.s .i{font-size:14px}.xpk-ntx{display:inline-block;padding:0 6px;border-radius:999px;background:#FBE6D8;color:#B5532A;font-weight:800}' +
   '#xPrDock .i{font-size:12px;font-weight:900;letter-spacing:.02em}#xPrDock button.g .i{background:#2a2108;color:#F7DFA2;border-radius:4px;padding:1px 4px;font-size:10.5px}' +
   '#xPrDock kbd{font-size:10px;opacity:.7;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 4px}' +
   '#xPrDock button.pop{animation:xpdPop .35s ease-out}@keyframes xpdPop{40%{transform:scale(1.1)}}' +
