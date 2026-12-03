@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 17:20 -->
+<!--BUILD: 2026-12-03 14:20 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3143,7 +3143,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 17:20';
+const BUILD = '2026-12-03 14:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -12648,6 +12648,12 @@ function bar(){
   let ra = document.getElementById('xRealAllPdf');
   if(!ra){ ra = document.createElement('button'); ra.type = 'button'; ra.id = 'xRealAllPdf'; ra.className = 'btn'; ra.style.marginRight = '6px'; ra.innerHTML = '本物 全体PDF <kbd style="font:11px ui-monospace,monospace;opacity:.6;margin-left:4px">⇧R</kbd>'; ra.title = '本物の請求書（システムのPDF）まるごと・全部の現場をPDFでもらう（Shift+R）'; r.parentNode.insertBefore(ra, r.nextSibling); }
   ra.disabled = !(S.real || S.__rqHas);
+  /* 2026-12-03「請求書pdfとcsvあげた時間をどこかに表示させて」：上の帯にも CSV・本物PDF を入れた日時（前月も） */
+  try{ let ib = document.getElementById('xPvIn');
+    if(!ib){ ib = document.createElement('span'); ib.id = 'xPvIn'; ib.style.marginRight = '8px'; r.parentNode.insertBefore(ib, r); }
+    const I = (X.inferInputs ? X.inferInputs({ meta: S.meta, real: S.real, prevPack: S.prev }, S.inputs) : S.inputs) || {};
+    const h = X.inHtml ? X.inHtml(I, true) : ''; if(ib.dataset.h !== h){ const was = ib.dataset.h; ib.dataset.h = h; ib.innerHTML = h; if(was){ ib.classList.remove('xinNew'); void ib.offsetWidth; ib.classList.add('xinNew'); } }
+  }catch(e){}
   let m = document.getElementById('xPvMg');
   if(S.sheets.length > 1){ if(!m){ m = document.createElement('button'); m.type = 'button'; m.id = 'xPvMg'; m.className = 'btn'; m.style.marginRight = '6px'; m.textContent = 'この現場をまとめる'; m.title = '見ている現場を、ほかの現場の請求書にまとめる（うしろ・前・貸出日の順）'; r.parentNode.insertBefore(m, r); } }
   else if(m) m.remove();
@@ -16657,7 +16663,7 @@ function one(f){
     var done = false, t = setTimeout(function(){ if(!done){ done = true; ok(''); } }, 8000);
     fetch('./' + f + '?ck=' + Date.now(), { cache:'no-store', headers:{ 'Range':'bytes=0-399' } })
       .then(function(r){ return r.ok || r.status === 206 ? r.text() : ''; })
-      .then(function(tx){ if(done) return; done = true; clearTimeout(t); var m = String(tx).match(/<!--BUILD:([^>]*?)-->/); ok(m ? m[1] : ''); })
+      .then(function(tx){ if(done) return; done = true; clearTimeout(t); var m = String(tx).match(/<!--BUILD:([^>]*?)-->/); ok(m ? m[1].trim() : ''); })
       .catch(function(){ if(done) return; done = true; clearTimeout(t); ok(''); });
   });
 }
@@ -16665,7 +16671,7 @@ var lastCk = null;
 function check(){
   return Promise.all(UPAPPS.map(function(x){ return one(x.f); })).then(function(L){
     var mine = verMine();
-    var rows = UPAPPS.map(function(x, i){ var me = x.a === APP && BLD ? BLD : (mine[x.a] || ''); return { a:x.a, t:x.t, f:x.f, mine:me, latest:L[i], newer: !!(L[i] && me && L[i] > me), none: !me }; });
+    var rows = UPAPPS.map(function(x, i){ var me = x.a === APP && BLD ? BLD : (mine[x.a] || ''); return { a:x.a, t:x.t, f:x.f, mine:me, latest:L[i], newer: !!(L[i] && me && L[i] !== me), none: !me }; });
     lastCk = { at: Date.now(), rows: rows };
     badge();
     return rows;
@@ -16700,8 +16706,8 @@ function run(){
   function attempt(){
     if(!want || !/^https?:$/.test(location.protocol)){ go(); return; }
     fetch(url, { cache:'reload' }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(tx){
-      var m = String(tx || '').slice(0, 400).match(/<!--BUILD:([^>]*?)-->/), got = m ? m[1] : '';
-      if(!got || got >= want){ go(); return; }
+      var m = String(tx || '').slice(0, 400).match(/<!--BUILD:([^>]*?)-->/), got = m ? m[1].trim() : '';
+      if(!got || got === want || (got > want && got !== ((me && me.mine) || ''))){ go(); return; }
       if(++tries >= 11){ unbusy(); note('GitHub で新しい版（' + sv(want) + '）を準備中みたい。1分くらいしてから「↻ 最新版」を押してね'); return; }
       busy('GitHub で新しい版を準備中…（' + sv(want) + '）'); setTimeout(attempt, 8000);
     });
@@ -22016,7 +22022,7 @@ html.xtidy table.ln td.xlnc .lnbtn{position:absolute;right:4px;top:4px;width:94p
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{pointer-events:auto;transform:none}
 html.xtidy table.ln tr:hover td.xlnc .lnbtn,html.xtidy table.ln tr:focus-within td.xlnc .lnbtn,html.xtidy table.ln tr.bksel td.xlnc .lnbtn{opacity:1}
 }
-#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}
+#xRealAllPdf.xpop{animation:xpdPop .35s ease-out}#xPvIn{display:inline-flex;vertical-align:middle}#xPvIn .xin{margin:0}#xPvIn.xinNew .xin-i{animation:xinNew 1.2s ease-out}@keyframes xinNew{0%{background:rgba(255,200,60,.55);transform:scale(1.08)}100%{}}
 </style>
 <script>/* 現場の画面を すっきり：道具の帯に［まとめて変える］［お知らせ・担当］のたたみボタン（2026-12-01） */
 (function(){
@@ -22284,7 +22290,7 @@ const startMo = () => { if(document.body){ mo.observe(document.body, { childList
 startMo();
 /* この作業の本物がクラウドにあるか（PDFだけ入っていて S.real がない作業もボタンを出す） */
 let lastK = '';
-setInterval(async () => { const k = keyNow(); if(!k || k === lastK) return; lastK = k; S.__rqHas = false; try{ if(await lget(k) || await cMeta(k)){ if(keyNow() === k){ S.__rqHas = true; deco(); } } }catch(e){} }, 1500);
+setInterval(async () => { const k = keyNow(); if(!k || k === lastK) return; lastK = k; S.__rqHas = false; try{ const L = await lget(k), M = L ? null : await cMeta(k); if(L || M){ if(keyNow() === k){ S.__rqHas = true; try{ S.inputs = S.inputs || {}; const at = (L || M).at; if(at && (!S.inputs.real || !S.inputs.real.at)) S.inputs.real = { at, name: (L || M).name || '' }; }catch(e){} deco(); try{ X.pvBar2 && X.pvBar2(); }catch(e){} } } }catch(e){} }, 1500);
 
 document.addEventListener('click', ev => {
   const t = ev.target && ev.target.closest && ev.target.closest('.xrqb, #xRqSite, [data-rqs], [data-rqo], [data-rqp]'); if(!t) return;
