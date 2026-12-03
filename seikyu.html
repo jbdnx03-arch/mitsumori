@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 05:10 -->
+<!--BUILD: 2026-12-03 11:20 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3107,7 +3107,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 05:10';
+const BUILD = '2026-12-03 11:20';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -21350,7 +21350,8 @@ css.textContent = [
 '#xcSum .xcv small{font-size:12px;font-weight:700;opacity:.7;margin-left:4px}',
 '#xcSum .xcs{font-size:11.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 '#xcSum .xct.ok .xcv{color:var(--ok,#2E9E6A)}',
-'#xcSum .xcs.xsys{white-space:normal;overflow:visible;line-height:1.35;color:var(--ink2,var(--ink));font-size:12.5px;animation:xcIn .32s cubic-bezier(.2,.8,.2,1)}','#xcSum .xcs.xsys b{font-weight:800;font-variant-numeric:tabular-nums}',
+'#xcSum .xcs.xsys{white-space:normal;overflow:visible;line-height:1.35;color:var(--ink2,var(--ink));font-size:12.5px;animation:xcIn .32s cubic-bezier(.2,.8,.2,1)}','#xcSum .xcs.xgk{font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums}',/* 2026-12-03「請求額の消費税のとこキレてる」：税抜と消費税を2行に */
+'#xcSum .xcs.xsys b{font-weight:800;font-variant-numeric:tabular-nums}',
 '#xcSum .xct.ng .xcv{color:var(--ng,#D9534F)}',
 '#xcSum .xct.wn .xcv{color:var(--warn,#E0A020)}',
 '#xcSum .xct.big .xcv{font-size:28px}',
@@ -21456,7 +21457,7 @@ function paint(){
   const zero = df.ok;
   const n = nextStep(c, k, p); lastNext = n;
   const h =
-    '<div class="xct big"><span class="xck">請求額（鑑の合計・税込）</span><span class="xcv">' + (gk.v || '—') + '</span><span class="xcs">' + esc2(gk.s || '') + '</span></div>' +
+    '<div class="xct big"><span class="xck">請求額（鑑の合計・税込）</span><span class="xcv">' + (gk.v || '—') + '</span><span class="xcs xsys xgk">' + esc2(gk.s || '').replace(/（(消費税[^）]*)）/, '<br>$1') + '</span></div>' +
     '<button type="button" class="xct big ' + (zero ? 'ok' : 'wn') + '" data-xc="det" title="押すと くわしい数字"><span class="xck">システムとの差（税込）</span><span class="xcv">' + (df.v || '—') + '</span><span class="xcs xsys" title="システムの合計（' + syFrom + '）">システム <b>' + (sy.v || '—') + '</b>' + (syNet ? '（税抜 ' + syNet + '）' : '') + '・' + syFrom + '</span><span class="xcs">' + (zero ? '本物の請求書と同じ ✓' : esc2(df.sub ? df.sub + '・手直しのぶん' : '手直し・外した現場のぶん')) + '</span></button>' +
     '<button type="button" class="xct ' + (!c.has ? '' : !c.n ? 'ok' : 'wn') + '" data-xc="carry" title="前月の手直し・手で足した行・ETC888 などを入れる／出す"><span class="xck">前月の引き継ぎ</span><span class="xcv">' + (!c.has ? '—' : !c.n ? '決めた ✓' : c.n + '<small>件 まだ</small>') + '</span><span class="xcs">' + (!c.has ? '前月の作業なし' : '押すと開く') + '</span></button>' +
     '<button type="button" class="xct ' + (k.warn ? 'ng' : k.all ? 'wn' : 'ok') + '" data-xc="chk"><span class="xck">チェック <kbd>3</kbd></span><span class="xcv">' + (k.all ? k.all + '<small>件' + (k.warn ? '（要確認 ' + k.warn + '）' : '') + '</small>' : 'OK ✓') + '</span><span class="xcs">' + (k.all ? '押すとチェックの画面' : '気になるところなし') + '</span></button>' +
