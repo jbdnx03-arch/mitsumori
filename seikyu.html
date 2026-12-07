@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-07 13:10 -->
+<!--BUILD: 2026-12-07 13:32 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-07 13:10';
+const BUILD = '2026-12-07 13:32';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -24434,7 +24434,8 @@ html.xapple .spv-bar>*,html.xapple .xbar>*{transition:opacity .2s,transform .2s}
    ================================================================== */
 (function(){
 if(typeof S === 'undefined') return;
-const FX = () => (S.ext = S.ext || {}).fixv || null;
+const FX = () => { const F = (S.ext = S.ext || {}).fixv || null; if(F && F.base && F.base.net == null && F.base.sheets){ /* 2026-12-07「控えの金額変わってない？」：13:07より前につくった控えには合計が入っていなかった→現場ごとの金額から出す */
+  const ks = F.base.sheets.filter(s => s.inKagami); F.base.net = ks.reduce((a, s) => a + num(s.__net), 0); F.base.tax = ks.reduce((a, s) => a + ((typeof isNtx === 'function' && isNtx(s)) ? 0 : Math.floor(num(s.__net) * 0.1)), 0); } return F; };
 const clone = o => JSON.parse(JSON.stringify(o));
 const nowIso2 = () => new Date().toISOString();
 const t2 = s => { if(!s) return ''; const d = new Date(s); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
@@ -24652,7 +24653,7 @@ if(typeof workCard === 'function'){ const _wc = workCard; workCard = function(x)
       h += '<div class="wc xfixhk"><div class="wc1"><span class="xfhk-ic">🗂</span><b>控え（修正前）</b><small>' + esc(w.custName || '') + '</small><span class="tag ' + stt[1] + '">' + stt[0] + '</span><span class="tag">' + esc(w.fixLabel || '完成した版') + '</span><span class="sp"></span>' +
         '<span class="amt"><small>税込 </small>' + yen(num(w.fixBaseNet) + num(w.fixBaseTax)) + '<small>（税抜 ' + yen(w.fixBaseNet) + '）</small></span></div>' +
         '<div class="wc2"><span>' + (w.seikyuDate ? jdate(w.seikyuDate) + '締め' : '') + '</span>' + (w.fixBasePrinted ? '<span>印刷 ' + fmtT(w.fixBasePrinted) + '</span>' : '') + '<span>控えにした ' + fmtT(w.fixAt) + '</span>' + (w.fixWhy ? '<span>' + esc(w.fixWhy) + '</span>' : '') +
-        '<span>修正版' + num(w.fixN) + 'との差 税抜 ' + ((num(w.net) - num(w.fixBaseNet)) > 0 ? '+' : (num(w.net) - num(w.fixBaseNet)) < 0 ? '−' : '') + yen(Math.abs(num(w.net) - num(w.fixBaseNet))) + '</span></div>' +
+        (w.sysNet != null && w.sysNet !== '' ? (num(w.sysNet) === num(w.fixBaseNet) ? '<span class="ok" style="color:#1E7B36;font-weight:700">システム（CSV）とぴったり</span>' : '<span>システム（CSV）との差 税抜 ' + (num(w.fixBaseNet) - num(w.sysNet) > 0 ? '+' : '−') + yen(Math.abs(num(w.fixBaseNet) - num(w.sysNet))) + '</span>') : '') + '<span>修正版' + num(w.fixN) + 'との差 税抜 ' + ((num(w.net) - num(w.fixBaseNet)) > 0 ? '+' : (num(w.net) - num(w.fixBaseNet)) < 0 ? '−' : '') + yen(Math.abs(num(w.net) - num(w.fixBaseNet))) + '</span></div>' +
         '<div class="wc4"><button class="btn sm" data-wfix="' + esc(x.id) + '" data-wfixhk="1" title="修正前の請求書をそのまま見る（見るだけ・印刷もできる）">控えを見る</button></div></div>'; }
   }catch(e){} return h; }; }
 document.addEventListener('click', async ev => { const b = ev.target.closest && ev.target.closest('[data-wfix]'); if(!b) return; ev.preventDefault(); ev.stopPropagation();
