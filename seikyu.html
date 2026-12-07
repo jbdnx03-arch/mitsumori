@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-03 22:53 -->
+<!--BUILD: 2026-12-07 12:53 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -854,6 +854,8 @@ function parseCSV(t, sep){
   if(f !== '' || row.length){ row.push(f); rows.push(row); }
   return rows;
 }
+const FUEL_NM = /^(灯油|軽油|ガソリン|混合(油|燃料|ガソリン)?|重油)\s*([（(].*)?$/;
+function fuelUnitFix(l){ if(!l || l.head) return false; const nm = String(l.name || '').normalize('NFKC').trim(); if(!FUEL_NM.test(nm)) return false; const u = String(l.unit || '').trim(); if(u && u !== '台' && u !== 'ケ' && u !== '個') return false; l.unit = '㍑'; if(l.sys && (!l.sys.unit || /^(台|ケ|個)$/.test(String(l.sys.unit)))) l.sys.unit = '㍑'; return true; }
 function readCsv(text){
   const need = ['請求先コード','現場コード','商品番号','商品名','リース料','基本料'];
   const nh = h => String(h || '').normalize('NFKC').replace(/[\s"\u0000\uFEFF]/g, '');
@@ -901,6 +903,7 @@ function readCsv(text){
     });
   });
   lines.forEach(l => { if(l.kb === '修理' && l.unit !== '式') l.unit = '式';   /* 修理の単位は「式」 */
+    fuelUnitFix(l);   /* 2026-12-07「築地の灯油の単位が台」：燃料そのもの（灯油・軽油・ガソリン）はシステムが「台」でも ㍑ に */
     l.sys = { name: l.name, qty: l.qty, lu: l.lu, su: l.su, bu: l.bu, la: l.la, sa: l.sa, ba: l.ba, kb: l.kb, days: l.days, sdays: l.sdays, kashi: l.kashi, start: l.start, end: l.end, retd: l.retd, unit: l.unit }; l.key = keyOf(l.den, l.shohin, l.kanri, l.kashi); });
   return { meta, sites, lines };
 }
@@ -3178,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-03 22:53';
+const BUILD = '2026-12-07 12:53';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -24418,4 +24421,209 @@ html.xapple .spv-bar>*,html.xapple .xbar>*{transition:opacity .2s,transform .2s}
   X.apple = { on, mark };
 })();
 </script>
+<script>
+/* ==================================================================
+   2026-12-07「三貴の手直しが出た どこを修正したかわかるようにして」
+             「今の請求書は一旦完成してるから…前のは前で控えにして 新たに修正版にするとか」
+   ・「修正版をつくる」：いまの請求書（完成したもの）をデータごと「控え」に残して、修正版で直す
+     （完了のロックは外す。控えには完了の印・状態も残すので、いつでも「控えに戻す」で元どおり）
+   ・控えとちがうところに印：行は オレンジの帯＋「修正 数量 1→2・金額 …」、足した行は「追加」、
+     消した・出さないにした行は 現場の上に「控えにあって今ない行」。左の現場の一覧にも「修正 n」
+   ・上の帯「修正版 n か所」を押すと 全部の一覧（現場ごとの税込・税抜の前→後）。押すとその行へ・全部コピー
+   ・2026-12-07「築地の灯油の単位が台」：燃料（灯油・軽油・ガソリン）そのものの行は 単位を ㍑ にする
+   ================================================================== */
+(function(){
+if(typeof S === 'undefined') return;
+const FX = () => (S.ext = S.ext || {}).fixv || null;
+const clone = o => JSON.parse(JSON.stringify(o));
+const nowIso2 = () => new Date().toISOString();
+const t2 = s => { if(!s) return ''; const d = new Date(s); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const yy = v => '¥' + yen(v);
+const gross = (net, ntx) => ntx ? net : net + Math.floor(net * 0.1);
+
+/* ---- 燃料の単位 ---- */
+const FUEL = FUEL_NM;
+const fuelFix = l => fuelUnitFix(l); const _unused = l => { if(!l || l.head) return false; const nm = String(l.name || '').normalize('NFKC').trim(); if(!FUEL.test(nm)) return false; const u = String(l.unit || '').trim(); if(u && u !== '台' && u !== 'ケ' && u !== '個') return false; l.unit = '㍑'; if(l.sys && l.sys.unit != null && (!l.sys.unit || l.sys.unit === '台' || l.sys.unit === 'ケ' || l.sys.unit === '個')) l.sys.unit = '㍑'; return true; };
+window.__fuelFix = fuelFix;
+
+/* ---- 控えとくらべる ---- */
+const LF = [['name','品名'],['qty','数量'],['unit','単位'],['kb','区分'],['kashi','貸出','d'],['start','開始','d'],['end','終了','d'],['retd','返却','d'],['days','日数'],['sdays','ｻﾎﾟｰﾄ日数'],['lu','賃貸単価','y'],['su','ｻﾎﾟｰﾄ単価','y'],['bu','基本料・販売','y']];
+const fv = (l, f) => { const v = l[f]; if(v == null) return ''; return typeof v === 'number' ? String(v) : String(v).trim(); };
+const fshow = (v, k) => v === '' ? '（空）' : k === 'd' ? md(v) : k === 'y' ? yy(v) : v;
+let memo = null, memoKey = '';
+function diffNow(){
+  const F = FX(); if(!F || !F.base) return null;
+  const key = JSON.stringify([F.at, S.lines.length, S.sheets.length]) + JSON.stringify(S.lines).length;
+  if(memo && memoKey === key && memo.__lines === S.lines) return memo;
+  const B = F.base, bl = new Map(), bs = new Map();
+  B.lines.forEach(l => bl.set(l.id, l)); B.sheets.forEach(s => bs.set(s.id, s));
+  const shName = (id, base) => ((base ? bs.get(id) : sheetById(id)) || {}).name || '';
+  const lines = new Map(), bySite = {}, seen = new Set();
+  const bump = sid => (bySite[sid] = (bySite[sid] || 0) + 1);
+  S.lines.forEach(l => {
+    if(l.head) return; const b = bl.get(l.id); seen.add(l.id);
+    if(!b){ if(!l.nb){ lines.set(l.id, { kind:'add', d:[] }); bump(l.sheet); } return; }
+    const d = [];
+    if(b.sheet !== l.sheet) d.push(['現場', shName(b.sheet, true), shName(l.sheet)]);
+    if(!!b.nb !== !!l.nb) d.push(['請求', b.nb ? '出さない' : '出す', l.nb ? '出さない' : '出す']);
+    LF.forEach(([f, lb, k]) => { const a = fv(b, f), c = fv(l, f); if(a !== c && !(f === 'qty' || f === 'days' || f === 'sdays' || k === 'y' ? num(a) === num(c) : false)) d.push([lb, fshow(a, k), fshow(c, k)]); });
+    const da = denOf(b), dc = denOf(l); if(String(da || '') !== String(dc || '')) d.push(['伝票', da || '（出さない）', dc || '（出さない）']);
+    const aa = lineAmt(b), ac = lineAmt(l); if(aa !== ac) d.push(['金額', yy(aa), yy(ac)]);
+    if(d.length){ lines.set(l.id, { kind:'chg', d, was: b }); bump(l.sheet); if(b.sheet !== l.sheet) bump(b.sheet); }
+  });
+  const gone = [];
+  B.lines.forEach(b => { if(b.head || b.nb || seen.has(b.id)) return; gone.push(b); bump(b.sheet); });
+  const sites = [];
+  S.sheets.forEach(s => { const b = bs.get(s.id); const now = sheetNet(s), was = b ? num(b.__net) : null; const kgN = !!s.inKagami, kgB = b ? !!b.inKagami : null;
+    if(!b || was !== now || kgN !== kgB || (b && b.name !== s.name)) { sites.push({ id: s.id, name: s.name, was, now, kgB, kgN, ntx: !!(typeof isNtx === 'function' && isNtx(s)), wasName: b ? b.name : null }); if(!bySite[s.id]) bySite[s.id] = 0; } });
+  B.sheets.forEach(b => { if(!sheetById(b.id)) sites.push({ id: b.id, name: b.name, was: num(b.__net), now: null, kgB: !!b.inKagami, kgN: null, gone: true }); });
+  const cnt = lines.size + gone.length;
+  memo = { lines, gone, sites, bySite, cnt, B, F, __lines: S.lines }; memoKey = key; return memo;
+}
+window.__fixDiff = () => { memo = null; return diffNow(); };
+const descL = (l, x) => x.kind === 'add' ? '追加（' + yy(lineAmt(l)) + '）' : x.d.map(d => d[0] + ' ' + d[1] + '→' + d[2]).join('・');
+
+/* ---- 修正版をつくる・控えに戻す・確定 ---- */
+async function makeFix(){
+  if(!S.built){ toast('先に作業を開いてね'); return; }
+  const F0 = FX();
+  window.__rnote = '';
+  const v = await askDialog(F0 ? '修正版をもう1つつくる' : '修正版をつくる',
+    (F0 ? '<p>いまの修正版' + F0.n + 'を控えにして、修正版' + (F0.n + 1) + 'をつくります。</p>' : '<p>いまの請求書（' + esc(STATUS[S.status || 'draft'][0]) + '・税抜 ' + yen(S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0)) + '）を<b>データごと控え</b>に残して、<b>修正版</b>で直します。</p>') +
+    '<ul style="margin:6px 0 0 18px;padding:0"><li>完了のロックは修正版だけ外す（控えはそのまま）</li><li>直したところには<b>オレンジの印</b>がつく</li><li>いつでも「控えに戻す」で完成したときの状態に戻せる</li></ul>' +
+    '<p>何の修正？（あとで一覧に出る）<br><input id="rnote" style="width:100%" placeholder="例：三貴から手直し（築地の数量など）"></p>',
+    [{ t:'修正版をつくる', v:'ok', primary:true, k:'Enter' }, { t:'やめる', v:null, ghost:true, k:'Esc' }]);
+  if(v !== 'ok') return;
+  const sheets = S.sheets.map(s => { const o = Object.assign({}, s, { prev: null }); o.__net = sheetNet(s); return o; });
+  const base = clone({ lines: S.lines, sheets, trash: S.trash || [], status: S.status || 'draft', siteDone: (S.ext && S.ext.siteDone) || {}, unlocked: (S.ext && S.ext.unlocked) || null });
+  const n = F0 ? F0.n + 1 : 1;
+  const hist = ((F0 && F0.hist) || []).concat(F0 ? [{ n: F0.n - 1, at: F0.at, why: F0.why, label: F0.n === 1 ? '完成した版' : '修正版' + (F0.n - 1) }] : []).slice(-6);
+  S.ext.fixv = { n, at: nowIso2(), why: window.__rnote || '', label: n === 1 ? '完成した版' : '修正版' + (n - 1), base, hist };
+  if(n === 1) S.ext.fixv.orig = { at: nowIso2(), net: S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0) };
+  else S.ext.fixv.orig = F0.orig;
+  S.ext.siteDone = {}; S.ext.unlocked = { at: nowIso2(), why: '修正版' + n + (window.__rnote ? '：' + window.__rnote : '') };
+  S.status = 'draft';
+  let fu = 0; S.lines.forEach(l => { if(fuelFix(l)) fu++; });
+  memo = null; save(); drawSites();
+  toast('修正版' + n + 'をつくった（控え：' + S.ext.fixv.label + '）' + (fu ? '。燃料の単位を ㍑ に ' + fu + ' 行' : ''), 4200);
+  const bar = document.getElementById('xFixBar'); if(bar) try{ bar.animate([{ transform:'scale(.96)', boxShadow:'0 0 0 6px rgba(255,159,10,.35)' }, { transform:'none', boxShadow:'0 0 0 0 rgba(255,159,10,0)' }], { duration:700, easing:'cubic-bezier(.2,1.3,.4,1)' }); }catch(e){}
+}
+async function backToBase(){
+  const F = FX(); if(!F) return;
+  const v = await askDialog('控えに戻す', '<p>修正版' + F.n + 'で直したところを全部やめて、<b>' + esc(F.label) + '</b>（' + t2(F.at) + ' に控えにしたもの）に戻します。</p><p class="muted">↶（元に戻す）でまた修正版にもどせます。</p>', [{ t:'控えに戻す', v:'ok', primary:true }, { t:'やめる', v:null, ghost:true, k:'Esc' }]);
+  if(v !== 'ok') return;
+  const B = clone(F.base), pm = new Map(S.sheets.map(s => [s.id, s.prev]));
+  S.lines = B.lines; S.sheets = B.sheets.map(s => { delete s.__net; s.prev = pm.get(s.id) || null; return s; }); S.trash = B.trash || [];
+  S.status = B.status; S.ext.siteDone = B.siteDone || {}; S.ext.unlocked = B.unlocked || null;
+  if(F.n > 1 && F.hist && F.hist.length){ /* 1つ前の修正版の印にもどす（控えのデータは1つだけなので、印は消す） */ }
+  delete S.ext.fixv; if(!sheetById(S.cur)) S.cur = S.sheets[0] && S.sheets[0].id;
+  memo = null; save(); drawSites(); toast('控え（' + F.label + '）に戻した', 3200);
+}
+async function settle(){
+  const F = FX(); if(!F) return;
+  const v = await askDialog('修正の印を消す', '<p>修正版' + F.n + 'を確定して、オレンジの印と控えのデータを消します（請求書の中身は今のまま）。</p>', [{ t:'印を消す', v:'ok', primary:true }, { t:'やめる', v:null, ghost:true, k:'Esc' }]);
+  if(v !== 'ok') return; delete S.ext.fixv; memo = null; save(); drawSites(); toast('修正の印を消した');
+}
+function listText(D){
+  const F = D.F, out = ['【修正版' + F.n + '】' + (S.meta ? S.meta.custName + ' ' + jdate(S.meta.seikyuDate) + '締め' : '') + '　控え：' + F.label + '（' + t2(F.at) + '）' + (F.why ? '　' + F.why : '')];
+  const T0 = D.B.sheets.filter(s => s.inKagami).reduce((a, s) => a + num(s.__net), 0), T1 = S.sheets.filter(s => s.inKagami).reduce((a, s) => a + sheetNet(s), 0);
+  out.push('鑑の合計 税込 ' + yy(gross(T0)) + '→' + yy(gross(T1)) + '（税抜 ' + yy(T0) + '→' + yy(T1) + '）');
+  groups(D).forEach(g => { out.push(''); out.push('■ ' + g.name + (g.st ? '　' + siteTxt(g.st) : ''));
+    g.items.forEach(it => out.push('・' + it.nm + '：' + it.tx)); });
+  return out.join('\n');
+}
+const siteTxt = st => st.gone ? '現場ごとなくなった（税抜 ' + yy(st.was) + '）' : st.was == null ? '新しい現場（税込 ' + yy(gross(st.now, st.ntx)) + '・税抜 ' + yy(st.now) + '）' :
+  (st.was !== st.now ? '税込 ' + yy(gross(st.was, st.ntx)) + '→' + yy(gross(st.now, st.ntx)) + '（税抜 ' + yy(st.was) + '→' + yy(st.now) + '）' : '金額は同じ') + (st.kgB !== st.kgN ? '・鑑に' + (st.kgN ? '出す' : '出さない') + 'にした' : '') + (st.wasName && st.wasName !== st.name ? '・呼び名 ' + st.wasName + '→' + st.name : '');
+function groups(D){
+  const g = new Map(); const G = (id, name) => { if(!g.has(id)) g.set(id, { id, name, items: [], st: null }); return g.get(id); };
+  D.sites.forEach(st => { G(st.id, st.name).st = st; });
+  S.sheets.forEach(sh => linesOf(sh).forEach(l => { const x = D.lines.get(l.id); if(x) G(sh.id, sh.name).items.push({ id: l.id, sid: sh.id, nm: l.name || '（品名なし）', tx: descL(l, x), kind: x.kind }); }));
+  D.gone.forEach(b => { const sh = sheetById(b.sheet), nm = sh ? sh.name : ((D.B.sheets.find(s => s.id === b.sheet) || {}).name || ''); G(b.sheet, nm).items.push({ id: null, sid: sh ? b.sheet : null, nm: b.name, tx: '控えにあって今はない（' + yy(lineAmt(b)) + '）', kind: 'gone' }); });
+  const ord = new Map(S.sheets.map((s, i) => [s.id, i]));
+  return [...g.values()].filter(x => x.items.length || (x.st && (x.st.was !== x.st.now || x.st.kgB !== x.st.kgN || x.st.gone || x.st.was == null))).sort((a, b) => (ord.has(a.id) ? ord.get(a.id) : 999) - (ord.has(b.id) ? ord.get(b.id) : 999));
+}
+async function showList(){
+  const D = diffNow(); if(!D) return;
+  const gs = groups(D);
+  const html = '<div class="xfixL"><p class="muted">控え：<b>' + esc(D.F.label) + '</b>（' + t2(D.F.at) + '）' + (D.F.why ? '　' + esc(D.F.why) : '') + '　押すとその行へ</p>' +
+    (gs.length ? gs.map(g => '<div class="xfg"><div class="xfgh" ' + (sheetById(g.id) ? 'data-fixgo="' + esc(g.id) + '"' : '') + '><b>' + esc(g.name) + '</b>' + (g.st ? '<span>' + esc(siteTxt(g.st)) + '</span>' : '') + '</div>' +
+      g.items.map(it => '<div class="xfi k-' + it.kind + '"' + (it.sid ? ' data-fixgo="' + esc(it.sid) + '"' + (it.id ? ' data-fixl="' + esc(it.id) + '"' : '') : '') + '><em>' + (it.kind === 'add' ? '追加' : it.kind === 'gone' ? 'なし' : '修正') + '</em><b>' + esc(it.nm) + '</b><span>' + esc(it.tx) + '</span></div>').join('') + '</div>').join('')
+      : '<p class="ok">まだ控えから変わったところはないよ</p>') + '</div>';
+  const v = await askDialog('修正版' + D.F.n + '：直したところ ' + D.cnt + ' か所', html, [{ t:'全部コピー', v:'cp', primary:true, k:'C' }, { t:'控えに戻す', v:'back', k:'B' }, { t:'印を消す（確定）', v:'set', k:'D' }, { t:'閉じる', v:null, ghost:true, k:'Esc' }]);
+  if(v === 'cp'){ const tx = listText(diffNow()); try{ await navigator.clipboard.writeText(tx); toast('直したところを全部コピーした（' + D.cnt + ' か所）'); }catch(e){ toast('コピーできなかった'); } }
+  else if(v === 'back') backToBase(); else if(v === 'set') settle();
+}
+document.addEventListener('click', ev => {
+  const g = ev.target.closest && ev.target.closest('[data-fixgo]'); if(!g) return;
+  const veil = g.closest('.dlg-veil'); if(veil){ const c = veil.querySelector('.dlg-f .btn.ghost'); if(c) c.click(); }
+  const sid = g.dataset.fixgo, lid = g.dataset.fixl; S.cur = sid; setTab('sites');
+  if(lid) setTimeout(() => { const tr = document.querySelector('#siteBody tr[data-id="' + lid + '"]'); if(tr){ tr.scrollIntoView({ block:'center', behavior:'smooth' }); try{ tr.animate([{ boxShadow:'inset 0 0 0 3px rgba(255,159,10,.9)' }, { boxShadow:'inset 0 0 0 0 rgba(255,159,10,0)' }], { duration:1400, easing:'ease-out' }); }catch(e){} } }, 120);
+}, true);
+
+/* ---- 画面に印をつける ---- */
+function bar(){
+  const k = document.getElementById('kpis'); if(!k || !S.built) return;
+  let b = document.getElementById('xFixBar');
+  if(!b){ b = document.createElement('div'); b.id = 'xFixBar'; k.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', ev => { const x = ev.target.closest('[data-fx]'); if(!x) return; const a = x.dataset.fx; if(a === 'make') makeFix(); else if(a === 'list') showList(); else if(a === 'back') backToBase(); else if(a === 'set') settle(); }); }
+  const F = FX(), D = diffNow();
+  const st = S.status || 'draft', done = st === 'sent' || st === 'done' || st === 'printed' || ((S.ext || {}).issued || []).length;
+  if(!F){ b.className = 'xfixbar idle'; b.innerHTML = '<span class="xfb-t">' + (done ? '完成した請求書を直すときは →' : '') + '</span><button class="btn sm" data-fx="make" title="いまの請求書をデータごと控えにして、修正版で直す（直したところに印がつく）">✎ 修正版をつくる（今のは控えに）</button>'; return; }
+  b.className = 'xfixbar on';
+  b.innerHTML = '<span class="xfb-badge">修正版' + F.n + '</span><button class="xfb-n" data-fx="list" title="直したところの一覧（押すとその行へ）">直したところ <b>' + (D ? D.cnt : 0) + '</b> か所 ▸</button>' +
+    '<span class="xfb-t">控え：' + esc(F.label) + '（' + t2(F.at) + '）' + (F.why ? '　' + esc(F.why) : '') + '</span><span class="sp"></span>' +
+    '<button class="btn sm ghost" data-fx="back" title="直したところを全部やめて控えに戻す">控えに戻す</button><button class="btn sm ghost" data-fx="set" title="修正版を確定して印を消す">印を消す</button><button class="btn sm ghost" data-fx="make" title="いまの修正版を控えにして、次の修正版をつくる">次の修正版</button>';
+}
+function paintSites(){
+  const D = diffNow(); if(!D) return;
+  document.querySelectorAll('#siteList .site[data-id]').forEach(btn => { const n = D.bySite[btn.dataset.id]; const st = D.sites.find(s => s.id === btn.dataset.id);
+    if(!n && !(st && st.was !== st.now)) return; const b = btn.querySelector('.b'); if(!b || b.querySelector('.xfixt')) return;
+    const t = document.createElement('span'); t.className = 'tag xfixt'; t.textContent = st && st.was == null ? '修正版で追加' : '修正 ' + (n || 0) + (st && st.was != null && st.was !== st.now ? '（' + (st.now > st.was ? '+' : '−') + yen(Math.abs(st.now - st.was)) + '）' : ''); b.insertBefore(t, b.firstChild); btn.classList.add('xfixs'); });
+}
+function paintSite(){
+  const D = diffNow(); const B = document.getElementById('siteBody'); if(!D || !B) return;
+  B.querySelectorAll('tr[data-id]').forEach(tr => { const x = D.lines.get(tr.dataset.id); if(!x || tr.querySelector('.xfixw')) return; const l = S.lines.find(y => y.id === tr.dataset.id); if(!l) return;
+    tr.classList.add('xfix', x.kind === 'add' ? 'xfix-add' : 'xfix-chg'); const td = tr.children[1]; if(!td) return;
+    const w = document.createElement('div'); w.className = 'xfixw'; w.innerHTML = '<em>' + (x.kind === 'add' ? '追加' : '修正') + '</em>' + (x.kind === 'add' ? '控えになかった行（' + esc(yy(lineAmt(l))) + '）' : x.d.map(d => '<span><b>' + esc(d[0]) + '</b> <s>' + esc(d[1]) + '</s>→<ins>' + esc(d[2]) + '</ins></span>').join(''));
+    td.insertBefore(w, td.firstChild); });
+  const sh = sheetById(S.cur); if(!sh) return; const card = B.querySelector('.card'); if(!card || card.querySelector('.xfixsite')) return;
+  const st = D.sites.find(s => s.id === sh.id), gone = D.gone.filter(b => b.sheet === sh.id);
+  if(!st && !gone.length) return;
+  const box = document.createElement('div'); box.className = 'xfixsite';
+  box.innerHTML = '<b>修正版' + D.F.n + '</b>' + (st ? '<span>' + esc(siteTxt(st)) + '</span>' : '') + (gone.length ? '<div class="xfgone">控えにあって今はない行：' + gone.map(b => '<span>' + esc(b.name) + ' ' + esc(yy(lineAmt(b))) + '</span>').join('') + '</div>' : '');
+  const sh0 = card.querySelector('#shead'); (sh0 || card.firstChild) && (sh0 ? sh0.insertAdjacentElement('afterend', box) : card.insertBefore(box, card.firstChild));
+}
+const wrap = (name, after) => { const f = window[name]; if(typeof f !== 'function') return; const w = function(){ const r = f.apply(this, arguments); try{ after(); }catch(e){ console.warn(e); } return r; }; window[name] = w; };
+wrap('drawSites', () => { bar(); paintSites(); paintSite(); });
+wrap('drawSite', () => { paintSite(); });
+wrap('drawKpis', () => { bar(); });
+/* 作業の一覧のカードに「修正版」 */
+if(typeof workCard === 'function'){ const _wc = workCard; workCard = function(x){ let h = _wc.apply(this, arguments); try{ const F = x && x.w && x.w.ext && x.w.ext.fixv; if(F) h = h.replace('<span class="sp"></span>', '<span class="tag xfixt">修正版' + F.n + '（控えあり）</span><span class="sp"></span>'); }catch(e){} return h; }; }
+
+/* ---- 燃料の単位：CSVを読んだとき・品名や区分を変えたとき・チェック ---- */
+document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.matches || !t.matches('#siteBody tr[data-id] [data-f="name"], #siteBody tr[data-id] [data-f="kb"]')) return;
+  setTimeout(() => { const tr = t.closest('tr[data-id]'); const l = tr && S.lines.find(x => x.id === tr.dataset.id); if(l && fuelFix(l)){ save(); const u = document.querySelector('#siteBody tr[data-id="' + l.id + '"] [data-f="unit"]'); if(u){ u.value = l.unit; try{ u.animate([{ background:'rgba(255,159,10,.35)' }, { background:'transparent' }], { duration:900 }); }catch(e){} } toast('燃料なので単位を ㍑ にした'); } }, 0); });
+if(typeof checks === 'function'){ const _ck = checks; checks = function(){ const out = _ck.apply(this, arguments); try{ S.sheets.forEach(sh => linesOf(sh).forEach((l, i) => { if(l.head || l.nb) return; const nm = String(l.name || '').normalize('NFKC').trim(); if(FUEL.test(nm) && /^(台|ケ|個)?$/.test(String(l.unit || '').trim())) out.push({ lv:'warn', t:'燃料の単位が「' + (l.unit || '空') + '」：' + l.name, s: sh.name + '　行 ' + (i + 1) + '。灯油・軽油・ガソリンは ㍑', id: l.id, sh: sh.id }); })); }catch(e){} return out; }; }
+
+const css = document.createElement('style'); css.textContent =
+  '#xFixBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:10px 0 0;padding:8px 12px;border-radius:14px;font-size:12.5px;animation:xfxIn .35s cubic-bezier(.2,1,.3,1) both}' +
+  '#xFixBar.idle{background:transparent;padding:2px 0;justify-content:flex-end}#xFixBar.idle .xfb-t{color:var(--ink3,#888)}' +
+  '#xFixBar.on{background:rgba(255,159,10,.12);border:1px solid rgba(255,159,10,.45)}#xFixBar .sp{flex:1}' +
+  '#xFixBar .xfb-badge{background:#FF9F0A;color:#fff;font-weight:800;border-radius:8px;padding:3px 9px}' +
+  '#xFixBar .xfb-n{border:0;background:#fff;border-radius:980px;padding:5px 12px;font:inherit;font-weight:700;color:#C26A00;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12);transition:transform .15s}#xFixBar .xfb-n:hover{transform:translateY(-1px)}#xFixBar .xfb-n b{font-size:15px}' +
+  '#xFixBar .xfb-t{color:var(--ink2,#555)}' +
+  'tr.xfix>td{background:rgba(255,159,10,.09)!important}tr.xfix>td:first-child{box-shadow:inset 4px 0 0 #FF9F0A}tr.xfix-add>td:first-child{box-shadow:inset 4px 0 0 #34C759}' +
+  '.xfixw{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:11.5px;margin:0 0 3px;color:#8A4B00;animation:xfxIn .35s cubic-bezier(.2,1,.3,1) both}.xfixw em{font-style:normal;font-weight:800;color:#fff;background:#FF9F0A;border-radius:6px;padding:1px 6px}tr.xfix-add .xfixw em{background:#34C759}tr.xfix-add .xfixw{color:#1E7B36}' +
+  '.xfixw s{opacity:.6}.xfixw ins{text-decoration:none;font-weight:800}' +
+  '.tag.xfixt{background:rgba(255,159,10,.18)!important;color:#B35F00!important;font-weight:800}.site.xfixs{box-shadow:inset 3px 0 0 #FF9F0A}' +
+  '.xfixsite{margin:8px 0;padding:8px 12px;border-radius:12px;background:rgba(255,159,10,.1);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;animation:xfxIn .35s cubic-bezier(.2,1,.3,1) both}.xfixsite>b{color:#B35F00}.xfgone{width:100%;color:#B3261E}.xfgone span{margin-right:10px;text-decoration:line-through}' +
+  '.xfixL{max-height:60vh;overflow:auto;font-size:13px}.xfg{margin:10px 0}.xfgh{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 8px;border-radius:8px;background:rgba(118,118,128,.1);cursor:pointer}.xfgh span{color:var(--ink2,#555);font-size:12px}' +
+  '.xfi{display:flex;flex-wrap:wrap;gap:2px 8px;padding:5px 8px;border-bottom:.5px solid rgba(0,0,0,.08);cursor:pointer;transition:background .15s}.xfi:hover{background:rgba(255,159,10,.1)}.xfi em{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#FF9F0A;border-radius:6px;padding:1px 6px}.xfi.k-add em{background:#34C759}.xfi.k-gone em{background:#FF3B30}.xfi span{color:var(--ink2,#555);font-size:12px;width:100%}' +
+  '@keyframes xfxIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}' +
+  '@media print{#xFixBar,.xfixw,.xfixsite{display:none!important}}';
+document.head.appendChild(css);
+setTimeout(() => { try{ if(S.built && S.tab === 'sites') drawSites(); }catch(e){} }, 0);
+})();
+</script>
+
 </body></html>
