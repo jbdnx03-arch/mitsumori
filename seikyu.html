@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-07 13:32 -->
+<!--BUILD: 2026-12-07 13:40 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-07 13:32';
+const BUILD = '2026-12-07 13:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -9530,8 +9530,11 @@ const XG = window.seikyuExt = window.seikyuExt || {};
 XG.siteGross = n => taxIn(num(n));
 /* 2026-12-03 非課税の現場（本物の鑑でも消費税の欄が空）は、システムの税込にも消費税をかけない（一生興業で「システムとの差 −5,403」と出ていた） */
 const ntxCode = code => { try{ return S.sheets.some(sh => String(sh.code) === String(code) && isNtx(sh)); }catch(e){ return false; } };
-XG.realGross = () => { try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + (ntxCode(r.code) ? num(r.total) : taxIn(num(r.total))), 0); }catch(e){ return null; } };
-XG.realNet = () => { try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + num(r.total), 0); }catch(e){ return null; } };
+/* 2026-12-07「これまぎらわしいからそうして」：本物の請求書PDFより後にCSVを取り直したときは、システムの金額（差の相手）は新しいCSVにする。
+   本物のPDFは行の突き合わせ（本物を見る）にはそのまま使う */
+XG.realStale = () => { try{ const ra = S.real && S.real.at, ca = S.ext && S.ext.csvFp && S.ext.csvFp.at; return !!(ra && ca && String(ca) > String(ra)); }catch(e){ return false; } };
+XG.realGross = () => { if(XG.realStale()) return null; try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + (ntxCode(r.code) ? num(r.total) : taxIn(num(r.total))), 0); }catch(e){ return null; } };
+XG.realNet = () => { if(XG.realStale()) return null; try{ const v = S.real && S.real.sites ? Object.values(S.real.sites) : []; if(!v.length || v.some(r => r.total == null)) return null; return v.reduce((a, r) => a + num(r.total), 0); }catch(e){ return null; } };
 XG.sysGross = () => { const rg = XG.realGross(); if(rg != null) return rg; const m = S.meta || {};
   if(m.sysTax !== '' && m.sysTax != null && (num(m.sysTax) || !num(m.sysNet))) return num(m.sysNet) + num(m.sysTax);
   return S.sheets.reduce((a, sh) => a + (isNtx(sh) ? sheetSys(sh) : taxIn(sheetSys(sh))), 0); };
