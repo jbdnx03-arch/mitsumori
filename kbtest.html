@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>キーボードの候補テスト</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans",sans-serif;margin:0;padding:16px 16px 320px;background:#1c1c1e;color:#f2f2f7}
+h1{font-size:18px}p{font-size:13px;color:#aeaeb2}
+.t{margin:18px 0}.t b{display:block;font-size:15px;margin-bottom:6px}
+textarea,input{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px;border-radius:12px;border:1px solid #3a3a3c;background:#2c2c2e;color:#fff}
+.small textarea{font-size:15px}
+.fix{position:fixed;left:0;right:0;bottom:0;padding:10px 12px;background:rgba(44,44,46,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+</style></head><body>
+<h1>iPhoneの変換候補が出るかのテスト</h1>
+<p>A〜F それぞれに「ふっく」と打って、キーボードの上に変換候補（フック など）が出るか見てね。出たもの・出なかったものを椿に教えてね。</p>
+<div class="t"><b>A　なにもしていない入力欄</b><textarea rows="2"></textarea></div>
+<div class="t small"><b>B　字が小さい（15px）</b><textarea rows="2"></textarea></div>
+<div class="t"><b>C　打つたびに高さを変える（メモと同じ）</b><textarea rows="1" id="c"></textarea></div>
+<div class="t"><b>D　打つたびに下に候補を作り直す（メモと同じ）</b><textarea rows="1" id="d"></textarea><div id="dd" style="font-size:12px;color:#8e8e93;min-height:16px"></div></div>
+<div class="t"><b>E　enterkeyhint="enter"（メモの下の入力欄と同じ）</b><textarea rows="1" enterkeyhint="enter"></textarea></div>
+<div class="fix"><b style="font-size:13px">F　画面の下にくっついた入力欄（メモの「やることを入れる」と同じ形）</b><textarea rows="1" enterkeyhint="enter" placeholder="やることを入れる"></textarea></div>
+<script>
+var c=document.getElementById('c'); c.addEventListener('input',function(){ c.style.height='auto'; c.style.height=c.scrollHeight+'px'; });
+var d=document.getElementById('d'), dd=document.getElementById('dd'); d.addEventListener('input',function(){ dd.textContent='「'+d.value+'」の候補：'+['フック','フォークリフト用フック','2t鉄板吊フック'].join('・'); });
+</script>
+</body></html>
