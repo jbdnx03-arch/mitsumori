@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-08 13:45 -->
+<!--BUILD: 2026-12-08 15:04 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-08 13:45';
+const BUILD = '2026-12-08 15:04';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -9639,7 +9639,11 @@ document.head.appendChild(st);
 (function(){
 const sg = v => { const z = v > 0 ? '+' : v < 0 ? '−' : '±'; return z + yen(Math.abs(taxIn(v))) + '（税抜 ' + z + yen(Math.abs(v)) + '）'; };
 /* 2026-12-03「システムとの差だけじゃなくて システムいくら この請求書いくら みたいに両方出して」：税込・税抜を両方（税は現場ごと・非課税は0＝紙と同じ足し方） */
-const bothTot = shs => { let wn = 0, wt = 0, sn = 0, st = 0; (shs || []).forEach(sh => { const n = sheetNet(sh), y = sheetSys(sh), nt = typeof isNtx === 'function' && isNtx(sh); wn += n; wt += nt ? 0 : tax(n); sn += y; st += nt ? 0 : tax(y); }); return { wn, wg: wn + wt, sn, sg: sn + st, dn: wn - sn, dg: (wn + wt) - (sn + st) }; };
+const bothTot = shs => { let wn = 0, wt = 0, sn = 0, st = 0; (shs || []).forEach(sh => { const n = sheetNet(sh), y = sheetSys(sh), nt = typeof isNtx === 'function' && isNtx(sh); wn += n; wt += nt ? 0 : tax(n); sn += y; st += nt ? 0 : tax(y); });
+  /* 2026-12-08「なんでプラスになってるの？？」：鑑（ぜんぶ）のときのシステムは、請求しない現場の分も入ったシステムの請求書ぜんぶの金額（今月の作業の画面・上の「システムとの差」と同じ）。
+     前は鑑に出す現場の分だけ足していたので、請求しない現場の分（三貴11月は 税抜 777,200）だけプラスに見えていた */
+  try{ const K = S.sheets.filter(x => x.inKagami); const X = window.seikyuExt; if(X && X.sysNetNow && K.length && (shs || []).length === K.length && K.every(x => shs.includes(x))){ sn = X.sysNetNow(); const g = X.sysGross(); st = g - sn; } }catch(e){}
+  return { wn, wg: wn + wt, sn, sg: sn + st, dn: wn - sn, dg: (wn + wt) - (sn + st) }; };
 const sgG = (g, n) => { const z = g > 0 ? '+' : g < 0 ? '−' : '±', zn = n > 0 ? '+' : n < 0 ? '−' : '±'; return z + yen(Math.abs(g)) + '（税抜 ' + zn + yen(Math.abs(n)) + '）'; };
 const bothHtml = (B, opt) => { opt = opt || {}; const ok = !B.dn && !B.dg;
   return '<span class="xbt-i" title="システム（CSV・本物）の金額">システム <b>' + yen(B.sg) + '</b><small>（税抜 ' + yen(B.sn) + '）</small></span>' +
