@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-09 11:41 -->
+<!--BUILD: 2026-12-09 18:42 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2569,9 +2569,9 @@ function paperSheetSys(sh){
   const custNo = m.custCode ? m.custCode + '-' + (m.custBr || '0') : '';
   return pages.map((pg, pi) => {
     const pn = (pi + 1) + ' / ' + pages.length;
-    if(pi === 0) return XR.sysPage('p1', { zip: zipOf(sh), addr1: addrOf(sh), nameBlock: custOf(sh) + '\n' + onchuLine(nm), custNo, siteNo: sh.code, seikyu: jdate(m.seikyuDate), pay: jdate(m.payDate),
+    if(pi === 0) return XR.sysPage('p1', { zip: zipOf(sh), addr1: addrOf(sh), nameBlock: custOf(sh) + '\n' + onchuLine(nm), custNo, siteNo: kgCd(sh), seikyu: jdate(m.seikyuDate), pay: jdate(m.payDate),
       sum: { net: n, tax: tx, gross: n + tx, bill: n + tx }, rows: pg, ntx: isNtx(sh) }, { hanko: hankoStamps(), id: sh.name, pn });
-    return XR.sysPage('p2', { custName: custOf(sh), custNo, siteName: nm, siteNo: sh.code, rows: pg }, { id: sh.name, pn });
+    return XR.sysPage('p2', { custName: custOf(sh), custNo, siteName: nm, siteNo: kgCd(sh), rows: pg }, { id: sh.name, pn });
   }).join('');
 }
 function paperSheetXl(sh){
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-09 11:41';
+const BUILD = '2026-12-09 18:42';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8978,7 +8978,8 @@ const CELL = {
   ykA6: { t:'作業所（＝現場名）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'鑑・請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる' },
   /* 2026-12-01「鑑で現場名変えて内訳見たら変わってなかった。ここはイコールじゃなきゃダメでしょ」：鑑の現場名＝その現場の請求書（内訳）の現場名。どちらで直しても両方変わる */
   kgName: { t:'現場名（鑑・請求書・指定用紙）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'鑑・その現場の請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる。金額は「この現場」から直す' },
-  kgCode: { t:'現場コード（鑑）', get: sh => kgCd(sh), set: (sh, v) => { if(v !== '' && v !== String(sh.code)) sh.kgCode = v; else delete sh.kgCode; }, n:'空にするといつものコードにもどる（鑑だけ）' },
+  /* 2026-12-09「現場番号 変えなかったでしょ？」：鑑だけでなく、その現場の請求書の「現場番号」も同じ番号にする（三貴 築地②＝169） */
+  kgCode: { t:'現場コード（鑑・請求書の現場番号）', get: sh => kgCd(sh), set: (sh, v) => { if(v !== '' && v !== String(sh.code)) sh.kgCode = v; else delete sh.kgCode; }, n:'空にするといつものコードにもどる（鑑だけ）' },
   kgGo: { t:'この現場の金額', get: sh => String(sheetNet(sh)), set: () => {}, n:'金額は現場の明細から出ている。「この現場」を押すと明細へ' },
   cvName: { t:'工事名称（表紙＝現場名）', get: sh => sameSite(sh), set: (sh, v) => setSite(sh, v), n:'表紙・鑑・請求書・指定用紙の現場名がぜんぶ変わる。空にするとCSVの現場名にもどる' },
   kgCust: { t:'宛名（鑑）', get: sh => S.meta.kgCust || S.meta.custName || '', set: (sh, v) => { if(v && v !== S.meta.custName) S.meta.kgCust = v; else delete S.meta.kgCust; }, n:'空にするといつもの宛名にもどる（鑑だけ）' },
