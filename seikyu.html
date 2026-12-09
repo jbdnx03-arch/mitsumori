@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-09 11:15 -->
+<!--BUILD: 2026-12-09 11:41 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -1802,7 +1802,7 @@ async function pushCloud(){
   try{
     for(const id of ids){
       const o = await WK.get(id); if(!o){ pendSet(pendList().filter(x => x !== id)); continue; }
-      await cloudPut(o);
+      try{ await cloudPut(o); }catch(e){ if(e && e.skip) continue; throw e; }
       o.cloudAt = o.savedAt; await WK.put(o);
       if(cloudCache){ setTimeout(() => { if(S.tab === 'load') drawWorks(); }, 0); cloudCache = cloudCache.filter(c => c.id !== o.id); cloudCache.push({ id: o.id, custCode: o.custCode, custName: o.custName, seikyuDate: o.seikyuDate, savedAt: o.savedAt, net: o.net, nLines: o.nLines, sites: o.sites, device: devName() }); }
       pendSet(pendList().filter(x => x !== id));
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-09 11:15';
+const BUILD = '2026-12-09 11:41';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -4006,6 +4006,7 @@ snapshot = function(){
   if(S.csvRaw) o.csvRaw = S.csvRaw;   /* もらったCSVをそのまま作業に残す（あとで元の値をいつでも見られる） */
   const c = (() => { try{ return checks().filter(x => x.lv === 'warn' && !chkDone(x)).length; }catch(e){ return 0; } })();
   o.nChk = c; o.nSeen = S.sheets.filter(s => s.inKagami && seenOk(s)).length; o.nKg = S.sheets.filter(s => s.inKagami).length;
+  if(S.cloudBase) o.cloudBase = S.cloudBase;   /* どのクラウドの版から直した分か（古い端末の上書きを止める） */
   return o;
 };
 function devId(){ let d = ''; try{ d = localStorage.getItem('seikyuNaviWeb.devId') || ''; if(!d){ d = devName() + '-' + Math.random().toString(36).slice(2, 8); localStorage.setItem('seikyuNaviWeb.devId', d); } }catch(e){ d = devName(); } return d; }
@@ -5031,6 +5032,17 @@ cloudPut = async function(o){
     const pk = await cloudPeek(o.id);
     if(pk && pk.savedAt && S.cloudBase && String(pk.savedAt) > String(S.cloudBase) && (pk.devId ? pk.devId !== devId() : pk.device !== devName())){
       conflictBar(pk); throw new Error('ほかの端末で新しく保存（' + pk.device + '）');
+    }
+  }
+  /* 2026-12-09 三貴11月：iPhone に残っていた古い形（12/7）が、開いたとたん（送り残しの自動送信）にクラウドの新しい形を上書きした。
+     いま開いていない作業も、クラウドにほかの端末の新しい版があれば送らない（この端末の分は手元に残す） */
+  else if(o.id !== S.workId){
+    const pk = await cloudPeek(o.id);
+    const base = String(o.cloudBase || o.cloudAt || '');
+    if(pk && pk.savedAt && (pk.devId ? pk.devId !== devId() : pk.device !== devName()) && (base ? String(pk.savedAt) > base : String(pk.savedAt) > String(o.savedAt || ''))){
+      try{ pendSet(pendList().filter(x => x !== o.id)); }catch(e){}
+      try{ toast('この端末の古い「' + (o.custName || o.id) + '」はクラウドに送らなかった（' + (pk.device || 'ほかの端末') + ' に新しい版がある）', 6000); }catch(e){}
+      const er = new Error('stale-skip'); er.skip = true; throw er;
     }
   }
   await _cloudPut(o);
@@ -6197,10 +6209,14 @@ save = function(){
     }catch(e){}
   }, 4000);
 };
-async function x2Backups(){
+async function x2Backups(only){
   let ks = []; try{ ks = (await X2.bk.keys()).map(String).sort().reverse(); }catch(e){}
+  if(only) ks = ks.filter(k => k.split('@')[0] === only);
   const rows = ks.map(k => { const [id, d] = k.split('@'); return { k, id, d }; });
-  const html = rows.length ? '<table class="xlog"><tr><th>日</th><th>作業</th><th></th></tr>' + rows.map(r => '<tr><td>' + esc(r.d) + '</td><td>' + esc(r.id) + '</td><td><button class="btn sm" data-bkr="' + esc(r.k) + '">この日の形を開く</button></td></tr>').join('') + '</table><p class="muted">開くと、その日の最後に保存した形で作業を開きます（いまの作業は上書きされる前に、今日の分として残ります）。</p>' : '<p>まだありません（保存するたびに、その日の最後の形を30日残します）。</p>';
+  /* 2026-12-09：どの日の形かわかるように、税抜の合計・保存した時刻・端末も出す */
+  for(const r of rows){ try{ const x = await X2.bk.get(r.k); const o = x && x.o; if(o){ r.net = num(o.net); r.at = x.at || o.savedAt || ''; r.fix = o.fixN ? '修正版' + o.fixN : ''; } }catch(e){} }
+  const t2b = v => { try{ const d = new Date(v); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }catch(e){ return ''; } };
+  const html = rows.length ? '<table class="xlog"><tr><th>日</th><th>作業</th><th class="n">税抜の合計</th><th>最後に保存</th><th></th></tr>' + rows.map(r => '<tr><td>' + esc(r.d) + '</td><td>' + esc(r.id) + (r.fix ? ' <span class="tag">' + esc(r.fix) + '</span>' : '') + '</td><td class="n">' + (r.net != null ? yen(r.net) : '') + '</td><td>' + esc(t2b(r.at)) + '</td><td><button class="btn sm" data-bkr="' + esc(r.k) + '">この日の形を開く</button></td></tr>').join('') + '</table><p class="muted">開くと、その日の最後に保存した形で作業を開きます（いまの作業は上書きされる前に、今日の分として残ります）。</p>' : '<p>まだありません（保存するたびに、その日の最後の形を30日残します）。</p>';
   openPanel('毎日の控え（この端末・30日）', html, P => { P.onclick = async ev => { const b = ev.target.closest('[data-bkr]'); if(!b) return;
     const x = await X2.bk.get(b.dataset.bkr); if(!x || !x.o) return;
     const v = await askDialog('この日の形を開く', esc(b.dataset.bkr) + ' の形で開きます。いまの作業はこの形で置きかわります（↶元に戻す ではもどせないので、いまの形は今日の控えに残します）。', [{ t:'開く', v:'ok', primary:true }, { t:'やめる', v:null, ghost:true }]);
@@ -24739,6 +24755,53 @@ const css = document.createElement('style'); css.textContent =
 document.head.appendChild(css);
 setTimeout(() => { try{ if(S.built && S.tab === 'sites') drawSites(); }catch(e){} }, 0);
 })();
+
+/* ==================================================================
+   2026-12-09「メインpcで見ると０だよ？」「更新したら変わっちゃった どういうこと？？？」
+   開きっぱなしの画面は、ほかの端末（iPhone など）で直した分を知らないまま古い数字を出していた。
+   → 画面にもどったとき・見ている間は1分ごとに、クラウドの版をのぞく。ほかの端末の新しい版があって、
+     この端末に送っていない直しがなければ、自動で最新を読み込む（いま見ている現場・タブはそのまま）。
+     この端末にも送っていない直しがあるときは、今までどおり「ほかの端末で新しく保存」の帯を出して選ばせる
+   ================================================================== */
+(function(){
+  let busy = false, lastAt = 0;
+  async function syncNow(why){
+    try{
+      if(busy || typeof S === 'undefined' || !S.built || !S.workId || window.__fixView || window.__practice || navigator.onLine === false) return;
+      if(typeof RO === 'function' && RO()) return;
+      const a = document.activeElement; if(a && a.closest && a.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if(document.querySelector('.dlg-veil, .xkAsk')) return;
+      if(Date.now() - lastAt < 15000 && why !== 'force') return; lastAt = Date.now();
+      busy = true;
+      const pk = await cloudPeek(S.workId);
+      if(!pk || !pk.savedAt || !S.cloudBase || String(pk.savedAt) <= String(S.cloudBase)) return;
+      if(pk.devId ? pk.devId === devId() : pk.device === devName()) return;
+      const mine = (typeof pendList === 'function' && pendList().indexOf(S.workId) >= 0) || (typeof saveT !== 'undefined' && saveT);
+      if(mine){ conflictBar(pk); return; }
+      const w = await cloudGet(S.workId); if(!w || String(w.savedAt) <= String(S.cloudBase)) return;
+      const keep = { cur: S.cur, tab: S.tab, y: window.scrollY };
+      await WK.put(w); openWork(w);
+      if(keep.cur && sheetById(keep.cur)) S.cur = keep.cur;
+      try{ if(keep.tab && typeof setTab === 'function') setTab(keep.tab); drawSites(); }catch(e){}
+      setTimeout(() => { try{ window.scrollTo(0, keep.y); }catch(e){} }, 60);
+      const when = (() => { try{ return new Date(w.savedAt).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }); }catch(e){ return ''; } })();
+      toast('ほかの端末（' + (pk.device || w.device || '') + '）で ' + when + ' に直した最新を読み込んだ', 4500);
+      const K = document.getElementById('xcSum') || document.getElementById('kpis');
+      if(K && K.animate) K.animate([{ boxShadow: '0 0 0 0 rgba(10,132,255,.0)', transform: 'scale(.99)' }, { boxShadow: '0 0 0 6px rgba(10,132,255,.25)', transform: 'scale(1)' }, { boxShadow: '0 0 0 0 rgba(10,132,255,0)' }], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }catch(e){ try{ console.warn('syncNow', e); }catch(_){} }
+    finally{ busy = false; }
+  }
+  window.seikyuExt = window.seikyuExt || {}; window.seikyuExt.syncNow = syncNow;
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') setTimeout(() => syncNow('vis'), 400); });
+  window.addEventListener('focus', () => setTimeout(() => syncNow('focus'), 400));
+  window.addEventListener('pageshow', () => setTimeout(() => syncNow('force'), 800));
+  setInterval(() => { if(document.visibilityState === 'visible') syncNow('tick'); }, 60000);
+})();
+
+/* 2026-12-09 毎日の控えをすぐ開く：seikyu.html#bk=作業ID （その作業の毎日の控えだけ出す） */
+(function(){ const go = () => { const m = /#bk(?:=([^&]+))?/.exec(location.hash || ''); if(!m) return; const id = m[1] ? decodeURIComponent(m[1]) : '';
+  const t = () => { if(typeof x2Backups === 'function' && typeof openPanel === 'function'){ x2Backups(id); } else setTimeout(t, 400); }; setTimeout(t, 1500); };
+  window.addEventListener('hashchange', go); if(document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 </script>
 
 </body></html>
