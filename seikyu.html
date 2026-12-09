@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-09 18:42 -->
+<!--BUILD: 2026-12-09 19:59 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3181,7 +3181,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-09 18:42';
+const BUILD = '2026-12-09 19:59';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -11977,6 +11977,17 @@ const X = window.seikyuExt;
 const yo = () => { try{ return X.isYours && X.isYours(); }catch(e){ return false; } };
 let JSZipP = null;
 const loadZip = () => JSZipP || (JSZipP = new Promise((ok, ng) => { if(window.JSZip) return ok(window.JSZip); const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload = () => ok(window.JSZip); s.onerror = () => { JSZipP = null; ng(new Error('zip の部品を読めなかった（ネットにつながっているか確かめて）')); }; document.head.appendChild(s); }));
+/* zip の中の名前を Shift_JIS（cp932）に。ブラウザの TextDecoder('shift_jis') から逆引きの表を作る（外の部品いらず）。表に無い字は「_」 */
+let SJ = null;
+const sjMap = () => {
+  if(SJ) return SJ; SJ = new Map(); const d = new TextDecoder('shift_jis');
+  for(let b = 0xA1; b <= 0xDF; b++) SJ.set(d.decode(new Uint8Array([b])), [b]);
+  for(let a = 0x81; a <= 0xFC; a++){ if(a > 0x9F && a < 0xE0) continue;
+    for(let b = 0x40; b <= 0xFC; b++){ if(b === 0x7F) continue; const c = d.decode(new Uint8Array([a, b])); if(c.length === 1 && c !== '\uFFFD' && !SJ.has(c)) SJ.set(c, [a, b]); } }
+  [['\uFF5E','\u301C'],['\u2212','\uFF0D'],['\u2225','\u2016'],['\uFFE0','\u00A2'],['\uFFE1','\u00A3'],['\uFFE2','\u00AC'],['\u2015','\u2014']].forEach(([x, y]) => { if(!SJ.has(x) && SJ.has(y)) SJ.set(x, SJ.get(y)); if(!SJ.has(y) && SJ.has(x)) SJ.set(y, SJ.get(x)); });
+  return SJ;
+};
+const sjisName = name => { const m = sjMap(), out = []; for(const ch of String(name).normalize('NFC')){ const c = ch.codePointAt(0); if(c < 0x80) out.push(c); else { const v = m.get(ch); if(v) out.push(...v); else out.push(0x5F); } } return new Uint8Array(out); };
 /* makePdf の出来上がり（ダウンロード）を横取りして、中身だけもらう */
 async function pdfBytes(html, name){
   const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-30000px;top:0'; box.innerHTML = html; document.body.appendChild(box);
@@ -12002,7 +12013,8 @@ async function yoursZip(){
       if(kh){ toast('鑑のPDF（Yoursの指定 → 鑑）', 60000); const r = await pdfBytes(kh, ym + (o.kagami ? '_鑑' : '_請求書まとめ')); if(r) files.unshift(r); } }
     if(!files.length){ toast('PDFを作れなかった', 6000); return; }
     const z = new JSZip(); files.forEach(f => z.file(f.fn, f.blob));
-    const blob = await z.generateAsync({ type: 'blob', compression: 'STORE' });
+    /* 2026-12-09「zipファイルも見直して」：Windowsの標準の解凍で名前が文字化けしないよう、中の名前は Shift_JIS（cp932）で書く（UTF-8の名前は古いWindowsだと化ける）。Macなど用に UTF-8 の名前も別に入る */
+    const blob = await z.generateAsync({ type: 'blob', compression: 'STORE', platform: 'DOS', encodeFileName: sjisName });
     const fn = pdfBase() + '.zip';
     $('#toast').hidden = true;
     if(S.built && (!S.status || S.status === 'draft')){ S.status = 'printed'; S.printedAt = new Date().toISOString(); save(); }
