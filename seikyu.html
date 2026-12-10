@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-11 07:33 -->
+<!--BUILD: 2026-12-11 08:48 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3259,7 +3259,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-11 07:33';
+const BUILD = '2026-12-11 08:48';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -16703,7 +16703,7 @@ window.KASHI_PAPER = { buildDoc, paperHtml, paperHtmlIn, loadLast, paperDocument
 
 try{ window.WQ_APPLE = localStorage.getItem('seikyu.skin') !== 'gold'; }catch(e){ window.WQ_APPLE = true; }   /* 2026-11-07 Apple風のときは前の飾りの動きを止めて軽く */
 window.WQNAV_APP = "seikyu"; window.WQNAV_CSS = ".top{top:var(--wqnav-h,0px)!important}@media (min-width:901px){.sites{top:calc(76px + var(--wqnav-h,0px))!important;max-height:calc(100vh - 92px - var(--wqnav-h,0px))!important}.shead{top:calc(var(--toph,56px) + var(--wqnav-h,0px))!important}}";
-/* ===== wqnav：どのアプリでも、いちばん上に「ホーム＋★よく使う」の帯を出す =====
+/*WQNAV{*//* ===== wqnav：どのアプリでも、いちばん上に「ホーム＋★よく使う」の帯を出す =====
    ・web見積で ★ を付けた並び（wq.nav.items）を、請求ナビ・滅失申請・車両管理などでも同じに出す
    ・web見積の中では、単価をしらべる・FAX などの画面を開いているときも上に残す
    ・window.WQNAV_APP：いまのアプリ（mitsumori / seikyu / sharyo / meshitsu / zoto / rental）
@@ -16713,7 +16713,9 @@ window.WQNAV_APP = "seikyu"; window.WQNAV_CSS = ".top{top:var(--wqnav-h,0px)!imp
 if(window.__wqnav) return; window.__wqnav = 1;
 var APP = window.WQNAV_APP || '';
 /* 2026-11-27 ここが 11/24 のまま止まっていて、開くたびに「新しい版がある」と思いこみ、自動の入れかえを3回くり返していた → ページ先頭の <!--BUILD:…--> を使う */
-window.WQNAV_BUILD = (function(){ try{ for(var i = 0; i < document.childNodes.length; i++){ var n = document.childNodes[i]; if(n.nodeType === 8 && /BUILD:/.test(n.nodeValue)) return n.nodeValue.replace(/^\s*BUILD:\s*/, '').trim(); } }catch(e){} try{ if(typeof BUILD === 'string') return BUILD; }catch(e){} return ''; })() || window.WQNAV_BUILD || '';
+/* 2026-12-11 FA16 請求ナビと同じ1つに（2回あとの描画で印をつけなおす） */
+var __wqRaf2 = window.__raf2 || function(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); };
+window.WQNAV_BUILD = (function(){ try{ for(var i = 0; i < document.childNodes.length; i++){ var n = document.childNodes[i]; if(n.nodeType === 8 && /BUILD:/.test(n.nodeValue)) return n.nodeValue.replace(/^\s*BUILD:\s*/, '').trim(); } }catch(e){} try{ if(typeof BUILD === 'string') return BUILD; }catch(e){} return ''; })() || window.WQNAV_BUILD || '2026-12-11 07:08';
 var KEY = 'wq.nav.items';
 var DEF = [
   { key:'miSeikyu', label:'請求ナビ', href:'./seikyu.html', fixed:1 },
@@ -17900,11 +17902,11 @@ var dirtyAt = 0;
 /* ---------- L16 確定で金の下線 ---------- */
 document.addEventListener('change', function(ev){
   var t = ev.target; if(!moving() || !t || !t.matches || !t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]), textarea') || inPaper(t)) return;
-  t.classList.remove('lx-commit'); __raf2(() => t.classList.add('lx-commit')); clearTimeout(t.__lxc); t.__lxc = setTimeout(function(){ t.classList.remove('lx-commit'); }, 900);
+  t.classList.remove('lx-commit'); __wqRaf2(() => t.classList.add('lx-commit')); clearTimeout(t.__lxc); t.__lxc = setTimeout(function(){ t.classList.remove('lx-commit'); }, 900);
 }, true);
 
 /* ---------- L18 エラーは小さく揺れる ---------- */
-function shake(el){ if(!el || !moving()) return; el.classList.remove('lx-shake'); __raf2(() => el.classList.add('lx-shake')); setTimeout(function(){ el.classList.remove('lx-shake'); }, 420); }
+function shake(el){ if(!el || !moving()) return; el.classList.remove('lx-shake'); __wqRaf2(() => el.classList.add('lx-shake')); setTimeout(function(){ el.classList.remove('lx-shake'); }, 420); }
 document.addEventListener('invalid', function(ev){ shake(ev.target); }, true);
 
 /* ---------- L17・L28・L31・L55・L67・L89 押したとき ---------- */
@@ -17935,7 +17937,7 @@ document.addEventListener('click', function(ev){
   if(SAVE_RE.test(tx)){
     dirty = false; title(); buzz(); tick('save');
     /* L89 合計の下に金の線 */
-    document.querySelectorAll('.tot.grand, .grandmini').forEach(function(g){ if(inPaper(g) || !moving()) return; g.classList.remove('lx-sealed'); __raf2(() => g.classList.add('lx-sealed')); setTimeout(function(){ g.classList.remove('lx-sealed'); }, 1300); });
+    document.querySelectorAll('.tot.grand, .grandmini').forEach(function(g){ if(inPaper(g) || !moving()) return; g.classList.remove('lx-sealed'); __wqRaf2(() => g.classList.add('lx-sealed')); setTimeout(function(){ g.classList.remove('lx-sealed'); }, 1300); });
     /* L17 ボタンの文字が✓に変わって戻る */
     if(moving() && !b.__lxok && b.children.length <= 2){
       var html = b.innerHTML, w = b.getBoundingClientRect().width; b.__lxok = 1;
@@ -18103,7 +18105,7 @@ function prefetch(){
 }
 
 /* ---------- L33 アプリを行き来しても上の帯は動かない（同じ場所のページどうし） ---------- */
-(function(){ try{ var st = document.createElement('style'); st.textContent = '#wqnav{view-transition-name:wqnav}::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}}'; document.head.appendChild(st); }catch(e){} })();
+(function(){ try{ var st = document.createElement('style'); st.textContent = (document.getElementById('vt-nav') ? '' : '@view-transition{navigation:auto}') + '#wqnav{view-transition-name:wqnav}::view-transition-old(root),::view-transition-new(root){animation-duration:.24s}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}}'; document.head.appendChild(st); }catch(e){} })();
 
 /* ---------- L8 合計・数字が変わったら：増えたら一瞬青緑、減ったら灰の残光 ---------- */
 (function(){
@@ -18113,7 +18115,7 @@ function prefetch(){
   function look(el){
     if(!el || inPaper(el)) return; var v = val(el); if(v == null) return;
     var p = last.get(el); last.set(el, v); if(p == null || p === v || !moving()) return;
-    el.classList.remove('lx-nup', 'lx-ndn'); __raf2(() => el.classList.add(v > p ? 'lx-nup' : 'lx-ndn'));
+    el.classList.remove('lx-nup', 'lx-ndn'); __wqRaf2(() => el.classList.add(v > p ? 'lx-nup' : 'lx-ndn'));
     clearTimeout(el.__lxn2); el.__lxn2 = setTimeout(function(){ el.classList.remove('lx-nup', 'lx-ndn'); }, 900);
   }
   var st = document.createElement('style');
@@ -18304,7 +18306,7 @@ try{
 })();
 
 window.WQLUX2 = { shake:shake, band:band, mark:mark, dirty:function(v){ dirty = !!v; title(); }, load:{ start:startLoad, end:endLoad } };
-})();
+})();/*}WQNAV*/
 
 
 /* ---------- 〔元 ext3z.js〕 ---------- */
