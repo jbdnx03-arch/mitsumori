@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-11 00:00 -->
+<!--BUILD: 2026-12-11 07:09 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3259,7 +3259,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-11 00:00';
+const BUILD = '2026-12-11 07:09';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -16823,10 +16823,10 @@ function startWq(){
   }
   window.WQNAV = { render:function(){ render(nav); }, closeAll:closeAll };
 }
-/* ===== 最新版にする（2026-10-28）=====
+/*WQUP{*//* ===== 最新版にする（2026-10-28）=====
    ・どのアプリの帯にも「↻ 最新版」。押すと、アプリごとに「この端末の版／いちばん新しい版」を出して、まとめて最新にできる
    ・開いたときに自分のアプリの新しい版があれば、帯のボタンに印をつける（請求ナビは開いてすぐなら自動で入れかえる）
-   ・版は、GitHubの各ページの先頭にある <!--BUILD:…--> を、キャッシュを通さずに読んでくらべる */
+   ・版は、GitHubの各ページの先頭にある 版の印（BUILD） を、キャッシュを通さずに読んでくらべる */
 var BLD = String(window.WQNAV_BUILD || ''); if(!/^\d{4}-\d\d-\d\d/.test(BLD)) BLD = '';
 var UPAPPS = [
   { a:'mitsumori', t:'WEB見積書', f:'index.html' },
@@ -16997,7 +16997,7 @@ function afterLoad(){
   setInterval(function(){ if(!document.hidden) check(); }, 30 * 60 * 1000);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden && (!lastCk || Date.now() - lastCk.at > 10 * 60 * 1000)) check(); });
 }
-window.WQUP = { open: openPane, run: run, check: check, rows: function(){ return lastCk ? lastCk.rows : null; }, build: BLD, short: sv, badge: badge };
+window.WQUP = { open: openPane, run: run, check: check, rows: function(){ return lastCk ? lastCk.rows : null; }, build: BLD, short: sv, badge: badge };/*}WQUP*/
 
 function go(){ if(APP === 'mitsumori') startWq(); else startApp(); try{ afterLoad(); }catch(e){} }
 if(document.body) go(); else document.addEventListener('DOMContentLoaded', go);
@@ -20797,8 +20797,7 @@ X.siteMorph = function(B, h, id){
   window.addEventListener('load', function(){ apply(); setTimeout(heal, 900); if(LS('wq.fa.reopen') === '1'){ LS('wq.fa.reopen', null); setTimeout(open, 500); } });
 })();
 </script>
-<script id="wq-motion">
-window.WQ_MOTION = { sheets: false, swipe: false };
+<script>window.WQ_MOTION = { sheets: false, swipe: false };</script><script id="wq-motion">
 /* ===== wqmotion：全アプリ共通の「Apple風の動き」（2026-11-11） =====
    単価をしらべるで作った動きを、web見積・請求ナビ・車両・滅失・レンタル・お中元で同じに使う部品。
    ・押すと沈む（バネ）　・選んだつまみ・タブがぽんと弾む　・シート（全画面の窓）を開くと中のまとまりが ぼかしから順に出る
@@ -21232,12 +21231,12 @@ window.WQ_MOTION = { sheets: false, swipe: false };
    使い方：WQKIT.init({ app:'meishi', file:'meishi.html', build:BUILD, btn:'#upB', toast:fn, before:asyncFn, block:'#sh.on' })
    ・ボタン：押すと最新版にする。新しい版があると赤い印「新しい版あり」
    ・画面のいちばん上で下へ引っぱって離す → ボタンと同じ「最新版にする」
-   ・版は GitHub のページの先頭 <!--BUILD:…--> をキャッシュを通さずに読んでくらべる */
+   ・版は GitHub のページの先頭の版の印（BUILD） をキャッシュを通さずに読んでくらべる */
 (function(){
   'use strict';
   var C = null, latest = '';
   /* 最新版にするときに、全部のアプリをまとめて取り直す（どのアプリから押しても同じ） */
-  var ALL = ['index.html','seikyu.html','meshitsu.html','sharyo.html','zoto.html','rental.html','memo.html','meishi.html'];
+  var ALL = ['index.html','seikyu.html','meshitsu.html','sharyo.html','zoto.html','rental.html','memo.html','meishi.html','spec.html'];
   var css =
     '.wqk-ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:90;transform:translate(-50%,-30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:var(--panel2,#fff);color:var(--sub,#555);font:600 13px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}' +
     '.wqk-ptr i{display:flex;width:18px;height:18px;color:var(--gold,#2F6FA8)}.wqk-ptr svg{width:18px;height:18px}' +
@@ -21259,7 +21258,7 @@ window.WQ_MOTION = { sheets: false, swipe: false };
     var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function(){ try{ ctl && ctl.abort(); }catch(e){} }, 8000);
     return fetch('./' + C.file + '?ck=' + Date.now(), { cache:'no-store', headers:{ 'Range':'bytes=0-399' }, signal: ctl ? ctl.signal : undefined })
       .then(function(r){ return (r.ok || r.status === 206) ? r.text() : ''; })
-      .then(function(tx){ clearTimeout(tm); var m = String(tx).match(/<!--BUILD:([^>]*?)-->/); latest = m ? m[1] : '';
+      .then(function(tx){ clearTimeout(tm); var m = String(tx).match(/<!--BUILD:([^>]*?)-->/); latest = m ? m[1].trim() : '';   /* 請求ナビは印の前後に空白がある */
         var newer = !!(latest && /^\d{4}-/.test(C.build) && latest > C.build);
         document.documentElement.classList.toggle('wqk-new', newer);
         btns().forEach(function(b){ b.classList.toggle('new', newer); b.title = newer ? '新しい版があります（' + sv(latest) + '）押すと最新版にする' : '最新版です（' + sv(C.build) + '）'; });
@@ -21278,9 +21277,21 @@ window.WQ_MOTION = { sheets: false, swipe: false };
       jobs.push(fetch('./sw.js', { cache:'reload' }).catch(function(){}));
       return Promise.race([Promise.all(jobs.map(function(p){ return Promise.resolve(p).catch(function(){}); })), new Promise(function(r){ setTimeout(r, 9000); })]);
     }).then(function(){
-      try{ sessionStorage.setItem('wqk.upd.' + C.app, '1'); }catch(e){}
+      /* 2026-12-11 GitHubに上げた直後は、版の印は新しくても ページはまだ古いことがある → 新しい版が本当に取れたのを確かめてから1回だけ開き直す（8秒ごと・最大90秒）。
+         前は請求ナビだけがこうしていた（11/27「3回くらい同じ動きして画面が変になる」）。全アプリこの1か所に */
       var q = new URLSearchParams(location.search); q.set('v', latest || String(Date.now()));
-      location.replace(location.pathname + '?' + q.toString() + location.hash);
+      var url = location.pathname + '?' + q.toString(), tries = 0;
+      var go = function(){ try{ sessionStorage.setItem('wqk.upd.' + C.app, '1'); }catch(e){} location.replace(url + location.hash); };
+      var attempt = function(){
+        if(!latest || !/^https?:$/.test(location.protocol)){ go(); return; }
+        fetch(url, { cache:'reload' }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }).then(function(tx){
+          var m = String(tx || '').slice(0, 400).match(/<!--BUILD:([^>]*?)-->/), got = m ? m[1].trim() : '';
+          if(!got || got >= latest){ go(); return; }
+          if(++tries >= 11){ run.busy = false; btns().forEach(function(b){ b.classList.remove('busy'); }); say('GitHub で新しい版（' + sv(latest) + '）を準備中みたい。1分くらいしてからもう一度押してね'); return; }
+          say('GitHub で新しい版を準備中…（' + sv(latest) + '）'); setTimeout(attempt, 8000);
+        });
+      };
+      attempt();
     });
   }
   function pull(){
@@ -21575,7 +21586,7 @@ function auto(sel,opt){ var go=function(){ document.querySelectorAll(sel).forEac
 window.FACUST={ CUSTM:CUSTM, search:search, remember:remember, attach:attach, auto:auto, code:code, full:full, nk:nk };
 })();
 
-FACUST.auto('#shCust, #qCust');</script><script>
+</script><script>FACUST.auto('#shCust, #qCust');</script><script>
 /* ---------- 〔ext-clean〕 スッキリ表示（2026-11-27） ----------
    「ごちゃごちゃしてるよね？ もっとスッキリで やりやすくしてほしい」（PCがメイン・大きく作り直してOK）
    ・上の6枚の数字 → 「請求額／システムとの差／前月の引き継ぎ／チェック／進み」の1本の帯。元の6枚は「くわしい数字」で開く
