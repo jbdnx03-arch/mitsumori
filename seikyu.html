@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-10 11:15 -->
+<!--BUILD: 2026-12-10 23:12 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3259,7 +3259,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-10 11:15';
+const BUILD = '2026-12-10 23:12';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14421,7 +14421,7 @@ function detect(){
 /* _save → EXT */ EXT.before('save', function(){ try{ detect(); }catch(e){ console.warn(e); } }, 'L14385');
 ['openWork', 'build', 'undo', 'undoReset'].forEach(fn => { if(EXT.has(fn)) EXT.after(fn, () => { try{ sync(); }catch(e){} }, '移した行のあと（L14386）'); });
 /* 2026-11-05 CSVで更新している間は「移した」と数えない（更新が手で移した行を元の現場へもどすたびに、あとが増えていた） */
-if(typeof updateFromCsv === 'function'){ const _u = updateFromCsv; updateFromCsv = async function(){ upd++; let r; try{ r = await _u.apply(this, arguments); }finally{ upd--; } try{ sync(); }catch(e){} return r; }; }
+if(EXT.has('updateFromCsv')) EXT.wrap('updateFromCsv', _u => async function(){ upd++; let r; try{ r = await _u.apply(this, arguments); }finally{ upd--; } try{ sync(); }catch(e){} return r; }, 'CSV更新中のしるし（L14424）');
 X.moveSync = () => { try{ sync(); }catch(e){} };
 /* ---- 画面 ---- */
 function paint(){
@@ -14717,8 +14717,8 @@ function restoreSite(o, sh){
   S.lines = rest.slice(0, before).concat(olds, rest.slice(before));
 }
 if(typeof updateFromCsv === 'function'){
-  const _u = updateFromCsv;
-  updateFromCsv = async function(x){
+  /* _u → EXT */
+  EXT.wrap('updateFromCsv', function(_u){ return async function(x){
     let w = null; try{ w = await loadWork(x); }catch(e){}
     const lockedOld = w && w.ext && w.ext.siteDone ? Object.keys(w.ext.siteDone).filter(id => id !== '__kagami').map(id => { const s = (w.sheets || []).find(z => z.id === id); return s ? { id, name: s.name, code: s.code, net: netOfLines(w.lines || [], id), sys: sysOfLines(w.lines || [], id), byName: sysByName(w.lines || [], id), lines: (w.lines || []).filter(l => l.sheet === id) } : null; }).filter(Boolean) : [];
     bypass++; let r; try{ r = await _u.apply(this, arguments); }finally{ bypass--; }
@@ -14763,7 +14763,7 @@ if(typeof updateFromCsv === 'function'){
       }
     }catch(e){ console.warn(e); }
     return r;
-  };
+  }; }, '締めた現場を守る（L14720）');
 }
 /* 窓のチェックをおぼえる（askDialog は押したボタンしか返さないので） */
 document.addEventListener('change', ev => { const t = ev.target; if(!t || !t.classList || !t.classList.contains('xlkpick')) return; window.__xlkPicked = [...document.querySelectorAll('.xlkpick')].filter(c => c.checked).map(c => +c.dataset.i); }, true);
