@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-11 07:09 -->
+<!--BUILD: 2026-12-11 07:33 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3259,7 +3259,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-11 07:09';
+const BUILD = '2026-12-11 07:33';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -8385,7 +8385,6 @@ document.addEventListener('pointerdown', ev => {
 }, true);
 const st = document.createElement('style');
 st.textContent = '.xselbar{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;max-width:calc(100vw - 24px);padding:10px 14px;border-radius:14px;background:var(--card,#132a30);color:var(--ink,#EAF2F2);border:1px solid rgba(94,200,210,.45);box-shadow:0 12px 36px rgba(0,0,0,.35)}' +
-  '.xselbar .xsb-sum{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:10px;background:rgba(94,200,210,.14);font-size:13px}.xselbar .xsb-sum b{font-size:17px;color:#5EC8D2}.xselbar .xsb-sum small{opacity:.75}.xselbar .xsb-sum small.nb{color:#E0A020;opacity:.9}' +
   '.xselbar .xsb-sum{display:inline-flex;align-items:baseline;gap:6px;padding:4px 12px;border-radius:10px;background:rgba(94,200,210,.14);font-size:13px}.xselbar .xsb-sum b{font-size:17px;color:#5EC8D2}.xselbar .xsb-sum small{opacity:.75}.xselbar .xsb-sum small.nb{color:#E0A020;opacity:.9}' +
   '.xselbar b{font-size:14px}.xselbar .sp{flex:1 1 8px}.xselbar .xsb-g{display:inline-flex;gap:4px}.xselbar .xsb-mv{display:inline-flex;align-items:center;gap:4px;font-size:13px}.xselbar .xsb-del{color:#E25C5C;border-color:rgba(226,92,92,.5)}' +
   'body.xselmode #siteBody tr[data-id]{cursor:pointer}' +
@@ -19629,8 +19628,7 @@ A + ' body[data-tab]{--acc:var(--brand);--acc2:var(--brand2);--acc-soft:var(--so
 A + ', ' + A + ' body{background:var(--bg)!important;background-image:none!important}',
 A + ' #lux-bg, ' + A + ' #lux-bg > .lxaur, ' + A + ' .lx-dots{display:none!important}',
 /* ---------- 字 ---------- */
-A + ' body{font-family:' + FONT + ';-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:0;font-feature-settings:normal}',
-A + ' .xp{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",sans-serif}',   /* 紙は前の字のまま */
+A + ' body{-moz-osx-font-smoothing:grayscale;font-feature-settings:normal}',   /* 2026-12-11 字体・字間・なめらかさは xappleCss が決めている */
 A + ' .kpi .v, ' + A + ' table.ln td, ' + A + ' #xMini, ' + A + ' .site .a{font-variant-numeric:tabular-nums}',
 A + ' h1, ' + A + ' h2, ' + A + ' h3{letter-spacing:-.01em}',
 /* ---------- すりガラス（ツールバー・サイドバー・タブバー） ---------- */
@@ -19700,7 +19698,7 @@ A + ' #shead label > input[type=checkbox]:checked, ' + A + ' .dlg label > input[
 A + ' #shead label > input[type=checkbox]:checked::after, ' + A + ' .dlg label > input[type=checkbox]:not([data-hk]):checked::after, ' + A + ' #xPvSide label > input[type=checkbox]:checked::after{transform:translateX(15px)}',
 /* ---------- 窓（Mac のシート・iPhone の下から出る窓） ---------- */
 A + ' .dlg-veil{background:rgba(0,0,0,.28)!important;-webkit-backdrop-filter:none;backdrop-filter:none}',
-A + ' .dlg{border-radius:14px!important;background:var(--surface)!important;box-shadow:var(--shadow2)!important;border:0!important;animation:x5bPop .26s ' + SPRING + '}',
+A + ' .dlg{background:var(--surface)!important}',   /* 2026-12-11 角・影・縁・出る動きは xappleCss（後ろの静かなCSS）が決めているので、ここでは持たない */
 A + ' .dlg h3{font-size:15px;font-weight:600;letter-spacing:-.01em}',
 A + ' .dlg-f{gap:8px}',
 '@keyframes x5bPop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}',
