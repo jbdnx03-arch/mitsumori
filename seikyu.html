@@ -19870,6 +19870,7 @@ function sideOpen(){
       go: it => { sideClose();
         if(it.k === 'seikyu') return;
         if(it.k.indexOf('sk:') === 0){ runSk(it.k.slice(3)); return; }
+        if(/memo\.html/.test(it.h) && window.FAMEMO && window.FAMEMO(it.h)) return;
         location.href = it.h; } });
     d.addEventListener('click', ev => {
       if(ev.target.classList.contains('veil')){ sideClose(); return; }
@@ -24781,4 +24782,33 @@ setTimeout(() => { try{ if(S.built && S.tab === 'sites') drawSites(); }catch(e){
   window.addEventListener('hashchange', go); if(document.readyState === 'complete') go(); else window.addEventListener('load', go); })();
 </script>
 
+<script id="famemo">
+/* 2026-12-22「メモもさ 単価を調べるみたいな感じで 基本別タブで開くようにできる？」：
+   PCでは、どのアプリからメモを開いても、今の画面はそのままにして、メモは横760の別の窓で開く（同じ窓があればそれを前に出すだけ）。
+   iPhone・iPad はこれまでどおり。⌘・Ctrl・Shiftを押しながらのときは今までどおり（新しいタブなど）。 */
+(function(){
+  if(window.FAMEMO) return;
+  var here = location.pathname.split('/').pop() || 'index.html';
+  function pc(){ try{ return !matchMedia('(pointer:coarse)').matches; }catch(e){ return false; } }
+  function isMemo(u){ try{ var x = new URL(u, location.href); return x.origin === location.origin && /\/memo\.html$/.test(x.pathname); }catch(e){ return false; } }
+  window.FAMEMO = function(u){
+    if(!pc() || here === 'memo.html' || !isMemo(u)) return false;
+    var W = Math.min(760, (screen.availWidth || 1200) - 40), Hh = Math.max(600, (screen.availHeight || 900) - 20);
+    var L = (screen.availLeft || 0) + 20, T = (screen.availTop || 0) + 10, w = null;
+    try{ w = window.open('', 'wq_memo_w', 'popup=yes,width=' + W + ',height=' + Hh + ',left=' + L + ',top=' + T); }catch(e){}
+    if(!w) return false;
+    try{ if(!/\/memo\.html/.test(w.location.pathname)) w.location.href = new URL(u, location.href).href; }catch(e){ try{ w.location.href = new URL(u, location.href).href; }catch(e2){} }
+    try{ w.focus(); }catch(e){}
+    return true;
+  };
+  document.addEventListener('click', function(e){
+    if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href], [data-href], [data-openf]') : null; if(!a) return;
+    var u = a.getAttribute('href') || a.getAttribute('data-href') || (a.getAttribute('data-openf') ? './' + a.getAttribute('data-openf') : '');
+    if(!u || !isMemo(u)) return;
+    if(window.FAMEMO(u)){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); }
+  }, true);
+})();
+
+</script>
 </body></html>
