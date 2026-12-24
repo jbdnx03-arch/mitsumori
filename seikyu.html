@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-11 08:48 -->
+<!--BUILD: 2026-12-24 19:24 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3259,7 +3259,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-11 08:48';
+const BUILD = '2026-12-24 19:24';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -15690,7 +15690,7 @@ css.textContent = '#siteBody th.xall{cursor:pointer;user-select:none;text-align:
   '#siteBody th.xall[data-st="all"]{background:color-mix(in srgb,var(--brand,#5EC8D2) 22%,transparent);color:var(--brand,#5EC8D2)}' +
   '@media print{#siteBody th.xall .xall-b{display:none}}' +
   /* 2026-11-05 Tab や ↓ で動いたとき、行が上の細い帯（#xMini）の下にかくれないように */
-  '#siteBody tr[data-id], #siteBody tr[data-id] input, #siteBody tr[data-id] select{scroll-margin-top:110px;scroll-margin-bottom:100px}';
+  '#siteBody tr[data-id], #siteBody tr[data-id] input, #siteBody tr[data-id] select{scroll-margin-top:calc(110px + var(--xcStickH, 0px));scroll-margin-bottom:100px}';
 document.head.appendChild(css);
 })();
 
@@ -16151,12 +16151,13 @@ document.addEventListener('click', ev => {
 }, true);
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape') document.querySelectorAll('#shead .xmore-wrap.on').forEach(w => w.classList.remove('on')); });
 let t1 = 0;
-function slTop(){ const M = document.getElementById('xMini'); let base = 0, h = 48; if(M){ base = parseFloat(M.style.top || getComputedStyle(M).top) || 0; if(M.offsetHeight) h = M.offsetHeight; } if(!base){ const T = document.querySelector('.top'); if(T) base = T.getBoundingClientRect().bottom; } const v = Math.round(base + h + 12); if(v > 40 && v < 420) root.style.setProperty('--xslTop', v + 'px'); }
+function slTop(){ const M = document.getElementById('xMini'); let base = 0, h = 48; if(M){ base = parseFloat(M.style.top || getComputedStyle(M).top) || 0; if(M.offsetHeight) h = M.offsetHeight; } if(!base){ const T = document.querySelector('.top'); if(T) base = T.getBoundingClientRect().bottom; } const v = Math.round(base + h + 12 + (parseFloat(getComputedStyle(root).getPropertyValue('--xcStickH')) || 0)); if(v > 40 && v < 640) root.style.setProperty('--xslTop', v + 'px'); }
 const later = () => { clearTimeout(t1); t1 = setTimeout(() => { try{ slTop(); sortBar(); progTog(); const k = document.querySelector('#kpis .kpi.xprogk'); if(k && localStorage.getItem('seikyu.progOpen') === '1' && !k.classList.contains('xopen')){ k.classList.add('xopen'); progTog(); } }catch(e){} }, 60); };
 /* _ds → EXT */ EXT.after('drawSites', function(r){ later(); }, 'L16162');
 if(typeof drawKpis === 'function'){ /* _dk → EXT */ EXT.after('drawKpis', function(r){ later(); }, 'L16163'); }
 (function watch(){ const H = document.getElementById('shead'); if(!H){ setTimeout(watch, 600); return; } new MutationObserver(later).observe(H, { childList: true, subtree: true }); })();
 (function watchK(){ const K = document.getElementById('kpis'); if(!K){ setTimeout(watchK, 600); return; } new MutationObserver(later).observe(K, { childList: true }); })();
+window.seikyuExt.slTop = slTop;   /* 2026-12-24 とめた札の高さが変わったときにも呼ぶ */
 window.addEventListener('resize', later);
 new MutationObserver(later).observe(root, { attributes: true, attributeFilter: ['class'] });
 })();
@@ -21677,6 +21678,10 @@ css.textContent = [
 'html.xclean #xResume{top:110px!important;padding:6px 12px!important;border-radius:11px!important;font-size:12.5px;box-shadow:0 8px 22px rgba(0,0,0,.18)!important}',
 '@keyframes xcIn{from{opacity:0;transform:translateY(6px)}}',
 '@keyframes xcSide{from{opacity:0;transform:translateX(-6px)}}',
+/* 2026-12-24「ここまでは固定してよ 全体のプラマイがわからないとダメ」：探す欄と数字の札（請求額・システムとの差…）を上にとめる。とまっている間は札を細く（1段）して、表が多く見えるように */
+'@media (min-width:761px){html.xclean #tab-sites #xsearch{position:sticky;top:var(--xcT,99px);z-index:14;box-shadow:0 -14px 0 0 var(--bg)}html.xclean #tab-sites #xcSum{position:sticky;top:calc(var(--xcT,99px) + var(--xcSH,48px));z-index:14;background:var(--bg);margin:0 0 0;padding:0 0 12px;transition:padding .2s}}',
+'@media (min-width:761px){html.xclean.xc-stuck #tab-sites #xsearch{padding-top:5px;padding-bottom:5px}html.xclean.xc-stuck #xcSum{padding-bottom:8px;box-shadow:0 10px 12px -12px rgba(0,0,0,.35)}html.xclean.xc-stuck #xcSum .xct{padding:6px 12px;gap:1px;border-radius:11px}html.xclean.xc-stuck #xcSum .xck{font-size:10.5px}html.xclean.xc-stuck #xcSum .xcv,html.xclean.xc-stuck #xcSum .xct.big .xcv{font-size:19px;line-height:1.1}html.xclean.xc-stuck #xcSum .xcv small{font-size:11px}html.xclean.xc-stuck #xcSum .xcs{display:none}html.xclean.xc-stuck #xcSum .xct.big .xcs.xsys{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;line-height:1.3}html.xclean.xc-stuck #xcSum .xct.big .xcs.xsys br{display:none}html.xclean.xc-stuck #xcSum .xct[data-xc="det"] .xcs.xsys{display:none}html.xclean.xc-stuck #xcSum .xct[data-xc="det"] .xcs.xdnet{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;line-height:1.3}html.xclean.xc-stuck #xcSum .xnext small{display:none}html.xclean.xc-stuck #xcSum .xnext .btn{min-height:34px;font-size:13px}html.xclean.xc-stuck #xcSum .xcv{animation:none}}',
+'@media (min-width:761px){html.xclean #xcSum .xct,html.xclean #xcSum .xcv{transition:padding .2s ease,font-size .2s ease}}',
 '@media (prefers-reduced-motion:reduce){#xcSum,#kpis,.xsearch .xf,#shead .xc-rare,.xleg{animation:none!important}#xcSum .xct{transition:none}}',
 '@media print{#xcSum,#xcDet,#xcFlt,#xcSiteMore,#xcLeg{display:none!important}}'
 ].join('\n');
@@ -21740,7 +21745,7 @@ function paint(){
   const n = nextStep(c, k, p); lastNext = n;
   const h =
     '<div class="xct big"><span class="xck">請求額（鑑の合計・税込）</span><span class="xcv">' + (gk.v || '—') + '</span><span class="xcs xsys xgk">' + esc2(gk.s || '').replace(/（(消費税[^）]*)）/, '<br>$1') + '</span></div>' +
-    '<button type="button" class="xct big ' + (zero ? 'ok' : 'wn') + '" data-xc="det" title="押すと くわしい数字"><span class="xck">システムとの差（税込）</span><span class="xcv">' + (df.v || '—') + '</span><span class="xcs xsys" title="システムの合計（' + syFrom + '）">システム <b>' + (sy.v || '—') + '</b>' + (syNet ? '（税抜 ' + syNet + '）' : '') + '・' + syFrom + '</span><span class="xcs">' + (zero ? '本物の請求書と同じ ✓' : esc2(df.sub ? df.sub + '・手直しのぶん' : '手直し・外した現場のぶん')) + '</span></button>' +
+    '<button type="button" class="xct big ' + (zero ? 'ok' : 'wn') + '" data-xc="det" title="押すと くわしい数字"><span class="xck">システムとの差（税込）</span><span class="xcv">' + (df.v || '—') + '</span><span class="xcs xsys" title="システムの合計（' + syFrom + '）">システム <b>' + (sy.v || '—') + '</b>' + (syNet ? '（税抜 ' + syNet + '）' : '') + '・' + syFrom + '</span><span class="xcs xdnet">' + (zero ? '本物の請求書と同じ ✓' : esc2(df.sub ? df.sub + '・手直しのぶん' : '手直し・外した現場のぶん')) + '</span></button>' +
     '<button type="button" class="xct ' + (!c.has ? '' : !c.n ? 'ok' : 'wn') + '" data-xc="carry" title="前月の手直し・手で足した行・ETC888 などを入れる／出す"><span class="xck">前月の引き継ぎ</span><span class="xcv">' + (!c.has ? '—' : !c.n ? '決めた ✓' : c.n + '<small>件 まだ</small>') + '</span><span class="xcs">' + (!c.has ? '前月の作業なし' : '押すと開く') + '</span></button>' +
     '<button type="button" class="xct ' + (k.warn ? 'ng' : k.all ? 'wn' : 'ok') + '" data-xc="chk"><span class="xck">チェック <kbd>3</kbd></span><span class="xcv">' + (k.all ? k.all + '<small>件' + (k.warn ? '（要確認 ' + k.warn + '）' : '') + '</small>' : 'OK ✓') + '</span><span class="xcs">' + (k.all ? '押すとチェックの画面' : '気になるところなし') + '</span></button>' +
     '<div class="xct ' + (p.all && p.done === p.all ? 'ok' : '') + '"><span class="xck">進み具合</span><span class="xcv">' + p.done + '<small>/ ' + p.all + ' 現場</small></span><span class="xcs">' + (p.all && p.done === p.all ? '全現場 完了' : '完了にした現場') + '</span></div>' +
@@ -21798,12 +21803,33 @@ new MutationObserver(ms => { if(!on()) return; ms.forEach(m => m.addedNodes.forE
 
 /* ---- 描き直しのたびに整える ---- */
 let tm = 0;
-function all(){ tm = 0; try{ tidyTop(); }catch(e){} if(!on()) return; try{ fltBtn(); }catch(e){} try{ tidyHead(); }catch(e){} try{ paint(); }catch(e){} }
+function all(){ tm = 0; try{ tidyTop(); }catch(e){} if(!on()) return; try{ fltBtn(); }catch(e){} try{ tidyHead(); }catch(e){} try{ paint(); }catch(e){} try{ stickSoon(); }catch(e){} }
 function soon(){ if(!tm) tm = setTimeout(all, 60); }
 const watch = () => { const t = document.getElementById('tab-sites'); if(!t){ setTimeout(watch, 500); return; } new MutationObserver(soon).observe(t, { childList: true, subtree: true }); soon(); };
 watch();
 document.addEventListener('click', () => setTimeout(soon, 30), true);
 document.addEventListener('keyup', () => setTimeout(soon, 30), true);
+
+/* 上にとめる位置（上の帯・現場の細い帯の下）と、とまっているか（札を細くする）を、スクロールのたびに1回だけ見る */
+let stT = 0;
+function stick(){
+  stT = 0;
+  const sec = document.getElementById('tab-sites'), sr = document.getElementById('xsearch'), sm = document.getElementById('xcSum');
+  if(!on() || !sec || sec.hidden || !sr || !sm || !(innerWidth > 760)){ if(H.classList.contains('xc-stuck')) H.classList.remove('xc-stuck'); H.style.removeProperty('--xcStickH'); return; }
+  const M = document.getElementById('xMini'), T0 = document.querySelector('.top');
+  const t = Math.round((M && M.classList.contains('on')) ? M.getBoundingClientRect().bottom : (T0 ? T0.getBoundingClientRect().bottom : 56));
+  const sh = sr.offsetHeight || 48;
+  if(H.style.getPropertyValue('--xcT') !== t + 'px') H.style.setProperty('--xcT', t + 'px');
+  if(H.style.getPropertyValue('--xcSH') !== sh + 'px') H.style.setProperty('--xcSH', sh + 'px');
+  const stuck = sm.getBoundingClientRect().top <= t + sh + 1 && scrollY > 4;
+  if(H.classList.contains('xc-stuck') !== stuck) H.classList.toggle('xc-stuck', stuck);
+  /* とめた札のぶん、左の現場の一覧・行の移動で行がかくれないように */
+  const hh = stuck ? Math.round(sm.getBoundingClientRect().bottom - t) : 0;
+  if(H.style.getPropertyValue('--xcStickH') !== hh + 'px'){ H.style.setProperty('--xcStickH', hh + 'px'); try{ X.slTop && X.slTop(); }catch(e){} }
+}
+const stickSoon = () => { if(!stT) stT = requestAnimationFrame(stick); };
+window.addEventListener('scroll', stickSoon, { passive: true }); window.addEventListener('resize', stickSoon);
+X.stick = stickSoon;
 
 /* 窓の外を押したら・Esc で、ひらいた「絞り込み」「⋯ この現場」「色の見方」を閉じる */
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && H.matches('.xc-flt,.xc-site,.xc-leg')){ H.classList.remove('xc-site', 'xc-leg'); if(!document.querySelector('.xsearch .xf .on')) H.classList.remove('xc-flt'); } });
@@ -22175,6 +22201,14 @@ html.xtidy.xtd-nt #shead .xnote-f{display:flex!important;flex-wrap:wrap;gap:6px 
 @keyframes xtdIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 html.xtidy #shead details.xsitechk{grid-column:1 / -1}
 html.xtidy #xcLeg{float:right;font-size:11px;opacity:.6}
+@media (min-width:900px){
+/* 2026-12-24「もっと行を縮めて」：1行の高さを詰める（70px→約45px）。上下の余白を減らし、伝票・管理と 貸出・返却を横に並べて1段に */
+html.xtidy #siteBody table.ln tbody tr[data-id] > td{padding-top:3px!important;padding-bottom:3px!important}
+html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:nowrap!important;line-height:1.25!important;margin-top:1px;font-size:10.5px}
+html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den{height:17px}
+html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="denW"]{width:54px!important}html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="kanW"]{width:64px!important}
+html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub input{height:19px}html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub{line-height:1.15}
+}
 /* 行：注意書きは1行の札、右のボタンはその行を見ているときだけ */
 @media (hover:hover) and (min-width:900px){
 html.xtidy table.ln td .why{display:block;font-size:10.5px!important;line-height:1.4;margin-top:3px;padding:2px 6px;border-radius:6px;background:rgba(232,144,42,.10)}
