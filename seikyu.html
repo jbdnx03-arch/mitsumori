@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-24 19:24 -->
+<!--BUILD: 2026-12-27 12:25 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -461,6 +461,7 @@ table.wl small{color:var(--ink3)}
 .xsys .st.fit{overflow:hidden}
 .xsys .st i{display:inline-block;width:1em;text-align:center;font-style:normal;overflow:visible;white-space:nowrap}
 .xsys .st i.h{width:.5em}
+.xmitsu-l:has(input:checked){color:#0A7A6B;font-weight:700}.xmitsu-l:has(input:checked) input{animation:xmitsuIn .35s cubic-bezier(.34,1.56,.64,1)}@keyframes xmitsuIn{0%{transform:scale(.6)}100%{transform:scale(1)}}
 .xsys .st.wr{white-space:normal;word-break:break-all}
 </style>
 <script>
@@ -571,7 +572,7 @@ const XR = (function(){
     svg.push('</svg>');
     out.push(svg.join(''));
     /* 文字 */
-    const valOf = c => { const a = colName(c.c) + c.r; const v = Object.prototype.hasOwnProperty.call(vals, a) ? vals[a] : (c.d ? null : c.v); return (v == null || v === '' || v === 0) ? null : v; };
+    const valOf = c => { const a = colName(c.c) + c.r; const own = Object.prototype.hasOwnProperty.call(vals, a); let v = own ? vals[a] : (c.d ? null : c.v); if(!own && typeof v === 'string' && isMitsu()) v = v.replace(/請(\s*)求/g, '見$1積'); return (v == null || v === '' || v === 0) ? null : v; };
     const filled = {};
     T.cells.forEach(c => {
       if(c.m){ for(let r = c.r; r <= c.m[0]; r++) for(let k = c.c; k <= c.m[1]; k++) filled[r + ':' + k] = 1; }
@@ -686,6 +687,19 @@ const XR = (function(){
   /* 2026-11-05「本物通りにして」：画面とPDFは本物と同じ位置（用紙は左上ぴったり）。紙に印刷するときだけ、プリンタで端が切れないよう余白をそろえる（.oa/.ob の @media print） */
   const OFS = { p1: [0, 0], p2: [0, 0], k1: [0, 0], k2: [0, 0] }, OCL = { p1: 'oa', k1: 'oa', p2: 'ob', k2: 'ob' };
   const isHalf = ch => { const c = ch.codePointAt(0); return (c >= 0x20 && c <= 0x7E) || (c >= 0xFF61 && c <= 0xFF9F) || c === 0xA5 || c === 0x203E; };
+  /* 2026-12-27 楓稀「請求ナビ 上の所 御見積書にかえられるようにして」「ほかにも請求ってかいてあるところ全部見積書に」：
+     用紙（本物の書式）に印刷されている「請求」を、白（帯は帯の色）の四角でかくして「見積」を同じ大きさ・同じ場所に書く。
+     場所は用紙の字を1つずつ測って合わせた（御請求書の題・請求日・前回御請求額・当月御請求額・請求日数・別紙御請求書の鑑）。くっきりPDFでも消えるように SVG の四角 */
+  const MITSU_SPOT = {"p1": [["見", 377.43, 14.82, 21.71, [377, 14.5, 22, 22, "#FFFFFF"]], ["積", 418.62, 16.39, 19.69, [417, 14.5, 22, 22, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]], ["見積", 483.89, 189.03, 8.02, [483.6, 188.0, 16.6, 8.6, "#E0FFFF"]]], "k1": [["見積", 402.67, 61.28, 10.02, [402.2, 60.5, 20.4, 10.5, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]]], "p2": [["見積", 482.76, 59.12, 8.59, [483.6, 58.0, 16.6, 8.6, "#E0FFFF"]]]};
+  const isMitsu = () => { try{ return !!(S && S.opt && S.opt.mitsu); }catch(e){ return false; } };
+  window.seikyuDocWord = () => isMitsu() ? '御見積書' : '御請求書';
+  function mitsuCover(kind, h){
+    if(!isMitsu()) return;
+    (MITSU_SPOT[kind] || []).forEach(([t, x, y, sz, c]) => {
+      h.push('<svg class="xmitsu" viewBox="0 0 ' + c[2] + ' ' + c[3] + '" style="position:absolute;left:' + c[0] + 'pt;top:' + c[1] + 'pt;width:' + c[2] + 'pt;height:' + c[3] + 'pt;overflow:visible"><rect x="0" y="0" width="' + c[2] + '" height="' + c[3] + '" fill="' + c[4] + '"/></svg>');
+      h.push(sysText(x, y, t, { sz: sz, b: sz > 15 }));
+    });
+  }
   function sysText(x, y, t, o){
     o = o || {}; if(t == null || t === '') return '';
     const sz = o.sz || 9.96, al = o.al || 'l';
@@ -696,6 +710,7 @@ const XR = (function(){
     if(o.w && al !== 'c') st += 'width:' + o.w + 'pt;';
     /* 本物と同じ字の間隔：ＭＳ ゴシックと同じく、全角は1字幅・半角は半分の幅に1字ずつ置く（どの端末の字でも間隔が変わらない） */
     const body = Array.from(String(t)).map(ch => ch === '\n' ? '<br>' : '<i' + (isHalf(ch) ? ' class="h"' : '') + '>' + (ch === ' ' ? '&nbsp;' : esc(ch)) + '</i>').join('');
+    if(o.b) st += 'font-weight:700;';
     return '<span class="st' + (o.wrap ? ' wr' : '') + (o.fit ? ' fit' : '') + '" style="' + st + '">' + body + '</span>';
   }
   /* 2026-11-19 軽く：本物の用紙の線（1枚 約9〜22万字のSVG）をページごとに丸ごと入れていた（関東54枚で約600万字）。
@@ -725,6 +740,7 @@ const XR = (function(){
     const o = OFS[kind] || [0, 0];
     const h = [];
     const add = (x, y, t, op) => h.push(sysText(x, y, t, op));
+    mitsuCover(kind, h);
     const comma = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     const KG = kind === 'k1' || kind === 'k2';
     const NTXC = [[383.9, 146.0, 20.4, 11.4], [405.4, 145.7, 66.0, 13.7]];   /* 「(10%)」と「消費税額 (10%)」の場所（用紙の上の見出し。帯の色でぬる）。2026-12-03 赤ペン「消費税額 → （非課税）」 */
@@ -2677,7 +2693,7 @@ function paperSkSheet(sh){
 function drawPaper(){ return EXT.go('drawPaper', drawPaper__core, this, arguments); }
 function drawPaper__core(){
   const o = S.opt, sk = S.meta.custCode === '3057';
-  $('#pvOpts').innerHTML = '<label><input type="checkbox" data-o="kagami"' + (o.kagami ? ' checked' : '') + '>鑑（現場合計表）</label><label><input type="checkbox" data-o="sheets"' + (o.sheets ? ' checked' : '') + '>現場ごとの御請求書（明細）</label>' +
+  $('#pvOpts').innerHTML = '<label class="xmitsu-l" title="紙の「請求」を全部「見積」に（御請求書→御見積書・請求日→見積日・前回御請求額→前回御見積額・当月御請求額→当月御見積額・請求日数→見積日数）。PDFの名前も御見積書に"><input type="checkbox" data-o="mitsu"' + (o.mitsu ? ' checked' : '') + '>御見積書にする</label>' + '<label><input type="checkbox" data-o="kagami"' + (o.kagami ? ' checked' : '') + '>鑑（現場合計表）</label><label><input type="checkbox" data-o="sheets"' + (o.sheets ? ' checked' : '') + '>現場ごとの御請求書（明細）</label>' +
     (sk ? '<label><input type="checkbox" data-o="skCover"' + (o.skCover ? ' checked' : '') + '>三貴：請求書表紙</label><label><input type="checkbox" data-o="sk"' + (o.sk ? ' checked' : '') + '>三貴：請求書（指定用紙）</label>' : '') +
     '<span class="xhkbox" title="鑑と現場ごとの請求書の1枚目、右上の3つの印の欄（左／真ん中／右）に押す">' + hankoUI() + '</span>' +
     '<label><input type="checkbox" data-o="zan"' + (o.zan ? ' checked' : '') + '>鑑に前回・入金・繰越を出す</label>' +
@@ -2710,7 +2726,7 @@ function paperHtml__core(){
    まとめて1本：26.10.31_御請求書_株式会社Yours御中　／　現場ごと：Yours は 26.10.31_堀切、ほかは 26.10.31_御請求書_○○御中_現場名 */
 function pdfYm(){ const d = String(S.meta && S.meta.seikyuDate || ''); return d ? d.slice(2, 4) + '.' + d.slice(5, 7) + '.' + d.slice(8, 10) : ''; }
 function pdfTok(){ let t = String(S.meta && S.meta.custName || '').replace(/[ 　]/g, '').replace(/㈱|\(株\)|（株）/g, '株式会社').replace(/㈲/g, '有限会社'); t = t.replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)); return t || '御得意先'; }
-function pdfBase(){ return pdfYm() + '_御請求書_' + pdfTok() + '御中'; }
+function pdfBase(){ return pdfYm() + '_' + (window.seikyuDocWord ? window.seikyuDocWord() : '御請求書') + '_' + pdfTok() + '御中'; }
 function pdfSiteName(site){ const s = String(site || '').replace(/[\\/:*?"<>|\s]/g, ''); const yo = window.seikyuExt && window.seikyuExt.isYours && window.seikyuExt.isYours(); return yo ? pdfYm() + '_' + s : pdfBase() + '_' + s; }
 /* 2026-12-02「印刷したら0に斜め線・字体がちがう」：紙の字（WQ Gothic＝IPAゴシック）を読み終わる前に印刷すると、
    Mac の Osaka-Mono（0に斜め線）で出てしまう。印刷の前に、紙に使う字を必ず読み込んでから印刷する
@@ -3259,7 +3275,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-24 19:24';
+const BUILD = '2026-12-27 12:25';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22205,6 +22221,7 @@ html.xtidy #xcLeg{float:right;font-size:11px;opacity:.6}
 /* 2026-12-24「もっと行を縮めて」：1行の高さを詰める（70px→約45px）。上下の余白を減らし、伝票・管理と 貸出・返却を横に並べて1段に */
 html.xtidy #siteBody table.ln tbody tr[data-id] > td{padding-top:3px!important;padding-bottom:3px!important}
 html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:nowrap!important;line-height:1.25!important;margin-top:1px;font-size:10.5px}
+@media (max-width:1400px){html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:normal!important}}   /* 2026-12-27 幅1280だと伝票・管理番号の行が1行のままで明細の表が横に43pxはみ出していた → せまい画面だけ折り返す */
 html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den{height:17px}
 html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="denW"]{width:54px!important}html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="kanW"]{width:64px!important}
 html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub input{height:19px}html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub{line-height:1.15}
