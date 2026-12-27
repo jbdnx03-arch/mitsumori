@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-27 12:40 -->
+<!--BUILD: 2026-12-27 13:00 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -584,6 +584,7 @@ const XR = (function(){
       if(v == null || v === '') return;
       if(c.dt && typeof v === 'string' && !Object.prototype.hasOwnProperty.call(vals, addr)) v = v;
       if(typeof v === 'string' && isMitsu()) v = v.replace(/請(\s*)求/g, '見$1積');   /* 2026-12-27 御見積書にしたとき、紙の「請求」を全部「見積」に */
+      if(isMitsu() && (v === 'お支払日' || (addr === 'AA15' && vals.AA15 && vals.AA15 === (S.meta && S.meta.payDate)))) return;   /* 御見積書のときはお支払日（見出しと日付 AA15）を出さない。御請求書にもどせば出る */
       const f = fmt(v, c.nf);
       if(f.t === '' || f.t == null) return;
       const r2 = c.m ? c.m[0] : c.r, c2 = c.m ? c.m[1] : c.c;
@@ -691,7 +692,7 @@ const XR = (function(){
   /* 2026-12-27 楓稀「請求ナビ 上の所 御見積書にかえられるようにして」「ほかにも請求ってかいてあるところ全部見積書に」：
      用紙（本物の書式）に印刷されている「請求」を、白（帯は帯の色）の四角でかくして「見積」を同じ大きさ・同じ場所に書く。
      場所は用紙の字を1つずつ測って合わせた（御請求書の題・請求日・前回御請求額・当月御請求額・請求日数・別紙御請求書の鑑）。くっきりPDFでも消えるように SVG の四角 */
-  const MITSU_SPOT = {"p1": [["見", 377.43, 14.82, 21.71, [377, 14.5, 22, 22, "#FFFFFF"]], ["積", 418.62, 16.39, 19.69, [417, 14.5, 22, 22, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]], ["見積", 483.89, 189.03, 8.02, [483.6, 188.0, 16.6, 8.6, "#E0FFFF"]]], "k1": [["見積", 402.67, 61.28, 10.02, [402.2, 60.5, 20.4, 10.5, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]]], "p2": [["見積", 482.76, 59.12, 8.59, [483.6, 58.0, 16.6, 8.6, "#E0FFFF"]]]};
+  const MITSU_SPOT = {"p1": [["見", 377.43, 14.82, 21.71, [377, 14.5, 22, 22, "#FFFFFF"]], ["積", 418.62, 16.39, 19.69, [417, 14.5, 22, 22, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]], ["見積", 483.89, 189.03, 8.02, [483.6, 188.0, 16.6, 8.6, "#E0FFFF"]], ["", 0, 0, 0, [347, 117.6, 39.5, 10.8, "#FFFFFF"]]], "k1": [["見積", 402.67, 61.28, 10.02, [402.2, 60.5, 20.4, 10.5, "#FFFFFF"]], ["見積", 346.73, 97.81, 10.02, [346.5, 96.3, 20, 10.5, "#FFFFFF"]], ["見積", 42.25, 150.1, 9.86, [41.2, 148.8, 21.5, 10.8, "#E0FFFF"]], ["見積", 585.49, 150.19, 9.89, [585, 148.8, 21, 10.8, "#E0FFFF"]], ["", 0, 0, 0, [347, 117.6, 39.5, 10.8, "#FFFFFF"]]], "p2": [["見積", 482.76, 59.12, 8.59, [483.6, 58.0, 16.6, 8.6, "#E0FFFF"]]]};   /* 2026-12-27「見積書の場合はお支払日けして」：字の無い四角＝お支払日の見出しをかくす */
   const isMitsu = () => { try{ return !!(S && S.opt && S.opt.mitsu); }catch(e){ return false; } };
   window.seikyuDocWord = () => isMitsu() ? '御見積書' : '御請求書';
   function mitsuCover(kind, h){
@@ -760,7 +761,7 @@ const XR = (function(){
       add(95.0, 115.0, v.custNo, { sz: 8.04 });
       add(95.0, 124.0, v.siteNo, { sz: 8.04 });
       add(395.0, 97.0, v.seikyu, { sz: 9.96 });
-      add(395.0, 118.0, v.pay, { sz: 9.96 });
+      if(!isMitsu()) add(395.0, 118.0, v.pay, { sz: 9.96 });   /* 御見積書のときはお支払日を出さない（御請求書にもどせば出る） */
       const S = v.sum || {};
       [[78.6, 'prev'], [157.1, 'nyu'], [232.2, 'neb'], [311.6, 'kuri'], [400.1, 'net'], [471.6, 'tax'], [546.4, 'gross'], [621.4, 'bill']].forEach(([x, k]) => { if(v.ntx && k === 'tax') return; if(S[k]) add(x, 166.0, comma(S[k]), { sz: 12, al: 'r' }); });
       /* 2026-12-03 非課税の請求書：上の「(10%)」2つを白でかくす（くっきりPDFでも消えるように SVG の白い四角） */
@@ -3278,7 +3279,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-27 12:40';
+const BUILD = '2026-12-27 13:00';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
