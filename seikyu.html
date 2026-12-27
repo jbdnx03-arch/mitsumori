@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-27 12:25 -->
+<!--BUILD: 2026-12-27 12:40 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -461,7 +461,7 @@ table.wl small{color:var(--ink3)}
 .xsys .st.fit{overflow:hidden}
 .xsys .st i{display:inline-block;width:1em;text-align:center;font-style:normal;overflow:visible;white-space:nowrap}
 .xsys .st i.h{width:.5em}
-.xmitsu-l:has(input:checked){color:#0A7A6B;font-weight:700}.xmitsu-l:has(input:checked) input{animation:xmitsuIn .35s cubic-bezier(.34,1.56,.64,1)}@keyframes xmitsuIn{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.xdoc{display:inline-flex;gap:2px;padding:2px;border-radius:9px;background:var(--line,#e5e7eb);margin-right:10px;vertical-align:middle}.xdoc button{border:0;background:transparent;padding:4px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted,#6b7280);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s,transform .15s}.xdoc button:active{transform:scale(.95)}.xdoc button.on{background:var(--surface,#fff);color:#0A7A6B;box-shadow:0 1px 3px rgba(0,0,0,.15);animation:xdocIn .3s cubic-bezier(.34,1.56,.64,1)}.xdoc button[data-doc=seikyu].on{color:#1F4E79}@keyframes xdocIn{0%{transform:scale(.9)}100%{transform:scale(1)}}
 .xsys .st.wr{white-space:normal;word-break:break-all}
 </style>
 <script>
@@ -572,7 +572,7 @@ const XR = (function(){
     svg.push('</svg>');
     out.push(svg.join(''));
     /* 文字 */
-    const valOf = c => { const a = colName(c.c) + c.r; const own = Object.prototype.hasOwnProperty.call(vals, a); let v = own ? vals[a] : (c.d ? null : c.v); if(!own && typeof v === 'string' && isMitsu()) v = v.replace(/請(\s*)求/g, '見$1積'); return (v == null || v === '' || v === 0) ? null : v; };
+    const valOf = c => { const a = colName(c.c) + c.r; const own = Object.prototype.hasOwnProperty.call(vals, a); let v = own ? vals[a] : (c.d ? null : c.v); if(typeof v === 'string' && isMitsu()) v = v.replace(/請(\s*)求/g, '見$1積');   /* 見出し（請求書　まとめ・請求金額・上記の通り請求いたします）も */ return (v == null || v === '' || v === 0) ? null : v; };
     const filled = {};
     T.cells.forEach(c => {
       if(c.m){ for(let r = c.r; r <= c.m[0]; r++) for(let k = c.c; k <= c.m[1]; k++) filled[r + ':' + k] = 1; }
@@ -583,6 +583,7 @@ const XR = (function(){
       let v = Object.prototype.hasOwnProperty.call(vals, addr) ? vals[addr] : (c.d ? null : c.v);
       if(v == null || v === '') return;
       if(c.dt && typeof v === 'string' && !Object.prototype.hasOwnProperty.call(vals, addr)) v = v;
+      if(typeof v === 'string' && isMitsu()) v = v.replace(/請(\s*)求/g, '見$1積');   /* 2026-12-27 御見積書にしたとき、紙の「請求」を全部「見積」に */
       const f = fmt(v, c.nf);
       if(f.t === '' || f.t == null) return;
       const r2 = c.m ? c.m[0] : c.r, c2 = c.m ? c.m[1] : c.c;
@@ -2693,7 +2694,8 @@ function paperSkSheet(sh){
 function drawPaper(){ return EXT.go('drawPaper', drawPaper__core, this, arguments); }
 function drawPaper__core(){
   const o = S.opt, sk = S.meta.custCode === '3057';
-  $('#pvOpts').innerHTML = '<label class="xmitsu-l" title="紙の「請求」を全部「見積」に（御請求書→御見積書・請求日→見積日・前回御請求額→前回御見積額・当月御請求額→当月御見積額・請求日数→見積日数）。PDFの名前も御見積書に"><input type="checkbox" data-o="mitsu"' + (o.mitsu ? ' checked' : '') + '>御見積書にする</label>' + '<label><input type="checkbox" data-o="kagami"' + (o.kagami ? ' checked' : '') + '>鑑（現場合計表）</label><label><input type="checkbox" data-o="sheets"' + (o.sheets ? ' checked' : '') + '>現場ごとの御請求書（明細）</label>' +
+  /* 2026-12-27「もちろん請求書にまた戻せるよね？ 両方のボタンつくってね」：［御請求書］［御見積書］の2つのボタンで切りかえ */
+  $('#pvOpts').innerHTML = '<span class="xdoc" role="group" aria-label="書類の名前" title="紙の「請求」を全部「見積」に（御請求書→御見積書・請求日→見積日・前回御請求額→前回御見積額・当月御請求額→当月御見積額・請求日数→見積日数）。PDFの名前も変わる"><button type="button" data-doc="seikyu" aria-pressed="' + (!o.mitsu) + '"' + (o.mitsu ? '' : ' class="on"') + '>御請求書</button><button type="button" data-doc="mitsu" aria-pressed="' + (!!o.mitsu) + '"' + (o.mitsu ? ' class="on"' : '') + '>御見積書</button></span>' + '<label><input type="checkbox" data-o="kagami"' + (o.kagami ? ' checked' : '') + '>鑑（現場合計表）</label><label><input type="checkbox" data-o="sheets"' + (o.sheets ? ' checked' : '') + '>現場ごとの御請求書（明細）</label>' +
     (sk ? '<label><input type="checkbox" data-o="skCover"' + (o.skCover ? ' checked' : '') + '>三貴：請求書表紙</label><label><input type="checkbox" data-o="sk"' + (o.sk ? ' checked' : '') + '>三貴：請求書（指定用紙）</label>' : '') +
     '<span class="xhkbox" title="鑑と現場ごとの請求書の1枚目、右上の3つの印の欄（左／真ん中／右）に押す">' + hankoUI() + '</span>' +
     '<label><input type="checkbox" data-o="zan"' + (o.zan ? ' checked' : '') + '>鑑に前回・入金・繰越を出す</label>' +
@@ -3211,6 +3213,7 @@ $('#siteBody').addEventListener('keydown', ev => {
     if(nid) setTimeout(() => { const n = $('#siteBody tr[data-id="' + nid + '"] [data-f="' + f + '"]'); if(n){ n.focus(); if(n.select) n.select(); } }, 0);
   }
 });
+$('#pvOpts').addEventListener('click', ev => { const b = ev.target.closest('[data-doc]'); if(!b) return; const m = b.dataset.doc === 'mitsu'; if(!!S.opt.mitsu === m) return; S.opt.mitsu = m; save(); drawPaper(); toast(m ? '御見積書にしました（紙の「請求」→「見積」）' : '御請求書にもどしました'); });
 $('#pvOpts').addEventListener('change', ev => { const k = ev.target.dataset.o; if(k === 'hanko'){ hankoSet('seikyu', ev.target.checked); drawPaper(); return; } if(k === 'xlstyle'){ S.opt.style = ev.target.checked ? 'excel' : 'sys'; save(); drawPaper(); return; } if(k){ S.opt[k] = ev.target.checked; save(); drawPaper(); } });
 $('#btnPrint').addEventListener('click', () => doPrint());
 $('#btnPdf').addEventListener('click', () => doPrint(undefined, { pdf: true }));
@@ -3275,7 +3278,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-27 12:25';
+const BUILD = '2026-12-27 12:40';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -5074,6 +5077,7 @@ EXT.wrap('doPrint', function(_doPrint){ return async function(html, opt){
 /* _drawPaper → EXT */
 EXT.wrap('drawPaper', function(_drawPaper){ return function(){
   _drawPaper();
+  { const pn = $('#xPdfName'); if(pn) pn.textContent = pdfBase(); }   /* 2026-12-27 御請求書／御見積書を切りかえたら名前も */
   const o = $('#pvOpts'); if(!o || $('#xPaperX')) return;
   const iss = E().issued || [];
   const name = pdfBase();
