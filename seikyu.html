@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-29 15:14 -->
+<!--BUILD: 2026-12-29 15:46 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3324,7 +3324,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-29 15:14';
+const BUILD = '2026-12-29 15:46';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -14846,7 +14846,7 @@ function build(){
   else S.sheets.filter(s => s.inKagami).forEach(sh => items.push({ id: sh.id, t: sh.name, net: sheetNet(sh), ok: done(sh.id), on: sh.id === S.cur }));
   const nDone = items.filter(i => i.ok).length, nS = items.filter(i => !i.kag).length;
   toc.innerHTML = '<button type="button" class="xtoc-x" data-tocx title="目次をひらく／とじる">☰ 目次</button><div class="xtoc-h">目次<small>完了 ' + nDone + ' / ' + nS + '</small></div><ol>' +
-    items.map((it, i) => '<li><a href="#" data-tg="' + it.id + '" class="' + (it.on ? 'on ' : '') + (it.kag ? 'kag' : '') + (window.__xRen && window.__xRen.id === it.id && Date.now() - window.__xRen.at < 4000 ? ' xren' : '') + '"><span class="n">' + (it.kag ? (it.lb || '鑑') : items.slice(0, i).filter(z => !z.kag).length + 1) + '</span><span class="t">' + esc(it.t) + '</span>' + (it.ok ? '<span class="ok" title="完了">✓</span>' : '') + (it.net != null ? '<small>' + yen(it.net) + '</small>' : '') + '</a></li>').join('') + '</ol>';
+    items.map((it, i) => '<li><a href="#" data-tg="' + it.id + '" class="' + (it.on ? 'on ' : '') + (it.kag ? 'kag' : '') + (window.__xRen && window.__xRen.id === it.id && Date.now() - window.__xRen.at < 4000 ? ' xren' : '') + '"><span class="n">' + (it.kag ? (it.lb || '鑑') : items.slice(0, i).filter(z => !z.kag).length + 1) + '</span><span class="t">' + esc(it.t) + '</span>' + (it.net != null ? '<small>' + yen(it.net) + '</small>' : '') + (it.kag ? '' : '<span class="xtocdn ' + (it.ok ? 'ok' : 'ng') + '" role="button" tabindex="0" data-xsh="done" data-sh="' + esc(it.id) + '" title="' + (it.ok ? '完了（押すと未完了にもどす）' : '未完了（押すと完了にする）') + '">' + (it.ok ? '✓ 完了' : '未完了') + '</span>') + '</a></li>').join('') + '</ol>';
   toc.hidden = false; toc.__first = first; toc.__all = all;
   { const bar = M.querySelector('.spv-bar'); if(bar) toc.style.top = (bar.offsetHeight + 10) + 'px'; }
   if(!B.__xtoc){ B.__xtoc = 1; B.addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(mark, 80); }, { passive: true }); }
@@ -14889,6 +14889,8 @@ css.textContent = [
   '#xPvToc ol{list-style:none;margin:0;padding:6px;overflow:auto;flex:1}',
   '#xPvToc a{display:grid;grid-template-columns:24px 1fr auto;grid-template-rows:auto auto;column-gap:4px;padding:6px 8px;border-radius:9px;color:inherit;text-decoration:none;line-height:1.25}',
   '#xPvToc a .n{grid-row:1/3;opacity:.55;font-size:11px;padding-top:1px}#xPvToc a .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#xPvToc a .ok{color:#3CC37A;font-weight:800}#xPvToc a small{grid-column:2/4;opacity:.6;font-size:10.5px}',
+  /* 2026-12-29「この画面の目次でも 完了未完了選べるようにして」：目次の各現場に［未完了｜✓ 完了］。押すとその場で切りかえ（上の帯の完了と同じ data-xsh）。目次の場所へは飛ばない */
+  '#xPvToc a .xtocdn{margin-left:auto;flex:none;padding:1px 8px;border-radius:999px;font-size:10.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,transform .15s}#xPvToc a .xtocdn.ng{color:#F2B8B8;border:1px solid rgba(242,120,120,.5)}#xPvToc a .xtocdn.ok{color:#0E2A1C;background:#3CC37A;border:1px solid #3CC37A}#xPvToc a .xtocdn:hover{transform:scale(1.06)}#xPvToc a .xtocdn:active{transform:scale(.94)}',
   '#xPvToc a:hover{background:rgba(94,200,210,.14)}#xPvToc a.on{background:rgba(94,200,210,.26);box-shadow:inset 3px 0 0 #5EC8D2}#xPvToc a.kag .t{color:#F6E7B5}',
   '@media (min-width:1500px){#sitePv .spv-body{padding-left:216px}}',
   '@media (max-width:1499px){#xPvToc{bottom:auto;max-height:calc(100% - 150px);width:auto}#xPvToc:not(.open) .xtoc-h,#xPvToc:not(.open) ol{display:none}#xPvToc .xtoc-x{display:block;background:none;border:0;color:inherit;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;text-align:left}#xPvToc.open{width:220px;bottom:14px;max-height:none}}',
