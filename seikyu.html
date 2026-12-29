@@ -3290,7 +3290,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-27 15:14';
+const BUILD = '2026-12-29 13:13';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22435,7 +22435,7 @@ async function givePdf(code, btn){
     const cust = (S.meta && (S.meta.custName || S.meta.cust)) || (S.real && S.real.custName) || '';
     const shime = String((S.meta && S.meta.closing) || keyNow().split('_')[1] || '').replace(/-/g, '');
     if(!code){ const blob = new Blob([rec.buf.slice(0)], { type: 'application/pdf' });
-      await pdfHand(blob, fnSafe('本物_' + cust + '_' + shime + '_全体') + '.pdf', cur.doc ? cur.doc.numPages : '?'); return; }
+      await pdfHand(blob, pdfBase() + '.pdf', cur.doc ? cur.doc.numPages : '?'); return; }   /* 2026-12-29「お客さんに送ることもあるのに 本物とか 様もないしダメでしょ」：ふだんの請求書と同じ名前（26.12.31_御請求書_○○御中） */
     const ps = (rec.pageSite && rec.pageSite.length ? rec.pageSite : (S.real && S.real.pageSite) || []);
     const idx = []; ps.forEach((c, i) => { if(String(c) === code) idx.push(i); });
     if(!idx.length){ toast('本物にこの現場のページが見つからなかった'); return; }
@@ -22445,7 +22445,7 @@ async function givePdf(code, btn){
     const src = await PDFDocument.load(rec.buf.slice(0)), out = await PDFDocument.create();
     (await out.copyPages(src, idx)).forEach(pg => out.addPage(pg));
     const blob = new Blob([await out.save()], { type: 'application/pdf' });
-    await pdfHand(blob, fnSafe('本物_' + cust + '_' + nameOf(code) + '_' + shime) + '.pdf', idx.length);
+    await pdfHand(blob, pdfSiteName(nameOf(code)) + '.pdf', idx.length);   /* 現場ごとも ふだんの名前（26.12.31_御請求書_○○御中_現場） */
   }catch(e){ console.warn(e); toast('PDFにできなかった：' + (e.message || e), 6000); }
   finally{ if(btn){ btn.classList.remove('busy'); btn.disabled = false; } }
 }
