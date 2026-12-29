@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-29 16:54 -->
+<!--BUILD: 2026-12-29 17:00 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3326,7 +3326,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-29 16:54';
+const BUILD = '2026-12-29 17:00';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -9275,6 +9275,15 @@ function splitItem(t){
   while((m = re.exec(s))){ const x = t.x + t.w * (m.index / n), w = t.w * (m[0].length / n); parts.push({ s: m[0], x, w, cx: x + w / 2, top: t.top }); }
   return parts;
 }
+/* 本物のPDFの「何枚目がどの現場」。2026-12-29「鑑の２ページ目が見れないじゃん」：鑑の2枚目（現場が多くて続いたページ）には「現場合計表」の字がなく、どの現場にも入っていなかった
+   → 現場の分からないページは、すぐ前のページと同じ現場（鑑の続きなら鑑）にする。前に入れた本物（クラウドの分）にも効くよう、使うところは全部これを通す */
+function realPageSite(rec, n){
+  const src = (rec && rec.pageSite && rec.pageSite.length ? rec.pageSite : (typeof S !== 'undefined' && S.real && S.real.pageSite) || []);
+  const len = Math.max(src.length, n || 0), out = []; let last = '';
+  for(let i = 0; i < len; i++){ const c = src[i] != null && src[i] !== '' ? String(src[i]) : ''; if(c) last = c; out[i] = c || last; }
+  return out;
+}
+window.realPageSite = realPageSite;   /* 本物の窓・右の欄・重ねる でも使うので全体から呼べるように */
 async function readReal(f){
   const doc = await pdfDoc(f);
   const out = { name: f.name, at: new Date().toISOString(), pages: doc.numPages, sites: {}, cust: '', date: '', pageSite: [] };   /* pageSite：何枚目がどの現場（鑑は「鑑」）。本物を横に並べて見るとき */
@@ -9289,7 +9298,7 @@ async function readReal(f){
       const dm = dt && /^(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日$/.exec(dt.str.trim());
       if(dm) out.date = dm[1] + '-' + dm[2].padStart(2, '0') + '-' + dm[3].padStart(2, '0'); }
     if(!out.custName){ const cn2 = items.find(t => t.x < 60 && t.top + t.sz * 0.86 > 80 && t.top + t.sz * 0.86 < 90 && /株式会社|有限会社|合同会社|㈱|Ｙｏｕｒｓ/.test(t.str)); if(cn2) out.custName = cn2.str.trim(); }
-    if(/現場合計表/.test(txt)){ out.pageSite[i - 1] = '鑑'; continue; }   /* 鑑 */
+    if(/現場合計表/.test(txt) || (i > 1 && out.pageSite[i - 2] === '鑑' && !/御\s*客\s*様\s*番\s*号|商\s*品\s*名/.test(txt))){ out.pageSite[i - 1] = '鑑'; continue; }   /* 鑑（2枚目からの続きも鑑） */
     /* 1枚目：左上に 御客様番号（95,122）と現場番号（95,131）の数字 */
     const at = (x0, x1, t0, t1, re) => items.find(t => t.x >= x0 && t.x <= x1 && t.top + t.sz * 0.86 >= t0 && t.top + t.sz * 0.86 <= t1 && re.test(t.str.trim()));
     let kind = null;
@@ -13051,7 +13060,7 @@ async function overlayAll(){
   B.querySelectorAll('canvas.xov').forEach(x => x.remove());
   if(!ovOn) return;
   if(!loaded.doc){ ovOn = false; ovBtn(); toast('この端末に本物のPDFがないので重ねられない（「PDFを置く」で入れて）', 5000); return; }
-  const ps = (loaded.rec.pageSite && loaded.rec.pageSite.length ? loaded.rec.pageSite : (S.real && S.real.pageSite) || []);
+  const ps = realPageSite(loaded.rec, loaded.doc && loaded.doc.numPages);
   const cnt = {}, pages = [...B.querySelectorAll('.xp[data-pg]')];
   pages.forEach(p => { p.__ovIdx = 0; p.__ovDone = 0; const pg = p.dataset.pg, sh = pgSh(pg); const code = sh ? String(sh.code) : (/鑑|cover|表紙|^k/i.test(pg) ? '鑑' : ''); if(!code) return;
     cnt[code] = (cnt[code] || 0) + 1; let k = 0; for(let i = 0; i < ps.length; i++){ if(String(ps[i]) === code && ++k === cnt[code]){ p.__ovIdx = i + 1; break; } } });
@@ -13075,7 +13084,7 @@ window.addEventListener('keydown', ev => { if(!ev.shiftKey || ev.metaKey || ev.c
 
 /* PDF のページを全部（見えるところだけ絵にする） */
 async function drawPages(B){
-  const doc = loaded.doc, ps = (loaded.rec.pageSite && loaded.rec.pageSite.length ? loaded.rec.pageSite : (S.real && S.real.pageSite) || []);
+  const doc = loaded.doc, ps = realPageSite(loaded.rec, loaded.doc && loaded.doc.numPages);
   const w = Math.max(240, B.clientWidth - 24) * zoom;
   if(loaded.w === w && B.querySelector('.xrs-p')) return; loaded.w = w;
   B.innerHTML = ''; B.__synced = 0; lastCode = null;
@@ -22432,7 +22441,7 @@ function shell(){
   C.addEventListener('touchend', () => { if(y0 == null) return; C.style.transition = ''; const go = (dy > 90 && fromTop) || (dy < -90 && fromBot); C.style.transform = ''; C.style.opacity = ''; y0 = null; if(go) close(); });
   return W;
 }
-function order(){ const ps = (cur.rec && cur.rec.pageSite) || (S.real && S.real.pageSite) || []; const o = []; ps.forEach(c => { if(c && o.indexOf(String(c)) < 0) o.push(String(c)); }); return o; }
+function order(){ const ps = realPageSite(cur.rec, cur.doc && cur.doc.numPages); const o = []; ps.forEach(c => { if(c && o.indexOf(String(c)) < 0) o.push(String(c)); }); return o; }
 function step(d){ const o = order(); if(!o.length) return; let i = o.indexOf(cur.code); i = (i + d + o.length) % o.length; cur.code = o[i]; draw(true); }
 async function open(code){
   if(!code){ toast('どの現場の本物か分からなかった'); return; }
@@ -22462,7 +22471,7 @@ function strip(){
 async function draw(top){
   const Bd = W.querySelector('.xrq-b'); W.querySelector('.xrq-t').textContent = nameOf(cur.code); try{ strip(); }catch(e){ console.warn(e); }
   if(!cur.doc){ Bd.innerHTML = '<div class="xrq-msg"><b>本物の請求書PDFがまだない</b><br>システムから印刷した「御請求書」のPDFを、読み込みの「なんでも置く」に入れて。<br>入れたPDFはクラウドにも入って、どの端末でもここで見られる。</div>'; return; }
-  const ps = (cur.rec.pageSite && cur.rec.pageSite.length ? cur.rec.pageSite : (S.real && S.real.pageSite) || []);
+  const ps = realPageSite(cur.rec, cur.doc.numPages);
   let pages = []; ps.forEach((c, i) => { if(String(c) === cur.code) pages.push(i + 1); });
   let note = '';
   if(!pages.length){ pages = Array.from({ length: cur.doc.numPages }, (_, i) => i + 1); note = '<div class="xrq-msg">本物にこの現場（' + esc(cur.code) + '）のページが見つからなかったので、全部のページを出している</div>'; }
@@ -22487,7 +22496,7 @@ async function givePdf(code, btn){
     const shime = String((S.meta && S.meta.closing) || keyNow().split('_')[1] || '').replace(/-/g, '');
     if(!code){ const blob = new Blob([rec.buf.slice(0)], { type: 'application/pdf' });
       await pdfHand(blob, pdfBase() + '.pdf', cur.doc ? cur.doc.numPages : '?'); return; }   /* 2026-12-29「お客さんに送ることもあるのに 本物とか 様もないしダメでしょ」：ふだんの請求書と同じ名前（26.12.31_御請求書_○○御中） */
-    const ps = (rec.pageSite && rec.pageSite.length ? rec.pageSite : (S.real && S.real.pageSite) || []);
+    const ps = realPageSite(rec, cur.doc && cur.rec === rec ? cur.doc.numPages : 0);
     const idx = []; ps.forEach((c, i) => { if(String(c) === code) idx.push(i); });
     if(!idx.length){ toast('本物にこの現場のページが見つからなかった'); return; }
     if(!window.PDFLib){ for(const u of PDFLIB_SRC){ try{ await new Promise((ok, ng) => { const sc = document.createElement('script'); sc.src = u; sc.onload = ok; sc.onerror = ng; document.head.appendChild(sc); }); if(window.PDFLib) break; }catch(e){} } }
@@ -22637,7 +22646,8 @@ css.textContent =
   '.xrq-h .xrq-kd,.xrq-f .xrq-kd{background:linear-gradient(180deg,#CFEFF4,#7FC9D6);color:#0d3a42;border-color:#7FC9D6;font-weight:800}.xrq-h .xrq-kd kbd{border-color:rgba(13,58,66,.45);opacity:.85}' +
   '.xrq-h kbd{font-size:10px;opacity:.75;border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:0 4px}' +
   '.xrq-b{flex:1;overflow:auto;padding:16px 12px 30px;-webkit-overflow-scrolling:touch}' +
-  '.xrq-s{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.xrq-s[hidden]{display:none}' +
+  '.xrq-s{display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 8px;max-height:30vh;overflow-y:auto}.xrq-s[hidden]{display:none}' +   /* 2026-12-29「渋谷のとなりそれ以降が押せないじゃん」：横1列で右が画面の外に出ていた → PCは折り返して全部見せる。スマホだけ横にすべらせる */
+  '@media (max-width:760px){.xrq-s{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;-webkit-overflow-scrolling:touch}}' +
   '.xrq-s button{flex:none;display:inline-flex;align-items:center;gap:6px;max-width:220px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#E9F1F2;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .18s,border-color .18s,color .18s,transform .15s}' +
   '.xrq-s button:hover{background:rgba(255,255,255,.16)}.xrq-s button:active{transform:scale(.95)}.xrq-s button.on{background:linear-gradient(180deg,#F7DFA2,#E3B23C);border-color:#E3B23C;color:#2a2108;font-weight:800;box-shadow:0 4px 14px -4px rgba(227,178,60,.7)}' +
   '.xrq-s .xn{opacity:.6;font-size:10.5px;font-weight:700}.xrq-s .xok{color:#3CC37A;font-weight:900}.xrq-s button.on .xok{color:#1d6b40}' +
