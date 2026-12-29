@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-29 15:09 -->
+<!--BUILD: 2026-12-29 15:14 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -2345,6 +2345,8 @@ function onSiteClick(ev){
   }
   if(a === 'usepv'){
     const v = l.pv; if(!v) return;
+    /* 2026-12-29「何324,000って」：前月が月極（18,000/月）で今月のCSVが日極の行に、単価だけ写していた → 日極で 18,000×18日＝324,000。単価は区分とセットなので、区分（日極・月極）も前月にあわせる */
+    const RK = /^(日極|月極)$/; if(RK.test(String(v.kb || '')) && RK.test(String(l.kb || '')) && v.kb !== l.kb) l.kb = v.kb;
     l.qty = v.qty; if(v.unit) l.unit = v.unit; if(v.lu) l.lu = v.lu; if(v.su) l.su = v.su; if(v.bu && !contRental(l)) l.bu = v.bu; calcLine(l); l.edited = true; l.carried = '前月にあわせた（前月は 数量 ' + v.qty + '・' + yen(v.amt) + '）';
     save(); drawSites(); toast('前月にあわせた'); return;
   }
@@ -3056,6 +3058,7 @@ function pvDiff(l){
   const v = l.pv; if(!v || v.n !== 1 || l.nb) return '';
   const d = [];
   if(num(v.qty) !== num(l.qty)) d.push('数量 ' + v.qty + (v.unit || '') + '（今月 ' + num(l.qty) + '）');
+  if(/^(日極|月極)$/.test(String(v.kb || '')) && /^(日極|月極)$/.test(String(l.kb || '')) && v.kb !== l.kb) d.push('区分 ' + v.kb + '（今月 ' + l.kb + '）');
   if(v.lu && l.lu && v.lu !== num(l.lu)) d.push('単価 ' + yen(v.lu) + '（今月 ' + yen(l.lu) + '）');
   if(v.su && l.su && v.su !== num(l.su)) d.push('ｻﾎﾟｰﾄ単価 ' + yen(v.su) + '（今月 ' + yen(l.su) + '）');
   if(v.bu && l.bu && v.bu !== num(l.bu) && !contRental(l)) d.push('基本料・販売単価 ' + yen(v.bu) + '（今月 ' + yen(l.bu) + '）');
@@ -3065,7 +3068,7 @@ function pvHtml(l){
   const d = pvDiff(l); if(!d) return '';
   const hand = l.pv.sysq != null && l.pv.qty !== l.pv.sysq;
   /* 前月はCSVどおりの数量で、今月はCSVの数量が変わった（一部返却など）だけなら、「前月にあわせる」は出さない（合わせると多く請求してしまう） */
-  const qtyOnly = !hand && d.indexOf('単価') < 0 && d.indexOf('基本料') < 0;
+  const qtyOnly = !hand && d.indexOf('単価') < 0 && d.indexOf('基本料') < 0 && d.indexOf('区分') < 0;
   return '<div class="why" style="color:' + (hand ? 'var(--ng)' : 'var(--ink3)') + '">前月は ' + esc(d) + (hand ? '　<b>※前月は手で数量を ' + l.pv.sysq + ' → ' + l.pv.qty + ' にしていた</b>' : qtyOnly ? '（CSVの数量が変わった：返却など）' : '') + (l.pv.fuzzy ? '（伝票か貸出日がちがう同じ品）' : '') +
     (qtyOnly ? '' : '　<button class="btn sm" data-act="usepv">前月にあわせる</button>') + '</div>';
 }
@@ -3321,7 +3324,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-29 15:09';
+const BUILD = '2026-12-29 15:14';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
