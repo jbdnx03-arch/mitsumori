@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-29 14:59 -->
+<!--BUILD: 2026-12-29 15:09 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -192,6 +192,13 @@ details.help{font-size:12px;color:var(--ink2);margin-top:8px}
 tr.nbrow td{opacity:.55}
 tr.nbrow td:first-child,tr.nbrow td:last-child{opacity:1}
 tr.nbrow input.e{color:#9aa5a8}
+tr.delrow td{opacity:.45;background:repeating-linear-gradient(135deg,transparent 0 7px,rgba(120,130,135,.07) 7px 14px)}
+tr.delrow td:last-child{opacity:1}
+tr.delrow .xdelnm,tr.delrow .xdelamt{text-decoration:line-through;text-decoration-color:rgba(190,60,60,.7);color:#7d878a}
+tr.delrow .xdeltag{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#b23b3b;border:1px solid rgba(178,59,59,.45);text-decoration:none}
+tr.delrow td.xlnc .lnbtn{position:static!important;opacity:1!important;pointer-events:auto!important;box-shadow:none!important;background:none!important;width:auto!important;padding:0!important}tr.delrow .xdelback{width:auto!important;padding:3px 10px;white-space:nowrap;border-radius:8px;font-weight:700}
+tr.delrow.xdelnew td{animation:xdelIn .45s ease}
+@keyframes xdelIn{from{opacity:1;background:rgba(178,59,59,.14)}}
 .spv{position:fixed;inset:0;z-index:60;background:rgba(20,30,32,.72);display:flex;flex-direction:column}
 .spv[hidden]{display:none}
 .spv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;color:#fff}
@@ -2173,8 +2180,27 @@ function drawSite__core(){
       '<button class="btn primary sm" id="bkGo" type="button">変える</button><span class="muted" id="bkInfo"></span></div>' +
     '</div>' +
     '<div style="overflow:auto"><table class="ln"><thead><tr><th>#</th><th>商品名／伝票・管理番号</th><th>貸出〜終了</th><th>区分</th><th class="n">数量</th><th class="n">日数<br>ｻﾎﾟｰﾄ</th><th class="n">賃貸単価<br>ｻﾎﾟｰﾄ単価</th><th class="n">基本料・販売<br>単価</th><th class="n">金額</th><th></th></tr></thead><tbody>' +
-    ls.map((l, i) => lineRow(l, i, others)).join('') + '</tbody></table></div>' +
+    rowsWithDel(sh, ls, others) + '</tbody></table></div>' +
     '<div class="row" style="margin-top:10px"><button class="btn" id="addLine">＋ 行を足す（手入力）</button><button class="btn" id="addAdj">＋ 調整の行（値引き・端数）</button><button class="btn" id="addHead" title="【三軒茶屋事務所】のような見出しの行。↑↓で動かせる">＋ 見出しの行</button></div></div>');
+}
+/* 2026-12-29「行を消す おしたとき かんぜんにきえるんじゃなくて 請求しないみたいに薄くしてよ もちろん請求しないと分けてね」
+   消した行（S.trash）は、もとの場所にうすく・取り消し線で残す。番号は振らない・金額にも数えない。［↩ もどす］で元の行にもどる
+   請求しない（⊘）の行は字がうすいだけ。消した行は 取り消し線＋「消した」の札＋しま模様 で見分ける */
+function rowsWithDel(sh, ls, others){
+  const T = (S.trash || []).map((x, i) => ({ x, i })).filter(o => o.x && o.x.line && o.x.line.sheet === sh.id);
+  const ids = new Set(ls.map(l => l.id)), used = new Set();
+  const ghost = o => { const l = o.x.line;
+    return '<tr class="delrow" data-tid="' + o.i + '" title="消した行（請求書・金額に入っていない）。［↩ もどす］で元の場所にもどる"><td class="sub rowno"></td>' +
+      '<td colspan="7"><span class="xdeltag">消した</span><span class="xdelnm">' + esc(l.head ? '【見出し】' + l.name : l.name) + '</span>' + (o.x.why ? '<span class="sub">　' + esc(o.x.why) + '</span>' : '') + '</td>' +
+      '<td class="n xdelamt">' + (l.head ? '' : yen(lineAmt(l))) + '</td>' +
+      '<td class="xlnc"><div class="lnbtn"><button type="button" class="xdelback" data-untrash="' + o.i + '" title="もとの場所にもどす">↩ もどす</button></div></td></tr>'; };
+  /* ある行（生きている行でも消した行でも）のすぐ下に消した行をつづける（続けて消した行は消した順につながる） */
+  const after = id => T.filter(o => !used.has(o.i) && o.x.afterId === id).map(o => { used.add(o.i); return ghost(o) + after(o.x.line.id); }).join('');
+  const before = id => T.filter(o => !used.has(o.i) && !ids.has(o.x.afterId) && !T.some(q => q.x.line.id === o.x.afterId) && o.x.beforeId === id).map(o => { used.add(o.i); return ghost(o) + after(o.x.line.id); }).join('');
+  let h = after('');
+  ls.forEach((l, i) => { h += before(l.id) + lineRow(l, i, others) + after(l.id); });
+  T.filter(o => !used.has(o.i)).forEach(o => { used.add(o.i); h += ghost(o) + after(o.x.line.id); });
+  return h;
 }
 function siteSet(B, id, h){ const X = window.seikyuExt; if(X && X.siteMorph) X.siteMorph(B, h, id); else B.innerHTML = h; }
 /* スマホ：たたんだ行に出す1行のまとめ（期間・区分・数量×日数×単価）。押すとひらいて直せる */
@@ -2315,7 +2341,7 @@ function onSiteClick(ev){
     const ls0 = linesOf(sheetById(l.sheet)), ix0 = ls0.indexOf(l);
     if(l.pmKey){ const shx = sheetById(l.sheet), pp = shx && (shx.prevManual || []).find(x => x.pmKey === l.pmKey); if(pp) pp.added = false; }
     (S.trash = S.trash || []).push({ line: l, afterId: ix0 > 0 ? ls0[ix0 - 1].id : '', beforeId: ls0[ix0 + 1] ? ls0[ix0 + 1].id : '', at: new Date().toISOString() });
-    S.lines = S.lines.filter(x => x !== l); save(); drawSites(); toast('「' + l.name + '」を消した。上の「消した行」か ↶元に戻す（Ctrl+Z）でもどせる', 5000); return;
+    S.lines = S.lines.filter(x => x !== l); save(); drawSites(); { const tr = document.querySelector('tr.delrow[data-tid="' + (S.trash.length - 1) + '"]'); if(tr) tr.classList.add('xdelnew'); } toast('「' + l.name + '」を消した（うすく残してある。行の［↩ もどす］か ↶元に戻す（Ctrl+Z）でもどせる）', 5000); return;
   }
   if(a === 'usepv'){
     const v = l.pv; if(!v) return;
@@ -3295,7 +3321,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-29 14:59';
+const BUILD = '2026-12-29 15:09';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -22244,8 +22270,7 @@ html.xtidy #xcLeg{float:right;font-size:11px;opacity:.6}
 @media (min-width:900px){
 /* 2026-12-24「もっと行を縮めて」：1行の高さを詰める（70px→約45px）。上下の余白を減らし、伝票・管理と 貸出・返却を横に並べて1段に */
 html.xtidy #siteBody table.ln tbody tr[data-id] > td{padding-top:3px!important;padding-bottom:3px!important}
-html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:nowrap!important;line-height:1.25!important;margin-top:1px;font-size:10.5px}
-@media (max-width:1400px){html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:normal!important}}   /* 2026-12-27 幅1280だと伝票・管理番号の行が1行のままで明細の表が横に43pxはみ出していた → せまい画面だけ折り返す */
+html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub{white-space:normal!important;line-height:1.25!important;margin-top:1px;font-size:10.5px}   /* 2026-12-29「何これなんでこんなことになるの」：伝票・管理番号の行を1行に固定（nowrap）していたので、品名の欄がせまいと管理番号が隣の 貸出〜終了 の欄に重なっていた（前は幅1400以下だけ折り返していた＝画面の幅で決めたのがまちがい）。入るときは1行、入らないときだけ折り返す */
 html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den{height:17px}
 html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="denW"]{width:54px!important}html.xtidy #siteBody table.ln tbody tr[data-id] > td > .sub input.den[data-f="kanW"]{width:64px!important}
 html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub input{height:19px}html.xtidy #siteBody table.ln tbody tr[data-id] > td.sub{line-height:1.15}
