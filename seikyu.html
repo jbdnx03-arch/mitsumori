@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-29 14:55 -->
+<!--BUILD: 2026-12-29 14:59 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3295,7 +3295,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-29 14:55';
+const BUILD = '2026-12-29 14:59';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -12397,7 +12397,7 @@ one(); document.addEventListener('DOMContentLoaded', one);
 const css = document.createElement('style');
 css.textContent = 'html body #tab-sites .shead{position:relative!important;top:0!important}' +
   '#xMini{position:fixed;left:0;right:0;z-index:19;display:none;align-items:center;gap:10px;padding:6px 16px;background:var(--surface,#16202a);border-bottom:1px solid var(--line,#2a3a44);box-shadow:0 6px 14px -8px rgba(0,0,0,.45);font-size:13px;white-space:nowrap;overflow-x:auto}' +
-  '#xMini.on{display:flex}#xMini b.nm{font-size:15px}#xMini .d{font-weight:700}#xMini .d.ng{color:#E05252}#xMini .d.ok{color:#2E8B57}#xMini .sp{flex:1}#xMini .btn{padding:4px 10px;font-size:12.5px}' +
+  '#xMini.on{display:flex}#xMini b.nm{font-size:15px}#xMini .d{font-weight:700}#xMini .d.ng{color:#E05252}#xMini .d.ok{color:#2E8B57}@media (max-width:1400px){#xMini{gap:6px;font-size:12px;padding:6px 12px}#xMini b.nm{font-size:14px}}#xMini .sp{flex:1}#xMini .xmsep{width:1px;align-self:stretch;margin:2px 4px;background:var(--line,#2a3a44)}#xMini .btn{padding:4px 10px;font-size:12.5px}' +
   '@media (max-width:760px){#xMini{display:none!important}}';
 document.head.appendChild(css);
 let bar = null;
@@ -12417,7 +12417,10 @@ function paint(){
     const b = ensure(); b.style.top = Math.max(0, Math.round(th)) + 'px';
     const sh = sheetById(S.cur); if(!sh || !(window.innerWidth > 760)){ b.classList.remove('on'); sec.style.paddingTop = ''; return; }
     const net = sheetNet(sh), d = net - sheetSys(sh);
-    const html = '<b class="nm">' + esc(sh.name) + '</b><span>税込 <b>' + yti(net) + '</b></span><span class="xsysv" title="この現場のシステムの金額（本物の請求書を入れていれば本物、なければCSV）">システム <b>' + yti(sheetSys(sh)) + '</b></span><span>システム差 <span class="d ' + (d ? 'ng' : 'ok') + '">' + (d ? yti(d, true) : 'ぴったり ✓') + '</span></span><span class="sp"></span>' +
+    const html = '<b class="nm">' + esc(sh.name) + '</b><span>税込 <b>' + yti(net) + '</b></span><span class="xsysv" title="この現場のシステムの金額（本物の請求書を入れていれば本物、なければCSV）">システム <b>' + yti(sheetSys(sh)) + '</b></span><span>システム差 <span class="d ' + (d ? 'ng' : 'ok') + '">' + (d ? yti(d, true) : 'ぴったり ✓') + '</span></span>' +
+      /* 2026-12-29「ここで作ってる方の合計も入れて その横に システム差 でしょ？」：この請求ナビで作っている全体（鑑）の合計と、全体のシステム差 */
+      (function(){ try{ const T = totals(), dd = T.diff; return '<span class="xmsep"></span><span title="この請求ナビで作っている全体（鑑）の合計">全体 税込 <b>' + yti(T.net) + '</b></span><span>全体のシステム差 <span class="d ' + (dd ? 'ng' : 'ok') + '">' + (dd ? yti(dd, true) : 'ぴったり ✓') + '</span></span>'; }catch(e){ return ''; } })() +
+      '<span class="sp"></span>' +
       '<button class="btn primary" data-xm="pv">プレビュー</button><button class="btn" data-xm="carry">前月の引き継ぎ</button>' + (away ? '<button class="btn" data-xm="up" title="上の帯（工事番号・まとめて変える・ボタン）へ">↑ 上の帯</button>' : '');
     if(b.__h !== html){ b.innerHTML = html; b.__h = html; }
     b.classList.add('on');
