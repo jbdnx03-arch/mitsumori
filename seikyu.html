@@ -1,5 +1,5 @@
 <!doctype html>
-<!--BUILD: 2026-12-30 22:39 -->
+<!--BUILD: 2026-12-30 23:00 -->
 <html lang="ja"><head><script id="fa-simple-boot">/* 2026-11-28 Apple風シンプルを標準に（1回だけ。✦でほかの外観にもどせる） */try{if(!localStorage.getItem('wq.fa.simple1')){localStorage.setItem('wq.fa.c','apple');localStorage.setItem('wq.fa.s','apple');localStorage.setItem('wq.fa.simple1','1');}}catch(e){}</script><style id="vt-nav">/* 2026-12-10 アプリどうしを移るときの切りかえの動きを、開いた瞬間から受ける（ないと「途中で止めた」が出る） */@view-transition{navigation:auto}</style><script id="vt-safe">/* 2026-11-19 画面の切りかえの動き（View Transition）がとちゅうで止められても、エラーにしない（ready／finished をつないだ先も） */(function(){var o=document.startViewTransition;if(!o||o.__safe)return;var q=function(x){try{return x&&x.then?x.then(function(v){return v;},function(){}):Promise.resolve();}catch(e){return Promise.resolve();}};var f=function(cb){var t=o.call(document,cb);var w={ready:q(t.ready),finished:q(t.finished),updateCallbackDone:q(t.updateCallbackDone),skipTransition:function(){try{t.skipTransition();}catch(e){}},types:t.types};return w;};f.__safe=1;document.startViewTransition=f;})();/* 2026-12-10 ページを移るときの切りかえ（別のアプリへ・最新版で開き直す）も同じ */(function(){var q=function(e){var t=e&&e.viewTransition;if(t)[t.ready,t.finished,t.updateCallbackDone].forEach(function(p){try{if(p&&p.catch)p.catch(function(){});}catch(x){}});};try{addEventListener('pageswap',q);addEventListener('pagereveal',q);}catch(e){}})();</script><script id="wq-perf">/* 2026-11-13 軽く（全アプリ共通・いちばん先に読む）
    ・0.5〜5秒ごとに見回る仕組み（setInterval）は、画面が裏にあるときは休み、表にあるときも「手のあいた瞬間」に回す
      （打っている・スクロールしている最中に割りこまない。前の回が終わっていなければ重ねない） */
@@ -3326,7 +3326,7 @@ document.addEventListener('keydown', ev => {
 $('#btnWorksReload').addEventListener('click', () => drawWorks(true));
 
 /* ====================== 版：web見積と同じしくみ（ページ先頭の <!--BUILD:…--> を見比べる） ====================== */
-const BUILD = '2026-12-30 22:39';
+const BUILD = '2026-12-30 23:00';
 const verShort = v => { const m = /^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/.exec(v || ''); return m ? (+m[1]) + '/' + (+m[2]) + ' ' + m[3] : v; };
 /* 先頭の400バイトだけ取る（Range つきは Service Worker も素通しするので、いつもネットの最新を見る） */
 function 上がっている版(){
@@ -24352,22 +24352,69 @@ html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx 
 html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx #o table,html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx #o2 table,html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx #o3 table{border-radius:22px!important;background:var(--fs-glass)!important;-webkit-backdrop-filter:var(--fs-blur);backdrop-filter:var(--fs-blur);box-shadow:var(--fs-ghl),var(--fs-shadow)!important;border:.5px solid var(--fs-gbd)!important}
 html.fa-c-apple.fa-s-apple:not(#s_a):not(#s_b):not(#s_c):not(#s_d):not(#s_e).sx .f input{background-color:var(--fs-glass)!important;-webkit-backdrop-filter:var(--fs-blur);backdrop-filter:var(--fs-blur);border:.5px solid var(--fs-gbd)!important;border-radius:999px!important;box-shadow:var(--fs-ghl),0 10px 26px -14px rgba(30,45,90,.3)!important}
 }
-</style><script id="fs-dark-js">/* 2026-12-30 Apple風の暗いモード：端末が暗い設定なら自動で暗く。「暗く／明るく」を押したらその端末はそれに固定（請求ナビ・web見積で共通） */
-(function(){var R=document.documentElement,K='fa.fsDark',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null,prev=null,n=0,t0=Date.now();
+</style><script id="fs-dark-js">/* 2026-12-30 明るさ（自動・明るい・暗い）：請求ナビ・web見積・メモで共通（localStorage fa.fsDark：なし＝自動／'0'＝明るい／'1'＝暗い）。
+   Apple風（fa-simple）の画面は html.fs-dark で夜の色に。メモは「端末が暗いとき用」の色の条件を、選んだ明るさに合わせて書きかえる */
+(function(){var R=document.documentElement,K='fa.fsDark',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null,prev=null,n=0,t0=Date.now(),REMAP=!!window.FS_REMAP;
 function g(){try{return localStorage.getItem(K)}catch(e){return null}}
-function want(){var v=g();return v==='1'||(v!=='0'&&!!(mq&&mq.matches))}
-function ap(){return R.classList.contains('fa-c-apple')&&R.classList.contains('fa-s-apple')}
+function choice(){var v=g();return v==='1'?'1':v==='0'?'0':'auto'}
+function want(){var v=choice();return v==='1'||(v!=='0'&&!!(mq&&mq.matches))}
+function ap(){return REMAP||(R.classList.contains('fa-c-apple')&&R.classList.contains('fa-s-apple'))}
+var MQO=typeof WeakMap!=='undefined'?new WeakMap():null,remapped=false;
+function remap(){if(!REMAP||!MQO)return;var D=want(),os=!!(mq&&mq.matches);if(!remapped&&D===os)return;remapped=true;
+  var fix=function(rules){for(var i=0;i<rules.length;i++){var r=rules[i];if(r.type===4&&r.media){var o=MQO.get(r);if(o===undefined){o=r.media.mediaText;MQO.set(r,o)}
+    if(/prefers-color-scheme/.test(o)){var x=o.replace(/\(\s*prefers-color-scheme\s*:\s*dark\s*\)/g,D?'(min-width: 0px)':'(max-width: 0px)').replace(/\(\s*prefers-color-scheme\s*:\s*light\s*\)/g,D?'(max-width: 0px)':'(min-width: 0px)');if(r.media.mediaText!==x)try{r.media.mediaText=x}catch(e){}}}
+    if(r.cssRules)fix(r.cssRules)}};
+  for(var k=0;k<document.styleSheets.length;k++){try{fix(document.styleSheets[k].cssRules)}catch(e){}}
+  var ms=document.querySelectorAll('meta[name="theme-color"]');for(var j=0;j<ms.length;j++){var m=ms[j];if(!m.dataset.fsm)m.dataset.fsm=m.getAttribute('media')||'';var mm=m.dataset.fsm;if(/dark/.test(mm))m.setAttribute('media',D?'all':'not all');else if(/light/.test(mm))m.setAttribute('media',D?'not all':'all')}
+  R.style.colorScheme=D?'dark':'light'}
+function label(){var c=choice();return c==='1'?'☾ 暗い':c==='0'?'☀ 明るい':'◐ 自動'}
 function sync(){if(Date.now()-t0>1000){t0=Date.now();n=0}if(++n>30)return;
   var a=ap(),d=a&&want();if(R.classList.contains('fs-dark')!==d)R.classList.toggle('fs-dark',d);
-  if(!window.WQ_APPLE_FS){if(d){if(R.getAttribute('data-theme')!=='dark')R.setAttribute('data-theme','dark')}else if(prev===true&&a&&R.getAttribute('data-theme')==='dark')R.setAttribute('data-theme','light')}   /* web見積は Apple の層（want）がこれを見て data-theme を決める */
-  prev=d;var b=document.getElementById('btnTheme');if(b){b.classList.toggle('fs-own',a);if(a){var x=d?'☀ 明るく':'☾ 暗く';if(b.textContent!==x)b.textContent=x}}}
-window.FSDark={active:ap,want:want,toggle:function(){var d=!(ap()&&want());try{localStorage.setItem(K,d?'1':'0')}catch(e){}sync();return d},sync:sync,isDark:function(){return R.classList.contains('fs-dark')}};
+  if(!REMAP&&!window.WQ_APPLE_FS){if(d){if(R.getAttribute('data-theme')!=='dark')R.setAttribute('data-theme','dark')}else if(prev===true&&a&&R.getAttribute('data-theme')==='dark')R.setAttribute('data-theme','light')}   /* web見積は Apple の層（want）がこれを見て data-theme を決める */
+  remap();prev=d;
+  var b=document.getElementById('btnTheme');if(b){b.classList.toggle('fs-own',a);if(a){var x=label();if(b.textContent!==x)b.textContent=x;b.title='明るさ（自動・明るい・暗い）を選ぶ'}}
+  var bs=document.querySelectorAll('[data-fstheme]');for(var i=0;i<bs.length;i++){var y=bs[i];var t=y.dataset.fstheme==='short'?label().slice(0,1):label();if(y.textContent!==t)y.textContent=t}}
+function css(){if(document.getElementById('fs-theme-css'))return;var s=document.createElement('style');s.id='fs-theme-css';s.textContent=
+ '#fsTheme{position:fixed;inset:0;z-index:2147483200}#fsTheme .fst-v{position:absolute;inset:0;background:rgba(10,14,30,.18);animation:fstF .2s ease both}'+
+ '#fsTheme .fst-b{position:absolute;min-width:250px;padding:10px;border-radius:24px;background:linear-gradient(155deg,rgba(255,255,255,.7),rgba(255,255,255,.2) 45%,rgba(255,255,255,.35)),rgba(250,250,255,.72);-webkit-backdrop-filter:saturate(200%) blur(28px);backdrop-filter:saturate(200%) blur(28px);border:.5px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 26px 60px -20px rgba(30,40,110,.5);color:#1D1D1F;font:15px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;animation:fstP .32s cubic-bezier(.34,1.56,.5,1) both;transform-origin:top right}'+
+ '#fsTheme.fst-sheet .fst-b{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:30px;padding:12px;transform-origin:bottom center;animation:fstS .38s cubic-bezier(.34,1.3,.5,1) both}'+
+ '@media (min-width:700px){#fsTheme.fst-sheet .fst-b{left:50%;right:auto;width:360px;margin-left:-180px;bottom:auto;top:28%;transform-origin:center}}'+
+ '#fsTheme .fst-h{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 8px;font-weight:800;font-size:17px}#fsTheme .fst-h small{font-weight:500;font-size:12px;opacity:.6}'+
+ '#fsTheme.fst-sheet .fst-g{width:40px;height:5px;border-radius:3px;background:rgba(120,120,128,.4);margin:0 auto 8px}#fsTheme:not(.fst-sheet) .fst-g{display:none}'+
+ '#fsTheme button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:2px 0;border:0;border-radius:16px;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;cursor:pointer;transition:background .2s,transform .3s cubic-bezier(.34,1.56,.5,1)}'+
+ '#fsTheme button:focus{outline:none}#fsTheme button:focus-visible{box-shadow:0 0 0 3px rgba(37,99,255,.35)}#fsTheme button:hover{background:rgba(120,120,140,.12)}#fsTheme button:active{transform:scale(.97)}#fsTheme button .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px -8px rgba(0,0,0,.5)}'+
+ '#fsTheme button .t{flex:1}#fsTheme button .t small{display:block;font-weight:500;font-size:12px;opacity:.6;margin-top:1px}#fsTheme button .ck{opacity:0;color:#2563FF;font-weight:900;transform:scale(.5);transition:all .3s cubic-bezier(.34,1.56,.5,1)}'+
+ '#fsTheme button.on{background:rgba(37,99,255,.12)}#fsTheme button.on .ck{opacity:1;transform:none}'+
+ 'html.fs-dark #fsTheme .fst-b,html.fs-darkm #fsTheme .fst-b{background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.05)),rgba(34,38,56,.78);border-color:rgba(255,255,255,.14);color:#F5F5F7;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 26px 60px -20px rgba(0,0,0,.8)}'+
+ 'html.fs-dark #fsTheme button.on .ck,html.fs-darkm #fsTheme button.on .ck{color:#6EB4FF}html.fs-dark #fsTheme button.on,html.fs-darkm #fsTheme button.on{background:rgba(77,163,255,.18)}'+
+ '@keyframes fstF{from{opacity:0}}@keyframes fstP{from{opacity:0;transform:scale(.85) translateY(-6px)}}@keyframes fstS{from{opacity:0;transform:translateY(40px)}}'+
+ '#fsTheme.out .fst-b{animation:fstO .18s ease both}#fsTheme.out .fst-v{animation:fstF .18s ease reverse both}@keyframes fstO{to{opacity:0;transform:scale(.94)}}'+
+ '@media (prefers-reduced-motion:reduce){#fsTheme *{animation:none!important}}';(document.head||R).appendChild(s)}
+var W=null,pushed=false;
+function close(fromPop){if(!W)return;var w=W;W=null;w.classList.add('out');setTimeout(function(){w.remove()},180);document.removeEventListener('keydown',onKey,true);if(pushed&&!fromPop){pushed=false;try{history.back()}catch(e){}}pushed=false}
+function onKey(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}}
+window.addEventListener('popstate',function(){if(W)close(true)});
+function pick(v,ev){try{if(v==='auto')localStorage.removeItem(K);else localStorage.setItem(K,v)}catch(e){}
+  var go=function(){sync()};var was=R.classList.contains('fs-dark')||(REMAP&&R.style.colorScheme==='dark');var will=ap()&&want();
+  if(was!==will&&document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){var x=ev?ev.clientX:innerWidth/2,y=ev?ev.clientY:innerHeight/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));var tr=document.startViewTransition(go);tr.ready.then(function(){R.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:450,easing:'ease-in',pseudoElement:'::view-transition-new(root)'})}).catch(function(){})}else go();
+  if(W){var bs=W.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].dataset.v===choice())}setTimeout(close,260)}
+function menu(anchor){css();if(W){close();return}var c=choice();
+  var O=[['auto','◐','linear-gradient(135deg,#8E8E93,#3A3A3C)','自動','端末の明るさに合わせる'],['0','☀','linear-gradient(135deg,#FFB340,#FF7A1A)','明るい','いつも明るい'],['1','☾','linear-gradient(135deg,#5E5CE6,#1E2A78)','暗い','いつも暗い']];
+  var w=document.createElement('div');w.id='fsTheme';
+  w.innerHTML='<div class="fst-v"></div><div class="fst-b" role="dialog" aria-label="明るさ"><div class="fst-g"></div><div class="fst-h">明るさ<small>この端末に覚える</small></div>'+O.map(function(o){return '<button type="button" data-v="'+o[0]+'"'+(c===o[0]?' class="on"':'')+'><span class="ic" style="background:'+o[2]+'">'+o[1]+'</span><span class="t">'+o[3]+'<small>'+o[4]+'</small></span><span class="ck">✓</span></button>'}).join('')+'</div>';
+  if(REMAP)R.classList.toggle('fs-darkm',want());
+  var rc=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():null,box=w.querySelector('.fst-b');
+  if(!rc||!rc.width||innerWidth<700)w.classList.add('fst-sheet');else{var top=rc.bottom+8,right=Math.max(10,innerWidth-rc.right);if(top>innerHeight-280){top=Math.max(10,rc.top-270);box.style.transformOrigin='bottom right'}if(rc.left<innerWidth/2){box.style.left=Math.max(10,rc.left)+'px';box.style.transformOrigin='top left'}else box.style.right=right+'px';box.style.top=top+'px'}
+  w.addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(b){pick(b.dataset.v,e);return}if(!e.target.closest('.fst-b'))close()});
+  var y0=null;box.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});box.addEventListener('touchmove',function(e){if(y0==null)return;var dy=e.touches[0].clientY-y0;if(dy>0)box.style.transform='translateY('+dy+'px)';if(dy>70){y0=null;close()}},{passive:true});box.addEventListener('touchend',function(){y0=null;box.style.transform=''});
+  R.appendChild(w);W=w;document.addEventListener('keydown',onKey,true);try{history.pushState({fsTheme:1},'');pushed=true}catch(e){}
+  }
+window.FSDark={active:ap,want:want,choice:choice,menu:menu,sync:sync,isDark:function(){return R.classList.contains('fs-dark')},toggle:function(){pick(want()?'0':'1')}};
 new MutationObserver(function(){sync()}).observe(R,{attributes:true,attributeFilter:['class','data-theme']});
-if(mq)(mq.addEventListener?mq.addEventListener('change',sync):mq.addListener(sync));
+if(mq)(mq.addEventListener?mq.addEventListener('change',function(){remapped=remapped;sync()}):mq.addListener(sync));
 window.addEventListener('storage',function(e){if(e.key===K)sync()});
-window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnTheme');if(!b||!ap())return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
-  var go=function(){FSDark.toggle()};if(document.startViewTransition&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){var x=e.clientX,y=e.clientY,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));var tr=document.startViewTransition(go);tr.ready.then(function(){R.animate({clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},{duration:450,easing:'ease-in',pseudoElement:'::view-transition-new(root)'})}).catch(function(){})}else go()},true);
-document.addEventListener('DOMContentLoaded',sync);sync();setTimeout(sync,700);})();</script><script id="fa-simple-js">/* ===== F.Aツール Apple風シンプル：アプリごとの「長い説明をしまう」（2026-11-28）。外観が ホワイト×青＋Apple のときだけ ===== */
+window.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#btnTheme,[data-fstheme]');if(!b)return;if(b.id==='btnTheme'&&!ap())return;e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();menu(b)},true);
+document.addEventListener('DOMContentLoaded',sync);window.addEventListener('load',function(){sync();setTimeout(sync,1500)});sync();setTimeout(sync,700);})();</script><script id="fa-simple-js">/* ===== F.Aツール Apple風シンプル：アプリごとの「長い説明をしまう」（2026-11-28）。外観が ホワイト×青＋Apple のときだけ ===== */
 (function(){
   var R=document.documentElement;
   function on(){ return R.classList.contains('fa-c-apple')&&R.classList.contains('fa-s-apple'); }
