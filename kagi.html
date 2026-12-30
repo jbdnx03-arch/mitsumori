@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>F.Aツールの鍵（椿の直し用）</title>
+<style>
+html,body{margin:0;height:100%;background:#060605;color:#F3EEE3;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif}
+body{display:grid;place-items:center;padding:20px;box-sizing:border-box}
+.card{width:100%;max-width:380px;padding:28px 22px;border-radius:22px;background:linear-gradient(180deg,#1A1915,#121110);box-shadow:inset 0 0 0 .5px rgba(201,164,92,.28),0 30px 70px -30px #000;animation:in .6s cubic-bezier(.22,1.12,.36,1) both}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+h1{font-size:18px;margin:0 0 6px;text-align:center;color:#E3C77F;letter-spacing:.1em}
+p{font-size:12.5px;color:#B9AE94;line-height:1.6;margin:0 0 14px}
+input{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:.5px solid rgba(201,164,92,.3);border-radius:12px;background:rgba(255,248,230,.05);color:#F3EEE3;outline:none;margin-bottom:12px}
+button{width:100%;min-height:48px;border:0;border-radius:14px;background:linear-gradient(180deg,#F1DCA6,#C9A45C 55%,#A9853F);color:#17120A;font-size:16px;font-weight:700;cursor:pointer;transition:transform .25s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+#msg{margin-top:14px;font-size:13px;min-height:1.4em;text-align:center;white-space:pre-line}
+.ok{color:#7FD8A0}.ng{color:#F0A08A}
+</style></head><body>
+<div class="card">
+<h1>F.Aツールの鍵</h1>
+<p>椿がアプリ（web見積・メモ・滅失・車両など）を直すための鍵のもとを作るページ。いつもの F.Aツールのパスワードを入れて「作る」。パスワードはどこにも送らず、この画面の中だけで使って消すよ。できた鍵のもとは「ダウンロード」に1つのファイルで保存される（椿が作業場所に移して消す）。</p>
+<form id="f"><input type="password" id="pw" autocomplete="off" placeholder="パスワード" autofocus>
+<button id="go" type="submit">作る</button></form>
+<div id="msg"></div>
+</div>
+<script>
+/* 2026-12-30 ①椿：暗号の包みのアプリを直すための鍵のもと作り。各アプリの SALT ごとに PBKDF2(SHA-256・25万回・32バイト) を作り、
+   そのアプリの中身が本当にほどけるかを確かめてから、ほどけたものだけをファイルにして保存する。パスワード自体は保存しない。 */
+const APPS = ['index.html','memo.html','meshitsu.html','sharyo.html','spec.html','soto.html','zoto.html','rental.html','meishi.html'];
+const b2a = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const a2b = u => { let s = ''; for(let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const msg = document.getElementById('msg');
+async function tane(pw, salt){ const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' }, k, 256)); }
+document.getElementById('f').addEventListener('submit', async ev => {
+  ev.preventDefault(); const inp = document.getElementById('pw'); let pw = inp.value; if(!pw) return;
+  const go = document.getElementById('go'); go.disabled = true; msg.className = ''; msg.textContent = '作っています…';
+  const out = {}, ok = [], ng = [];
+  try{
+    for(const a of APPS){
+      let t; try{ t = await (await fetch(a + '?' + Date.now(), { cache: 'no-store' })).text(); }catch(e){ ng.push(a + '（読めない）'); continue; }
+      const m = t.match(/var SALT = "([^"]+)", IV = "([^"]+)"/), p = t.match(/<script id="payload" type="text\/plain">([^<]+)<\/script>/);
+      if(!m || !p){ ng.push(a + '（包みでない）'); continue; }
+      const salt = m[1];
+      if(!out[salt]){ out[salt] = a2b(await tane(pw, b2a(salt))); }
+      try{ const k = await crypto.subtle.importKey('raw', b2a(out[salt]), 'AES-GCM', false, ['decrypt']);
+        await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b2a(m[2]) }, k, b2a(p[1].trim())); ok.push(a); }
+      catch(e){ ng.push(a + '（ほどけない）'); delete out[salt]; }
+    }
+  }catch(e){ msg.className = 'ng'; msg.textContent = 'うまく作れなかった：' + (e && e.message || e); go.disabled = false; return; }
+  finally{ pw = null; inp.value = ''; }
+  if(!ok.length){ msg.className = 'ng'; msg.textContent = 'パスワードがちがうみたい。もう一度入れてね'; go.disabled = false; return; }
+  const blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
+  const u = URL.createObjectURL(blob), dl = document.createElement('a'); dl.href = u; dl.download = 'fa_kagi_tsubaki.json'; document.body.appendChild(dl); dl.click();
+  setTimeout(() => { URL.revokeObjectURL(u); dl.remove(); }, 1500);
+  msg.className = 'ok'; msg.textContent = 'できたよ（' + ok.length + ' こ）\n椿に「できた」って言ってね' + (ng.length ? '\nほどけなかった：' + ng.join('・') : '');
+});
+</script>
+</body></html>
